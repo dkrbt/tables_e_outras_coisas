@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados 2026 - CE Delfino Oclécio Machado</title>
+    <script src="../nav_cedom.js"></script>
+    <script src="../vendor/chart.umd.min.js"></script>
+    <style>
+        /* CSS GOV.BR STYLE */
+        :root {
+            --gov-blue: #1351B4;
+            --gov-dark-blue: #0C326F;
+            --gov-green: #168821;
+            --gov-yellow: #FFCD00;
+            --bg-light: #F8F9FA;
+            --text-dark: #333333;
+            --border-color: #E0E0E0;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --card-radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Fundo azul com grade de quadrados que acendem atrás do conteúdo */
+        html.fundo-azul {
+            background-color: #2662A3;
+            background-image:
+                linear-gradient(to right, #1B5A9E 2px, transparent 2px),
+                linear-gradient(to bottom, #1B5A9E 2px, transparent 2px);
+            background-size: 24px 24px;
+            background-attachment: fixed;
+        }
+        html.fundo-azul body { background: transparent; }
+        html.fundo-azul .section-title { color: #ffffff; border-bottom-color: rgba(255, 255, 255, 0.55); }
+        html.fundo-azul footer { color: rgba(255, 255, 255, 0.85); border-top-color: rgba(255, 255, 255, 0.3); }
+        #gradeFundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        /* Header Institucional */
+        header {
+            background-color: var(--gov-dark-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 4px solid var(--gov-green);
+        }
+
+        header .logos {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        header .logos img {
+            height: 46px;
+            width: auto;
+            object-fit: contain;
+            background: rgba(255,255,255,0.95);
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        header h2 {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #d7e3f4;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Status de carregamento / erro */
+        .status-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            padding: 32px 24px;
+            text-align: center;
+            max-width: 640px;
+            margin: 40px auto;
+            border-left: 5px solid var(--gov-blue);
+        }
+        .status-card.erro { border-left-color: #E52207; }
+        .status-card.aviso { border-left-color: var(--gov-yellow); }
+        .status-card h3 { color: var(--gov-dark-blue); margin-bottom: 10px; font-size: 1.15rem; }
+        .status-card p { color: #555; font-size: 0.95rem; margin-bottom: 16px; }
+        .status-card .acoes { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+        /* Avisos (Perfil leitura / Migração localStorage) */
+        .banner-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #FFF9E6;
+            color: #5c4300;
+            border: 1px solid #F3D17A;
+            border-left: 5px solid #D97706;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            font-size: 0.9rem;
+        }
+        .banner-box.info {
+            background: #EFF6FF;
+            color: #1E3A8A;
+            border-color: #BFDBFE;
+            border-left-color: var(--gov-blue);
+        }
+        .banner-box.sucesso {
+            background: #EAF5EC;
+            color: #14532D;
+            border-color: #BBF7D0;
+            border-left-color: var(--gov-green);
+        }
+        .banner-box .banner-texto { flex: 1; min-width: 200px; }
+        .banner-box .banner-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        /* Controles (Filtros e Botões) */
+        .controls {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: white;
+            padding: 14px 18px;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            color: var(--gov-dark-blue);
+            font-size: 0.9rem;
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            border-left: 1px solid #ccc;
+            padding-left: 12px;
+        }
+
+        select, button, input[type="text"], input[type="date"], textarea {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            max-width: 100%;
+        }
+
+        button {
+            background-color: var(--gov-blue);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: var(--gov-dark-blue); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        button.secondary {
+            background-color: white;
+            color: var(--gov-blue);
+            border: 1px solid var(--gov-blue);
+        }
+
+        button.secondary:hover { background-color: #f0f4f8; }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .kpi-grid.modo-agregado {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        @media screen and (max-width: 1200px) {
+            .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .kpi-grid.modo-agregado { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media screen and (max-width: 600px) {
+            .kpi-grid, .kpi-grid.modo-agregado { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 14px 10px;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--gov-blue);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .kpi-card.warning { border-left-color: var(--gov-yellow); }
+        .kpi-card.success { border-left-color: var(--gov-green); }
+        .kpi-card.danger { border-left-color: #E52207; }
+        .kpi-card .kpi-sub { font-size: 0.7rem; line-height: 1.3; color: #666; margin-top: 6px; word-break: break-word; }
+        .badge-critica { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: #E52207; color: white; font-size: 0.7rem; font-weight: bold; vertical-align: middle; cursor: help; }
+
+        .kpi-card h3 {
+            font-size: 0.75rem;
+            line-height: 1.25;
+            color: #666;
+            margin-bottom: 8px;
+            min-height: 2.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-card .value {
+            font-size: clamp(1.15rem, 1.7vw, 1.7rem);
+            font-weight: bold;
+            color: var(--gov-dark-blue);
+            white-space: nowrap;
+        }
+
+        /* Seções */
+        .section-title {
+            color: var(--gov-dark-blue);
+            margin: 30px 0 15px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--gov-blue);
+            font-size: 1.4rem;
+        }
+
+        /* Grid de Gráficos */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .chart-very-tall { height: 650px; }
+        .chart-tall { height: 450px; }
+        .chart-normal { height: 380px; }
+
+        .radar-wrap {
+            min-height: 540px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            gap: 15px;
+        }
+        .radar-side {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            min-width: 110px;
+            max-width: 160px;
+            z-index: 10;
+        }
+        .radar-canvas-box {
+            flex: 3;
+            height: 480px;
+            position: relative;
+            min-width: 240px;
+            width: 100%;
+        }
+
+        /* Tabelas */
+        .table-container {
+            background: white;
+            max-width: 100%;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        th:first-child, td:first-child { text-align: left; }
+
+        th {
+            background-color: var(--gov-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        .table-container > table thead th { position: relative; z-index: 2; }
+        .table-container > table thead.acoplado th { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+        tbody tr { transition: background-color 0.2s; }
+        tbody tr:hover { background-color: #f1f5f9; }
+        td:hover { background-color: #e2e8f0; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        #tableAlunos tbody td { border-bottom: 1px solid #C5CDD6; }
+        #tableAlunos tbody tr:nth-child(even) { background-color: #F1F4F8; }
+
+        @media print, screen and (min-width: 769px) {
+            #tableAlunos { table-layout: fixed; font-size: 0.82rem !important; }
+            #tableAlunos th, #tableAlunos td { white-space: normal; padding: 8px 4px; line-height: 1.35; }
+            #tableAlunos th:first-child, #tableAlunos td:first-child { width: 22%; padding-left: 12px; }
+            #tableAlunos th:nth-child(2) { width: 5%; }
+            #tableAlunos .nota-bim { white-space: nowrap; }
+            #tableAlunos th { font-size: 0.78rem; hyphens: auto; overflow-wrap: anywhere; }
+        }
+
+        /* Acompanhamento */
+        .editable-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .editable-section textarea {
+            width: 100%;
+            min-height: 110px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+
+        .notes-status, .pauta-status {
+            font-size: 0.84rem;
+            margin-top: 8px;
+            min-height: 1.2em;
+            color: #555;
+        }
+        .notes-status.ok, .pauta-status.ok { color: var(--gov-green); font-weight: 600; }
+        .notes-status.erro, .pauta-status.erro { color: #C52828; font-weight: 600; }
+        .notes-status.aviso, .pauta-status.aviso { color: #B45309; font-weight: 600; }
+
+        /* Sugestões de alunos ao digitar @ */
+        .mention-wrap { position: relative; }
+        .mention-box {
+            display: none;
+            position: absolute;
+            left: 0; right: 0;
+            top: calc(100% - 10px);
+            max-height: 240px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1200;
+        }
+        .mention-item { padding: 8px 12px; cursor: pointer; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 10px; }
+        .mention-item small { color: #888; white-space: nowrap; }
+        .mention-item.active, .mention-item:hover { background: var(--gov-blue); color: white; }
+        .mention-item.active small, .mention-item:hover small { color: #e0e0e0; }
+        .mention-hint { font-size: 0.8rem; color: #888; margin-top: -6px; }
+
+        /* Nomes de alunos que abrem a ficha */
+        .link-aluno { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+        .link-aluno:hover { color: var(--gov-blue); }
+
+        /* Ficha do aluno, Pauta do Conselho e Divergências */
+        .ficha-content { max-width: 920px; max-height: 90vh; overflow-y: auto; }
+        .ficha-sub { color: #666; font-size: 0.9rem; margin: 4px 0 6px; }
+        .ficha-section { margin-top: 20px; }
+        .ficha-section h4 { color: var(--gov-dark-blue); font-size: 1rem; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color); }
+        .ficha-tabela { overflow-x: auto; }
+        .ficha-tabela table { font-size: 0.85rem; }
+        .ficha-tabela small { display: block; color: #888; font-size: 0.75rem; }
+        .ficha-alertas { list-style: none; padding: 0; margin: 0; }
+        .ficha-alertas li { padding: 6px 10px; margin-bottom: 6px; border-left: 4px solid var(--gov-yellow); background: #FFF9E0; font-size: 0.88rem; }
+        .ficha-alertas li.grave { border-left-color: #E52207; background: #FDECEA; }
+        .ficha-alertas li.ok { border-left-color: var(--gov-green); background: #EAF5EC; }
+        .pauta-form .linha { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+        .pauta-form .linha > * { flex: 1 1 160px; min-width: 0; }
+        .pauta-form .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; font-size: 0.88rem; }
+        .pauta-form .checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+        .pauta-form .rotulo { font-size: 0.8rem; font-weight: bold; color: var(--gov-dark-blue); margin-bottom: 4px; }
+        .pauta-registro { position: relative; border-left: 4px solid var(--gov-blue); background: var(--bg-light); padding: 8px 40px 8px 12px; margin: 8px 0; font-size: 0.85rem; line-height: 1.5; word-break: break-word; }
+        .pauta-registro .excluir { position: absolute; top: 6px; right: 6px; background: none; border: none; color: #999; font-size: 1.1rem; cursor: pointer; padding: 2px 6px; }
+        .pauta-registro .excluir:hover { color: #E52207; background: none; }
+        .pauta-aluno { border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 15px; margin-bottom: 12px; break-inside: avoid; }
+        .pauta-aluno h4 { color: var(--gov-dark-blue); margin-bottom: 4px; }
+        .pauta-resumo { font-size: 0.85rem; color: #555; margin-bottom: 6px; }
+        .pauta-totais { font-size: 0.85rem; color: #555; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px; }
+        .so-impressao { display: none; }
+
+        /* Divergências SIGE x CEDOM */
+        .div-resumo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 16px;
+        }
+        .div-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #EFF6FF;
+            color: var(--gov-dark-blue);
+            border: 1px solid #BFDBFE;
+        }
+        .div-group {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .div-group-head {
+            background: #F1F5F9;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .div-group-head h4 { color: var(--gov-dark-blue); font-size: 0.95rem; margin: 0; }
+        .div-table-wrap { overflow-x: auto; }
+        .div-table { width: 100%; font-size: 0.84rem; }
+        .div-table th, .div-table td { padding: 8px 10px; text-align: left; white-space: normal; }
+        .div-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .div-badge.alta, .div-badge.erro, .div-badge.critica { background: #FEE2E2; color: #B91C1C; }
+        .div-badge.media, .div-badge.aviso { background: #FEF3C7; color: #92400E; }
+        .div-badge.baixa, .div-badge.info { background: #E0F2FE; color: #075985; }
+        .div-badge.resolvida { background: #DCFCE7; color: #166534; }
+
+        /* Alternância Notas / Nota necessária na tabela de alunos */
+        .modo-alunos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 15px; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; color: #555; }
+        .modo-alunos button { padding: 4px 10px; font-size: 0.8rem; }
+        .modo-alunos button.ativo { background: var(--gov-blue); color: white; border-color: var(--gov-blue); }
+        .modo-alunos .legenda { margin-left: auto; font-size: 0.78rem; }
+
+        /* Dica própria (data-dica) */
+        #dicaFlutuante { position: fixed; z-index: 10000; pointer-events: none; display: none; max-width: 320px; padding: 6px 10px; border-radius: 4px; background: #1f2937; color: #fff; font-size: 0.8rem; line-height: 1.4; white-space: pre-line; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+        @media print { #dicaFlutuante { display: none !important; } }
+        .assinatura-autor { font-size: 0.75rem; letter-spacing: 0.3px; opacity: 0.75; margin-top: 6px; text-align: center; }
+        .th-papel { display: none; }
+        .assinaturas { gap: 30px; margin-top: 50px; }
+        .assinaturas div { flex: 1; border-top: 1px solid #333; padding-top: 4px; text-align: center; font-size: 0.85rem; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 40px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Modais e Botão Flutuante */
+        .custom-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 9999; padding: 12px; }
+        .custom-modal { background: white; border-radius: 8px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
+        .custom-modal-header { background: var(--gov-blue); color: white; padding: 14px 16px; font-size: 1.05rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .custom-modal-close { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; padding: 0 6px; }
+        .custom-modal-close:hover { background: none; opacity: 0.8; }
+        .custom-modal-body { padding: 18px; font-size: 0.95rem; line-height: 1.5; color: #333; }
+        .custom-modal-body ul { list-style-type: none; padding: 0; margin: 0; }
+        .custom-modal-body li { padding: 8px 0; border-bottom: 1px solid #eee; }
+        .custom-modal-body li:last-child { border-bottom: none; }
+
+        .floating-notes-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--gov-blue);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 22px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            max-width: calc(100vw - 32px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .floating-notes-btn:hover {
+            transform: scale(1.03);
+            background-color: var(--gov-dark-blue);
+        }
+        .notes-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .notes-modal-content {
+            background: white;
+            padding: 26px;
+            border-radius: var(--card-radius);
+            width: 100%;
+            max-width: 660px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .notes-modal-content.ficha-content { max-width: 920px; }
+        .notes-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 2px 8px;
+        }
+        .notes-modal-close:hover { color: #000; background: none; }
+
+        .notes-actions-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Impressão */
+        @page {
+            size: A4;
+            margin: 12mm 12mm 14mm;
+            @bottom-center { content: "Powered by Leonardo Fernandes de Oliveira"; font-family: sans-serif; font-size: 7.5pt; color: #888; }
+        }
+
+        @media print {
+            .controls, button, #dashboardStatus, #avisoPerfilLeitura, #bannerMigracao, #divergenciasModal, .notes-status, .pauta-status { display: none !important; }
+            body { background: white; }
+            html.fundo-azul { background: white; }
+            #gradeFundo { display: none !important; }
+            html.fundo-azul .section-title { color: var(--gov-dark-blue); border-bottom-color: var(--gov-blue); }
+            html.fundo-azul footer { color: #666; border-top-color: var(--border-color); }
+            .kpi-card, .chart-container, .table-container { box-shadow: none; border: 1px solid #ccc; }
+            .section-title { break-after: avoid; }
+            .chart-container { break-inside: avoid; }
+            .floating-notes-btn, .notes-modal-overlay, .custom-modal-overlay, .nav-group,
+            #radarCompareControl, #radarLeft, #radarRight, .mention-hint { display: none !important; }
+            .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+            .kpi-grid.modo-agregado { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+            .table-container { overflow: visible !important; break-inside: auto; }
+            thead { display: table-header-group; }
+            tr, .kpi-card { break-inside: avoid; }
+            .link-aluno { text-decoration: none; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+            .container { max-width: none; padding: 0; }
+            header { padding: 10px 15px; }
+            .charts-grid { gap: 15px; }
+            .chart-container canvas { max-width: 100% !important; height: auto !important; }
+            table { font-size: 0.78rem; }
+            th, td { white-space: normal !important; padding: 6px 5px; }
+            #tableAlunos { font-size: 0.68rem !important; }
+            #tableAlunos th, #tableAlunos td { padding: 4px 2px; }
+            #tableAlunos th:first-child, #tableAlunos td:first-child { width: 18%; padding-left: 6px; }
+            #tableAlunos th:nth-child(2) { width: 4%; }
+            #tableAlunos th { overflow-wrap: normal; hyphens: none; }
+            .th-tela { display: none; }
+            .th-papel { display: inline; }
+
+            body.imprimindo-pauta > *:not(#pautaModal) { display: none !important; }
+            body.imprimindo-pauta #pautaModal { display: block !important; position: static; background: none; padding: 0; }
+            body.imprimindo-pauta #pautaModal .notes-modal-content { max-width: none; width: 100%; max-height: none; overflow: visible; box-shadow: none; padding: 0; }
+            body.imprimindo-pauta .so-impressao { display: block; }
+            body.imprimindo-pauta .assinaturas { display: flex; }
+        }
+
+        /* Responsive Mobile Layout (sem overflow horizontal a 375px) */
+        @media screen and (max-width: 768px) {
+            .container { padding: 12px; }
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px 14px;
+                gap: 8px;
+            }
+            header h1 { font-size: 1rem; line-height: 1.3; }
+            header h2 { font-size: 0.82rem; }
+            header .logos { justify-content: center; }
+
+            .controls {
+                position: static;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px;
+            }
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                width: 100%;
+            }
+            .filter-group select {
+                width: 100%;
+                font-size: 16px;
+                min-height: 42px;
+            }
+            .nav-group {
+                border-left: none;
+                padding-left: 0;
+                justify-content: center;
+            }
+            .controls .btn-group {
+                justify-content: center;
+            }
+            .controls .btn-group button,
+            .nav-group button {
+                font-size: 0.82rem;
+                padding: 7px 10px;
+            }
+
+            .section-title { font-size: 1.15rem; margin: 22px 0 12px 0; }
+            .charts-grid { gap: 18px; }
+            .chart-container { padding: 10px; }
+            .chart-tall { height: 340px; }
+            .chart-normal { height: 300px; }
+
+            .radar-wrap {
+                min-height: auto;
+                flex-direction: column;
+                padding: 12px;
+                gap: 10px;
+            }
+            .radar-side {
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-width: none;
+                width: 100%;
+                justify-content: center;
+            }
+            .radar-side button { margin-top: 0 !important; }
+            .radar-canvas-box {
+                min-width: 0;
+                width: 100%;
+                height: 340px;
+            }
+            #radarCompareControl {
+                position: static !important;
+                margin-bottom: 10px;
+                width: 100%;
+            }
+
+            th, td { padding: 9px 10px; font-size: 0.85rem; }
+
+            .floating-notes-btn {
+                bottom: 14px;
+                right: 14px;
+                max-width: calc(100% - 28px);
+                padding: 10px 14px;
+                font-size: 0.85rem;
+            }
+            .notes-modal-content { padding: 18px 14px; }
+            .notes-actions-row { flex-direction: column; align-items: stretch; }
+            .notes-actions-row input, .notes-actions-row button { width: 100%; min-width: 0 !important; font-size: 16px; }
+            .pauta-form .linha > * { flex: 1 1 100% !important; min-width: 0; }
+            .banner-box { flex-direction: column; align-items: stretch; }
+            .banner-box .banner-texto { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gradeFundo" aria-hidden="true"></canvas>
+
+    <!-- Modal Lista de Alunos -->
+    <div class="custom-modal-overlay" id="studentsModal" onclick="if(event.target.id==='studentsModal') this.style.display='none'">
+        <div class="custom-modal" onclick="event.stopPropagation()">
+            <div class="custom-modal-header">
+                <span id="modalTitle">Alunos</span>
+                <button class="custom-modal-close" onclick="document.getElementById('studentsModal').style.display='none'">&times;</button>
+            </div>
+            <div class="custom-modal-body" id="modalContent"></div>
+        </div>
+    </div>
+
+    <header>
+        <div>
+            <h1>COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO (Cód. 52103099)</h1>
+            <h2 id="headerSubTitle">Apresentação dos resultados alcançados pelos estudantes - 2026</h2>
+        </div>
+        <div class="logos">
+            <img src="../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM">
+            <span style="font-weight: bold; font-size: 1.15rem;">GOIÁS</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Estado de carregamento / erro -->
+        <div id="dashboardStatus" class="status-card">
+            <h3>Carregando resultados…</h3>
+            <p>Buscando os dados consolidados no servidor CEDOM.</p>
+        </div>
+
+        <div id="dashboardMain" hidden>
+            <!-- Aviso para perfil somente leitura (sem dados nominais) -->
+            <div id="avisoPerfilLeitura" class="banner-box info" role="status">
+                <div class="banner-texto">
+                    <strong>Modo agregado:</strong> Seu perfil vê só os números das turmas. Dados nominais, fichas individuais, pauta do conselho e anotações são restritos à secretaria e direção.
+                </div>
+            </div>
+
+            <!-- Banner de migração do localStorage -->
+            <div id="bannerMigracao" class="banner-box" role="region" aria-label="Migração de registros locais">
+                <div class="banner-texto">
+                    <strong id="migracaoTitulo">Registros encontrados neste navegador</strong>
+                    <div id="migracaoDetalhes" style="margin-top: 2px;"></div>
+                    <div id="migracaoResultado" style="margin-top: 6px; font-weight: 600;"></div>
+                </div>
+                <div class="banner-acoes">
+                    <button id="btnMigrarLocal" onclick="executarMigracaoLocal()">Enviar registros deste navegador para o servidor</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="filter-group">
+                    <label for="bimestreFilter">Período:</label>
+                    <select id="bimestreFilter" onchange="handleBimestreChange(this)">
+                        <!-- Preenchido via JS -->
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="classFilter">Filtrar por Turma:</label>
+                    <select id="classFilter" onchange="handleClassChange(this)">
+                        <option value="ALL">Todas as Turmas (Visão Geral)</option>
+                    </select>
+                </div>
+                <div class="nav-group">
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem;" onclick="scrollToSec('sec-visao')">Visão Geral</button>
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem;" onclick="scrollToSec('sec-graficos')">Gráficos</button>
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem;" onclick="scrollToSec('sec-detalhes')">Detalhes</button>
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem;" id="navNotesBtn" onclick="openNotesModal()">Acompanhamento</button>
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem; display: none;" id="navPautaBtn" onclick="abrirPauta()">Pauta do Conselho</button>
+                    <button class="secondary" style="padding: 5px 9px; font-size: 0.8rem; display: none;" id="btnDivergencias" onclick="abrirDivergencias()">Conferência SIGE × CEDOM</button>
+                </div>
+
+                <div class="btn-group">
+                    <button class="secondary" onclick="exportCSV()">Exportar CSV</button>
+                    <button onclick="window.print()">Imprimir / Gerar PDF</button>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="sec-visao">1. Visão Geral Consolidada</h2>
+
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="kpi-card">
+                    <h3>Total de Estudantes</h3>
+                    <div class="value" id="kpi-total">-</div>
+                </div>
+                <div class="kpi-card success">
+                    <h3>Média Geral</h3>
+                    <div class="value" id="kpi-media">-</div>
+                    <div class="kpi-sub" id="kpi-media-sub"></div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Taxa de Frequência</h3>
+                    <div class="value" id="kpi-freq">-</div>
+                    <div class="kpi-sub" id="kpi-freq-sub"></div>
+                </div>
+                <div class="kpi-card success">
+                    <h3>Estudantes ≥ 6,0</h3>
+                    <div class="value" id="kpi-aprovados">-</div>
+                    <div class="kpi-sub">pela média geral do aluno</div>
+                </div>
+                <div class="kpi-card warning">
+                    <h3>Turmas Analisadas</h3>
+                    <div class="value" id="kpi-turmas">-</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Faltas Acumuladas</h3>
+                    <div class="value" id="kpi-faltas">-</div>
+                </div>
+                <div class="kpi-card warning" id="kpiCardDiscAbaixo" title="Alunos ativos com pelo menos uma disciplina abaixo de 6,0, mesmo que a média geral seja maior">
+                    <h3>Alunos com Disciplina &lt; 6,0</h3>
+                    <div class="value" id="kpi-disc-abaixo">-</div>
+                    <div class="kpi-sub" id="kpi-disc-abaixo-sub"></div>
+                </div>
+                <div class="kpi-card danger" id="kpiCardRisco" onclick="scrollToSec('sec-risco')" style="cursor: pointer;" title="Clique para ver a lista: frequência abaixo de 75% e ao menos uma disciplina abaixo de 6,0">
+                    <h3>Risco Duplo (Faltas + Notas)</h3>
+                    <div class="value" id="kpi-risco">-</div>
+                    <div class="kpi-sub" id="kpi-risco-sub"></div>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="sec-graficos">2. Análise Gráfica de Desempenho</h2>
+
+            <div class="charts-grid">
+                <div class="chart-container chart-tall" id="containerChartEvolucao" style="display: none; grid-column: 1 / -1;">
+                    <canvas id="chartEvolucaoAnual"></canvas>
+                </div>
+                <div class="chart-container chart-tall">
+                    <canvas id="chartRendimento"></canvas>
+                </div>
+                <div class="chart-container chart-tall" id="containerChartFrequencia">
+                    <canvas id="chartFrequencia"></canvas>
+                </div>
+                <div class="chart-container radar-wrap">
+                    <div id="radarLeft" class="radar-side">
+                        <button class="secondary" onclick="toggleRadarGrade('6')" style="font-size: 0.85rem; padding: 8px;">6º Anos</button>
+                        <button class="secondary" onclick="toggleRadarGrade('7')" style="font-size: 0.85rem; padding: 8px;">7º Anos</button>
+                        <button class="secondary" onclick="toggleRadar(true)" style="font-size: 0.85rem; padding: 8px; margin-top: 15px;">Todas</button>
+                    </div>
+
+                    <div class="radar-canvas-box">
+                        <div id="radarCompareControl" style="display: none; position: absolute; top: 0px; right: 0px; z-index: 20; background: rgba(255,255,255,0.92); padding: 8px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <label for="compareClassSelector" style="font-size: 0.8rem; font-weight: bold; display: block; margin-bottom: 3px; color: var(--gov-dark-blue);">Comparar com:</label>
+                            <select id="compareClassSelector" onchange="compareRadarClass()" style="font-size: 0.8rem; padding: 4px; width: 100%;">
+                                <option value="">Nenhuma</option>
+                            </select>
+                        </div>
+                        <canvas id="chartDisciplinas"></canvas>
+                    </div>
+
+                    <div id="radarRight" class="radar-side">
+                        <button class="secondary" onclick="toggleRadarGrade('8')" style="font-size: 0.85rem; padding: 8px;">8º Anos</button>
+                        <button class="secondary" onclick="toggleRadarGrade('9')" style="font-size: 0.85rem; padding: 8px;">9º Anos</button>
+                        <button class="secondary" onclick="toggleRadar(false)" style="font-size: 0.85rem; padding: 8px; margin-top: 15px;">Nenhuma</button>
+                    </div>
+                </div>
+                <div class="chart-container chart-normal">
+                    <canvas id="chartDistribuicao"></canvas>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="sec-detalhes">3. Detalhamento por Turma</h2>
+
+            <div class="table-container">
+                <table id="tableSummary">
+                    <thead>
+                        <tr>
+                            <th>Turma</th>
+                            <th>Nº Estudantes</th>
+                            <th>Média Rendimento</th>
+                            <th>Frequência (%)</th>
+                            <th>Faltas Acumuladas</th>
+                            <th>Notas &gt;= 6,0 (%)</th>
+                            <th>Atenção (Notas &lt; 6,0)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="table-container" id="tableRiscoContainer">
+                <h3 id="sec-risco" style="padding: 15px; color: var(--gov-dark-blue); border-bottom: 1px solid var(--border-color);">Alunos em Risco Duplo</h3>
+                <p style="padding: 10px 15px 0; font-size: 0.85rem; color: #666;">Estudantes ativos com frequência abaixo de 75% (mínimo legal) e pelo menos uma disciplina abaixo de 6,0, ordenados da menor frequência. Prioridade para busca ativa e conselho de classe.</p>
+                <table id="tableRisco">
+                    <thead>
+                        <tr>
+                            <th>Turma</th>
+                            <th>Estudante</th>
+                            <th>Frequência</th>
+                            <th>Faltas</th>
+                            <th>Média</th>
+                            <th>Disciplinas &lt; 6,0</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="table-container" id="tableDisciplinasContainer" style="display: none;">
+                <table id="tableDisciplinas">
+                    <thead>
+                        <tr>
+                            <th>Disciplina</th>
+                            <th>Média da Turma</th>
+                            <th>Notas ≥ 6,0</th>
+                            <th>Notas &lt; 6,0</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="table-container" id="tableFrequenciaContainer" style="display: none;">
+                <h3 style="padding: 15px; color: var(--gov-dark-blue); border-bottom: 1px solid var(--border-color);">Monitoramento de Frequência (Top Faltas)</h3>
+                <table id="tableFrequencia">
+                    <thead>
+                        <tr>
+                            <th>Estudante</th>
+                            <th>Total de Faltas</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="table-container" id="tableAlunosContainer" style="display: none; margin-top: 30px;">
+                <h3 style="padding: 15px; background: var(--gov-blue); color: white; border-radius: 8px 8px 0 0;">Desempenho Individual dos Estudantes (Ordem Alfabética)</h3>
+                <div class="modo-alunos" id="modoAlunosBar">
+                    <span>Mostrar:</span>
+                    <button class="secondary ativo" id="btnModoNotas" onclick="mudarModoAlunos('notas')">Notas</button>
+                    <button class="secondary" id="btnModoNecessaria" onclick="mudarModoAlunos('necessaria')">Nota necessária</button>
+                    <span class="legenda" id="legendaNecessaria" style="display: none;"></span>
+                </div>
+                <table id="tableAlunos" style="font-size: 0.9rem;">
+                    <thead>
+                        <tr>
+                            <th><span class="th-tela">Nome do Estudante</span><span class="th-papel">Estudante</span></th>
+                            <th><span class="th-tela">Faltas</span><span class="th-papel">Flt.</span></th>
+                            <th><span class="th-tela">Língua Portuguesa</span><span class="th-papel">Port.</span></th>
+                            <th><span class="th-tela">Matemática</span><span class="th-papel">Mat.</span></th>
+                            <th><span class="th-tela">Geografia</span><span class="th-papel">Geo.</span></th>
+                            <th><span class="th-tela">História</span><span class="th-papel">Hist.</span></th>
+                            <th><span class="th-tela">Ed. Física</span><span class="th-papel">Ed.F.</span></th>
+                            <th><span class="th-tela">Arte</span><span class="th-papel">Arte</span></th>
+                            <th><span class="th-tela">Inglês</span><span class="th-papel">Ing.</span></th>
+                            <th><span class="th-tela">Ciências</span><span class="th-papel">Ciên.</span></th>
+                            <th><span class="th-tela">Religião</span><span class="th-papel">Rel.</span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <footer>
+                <p id="rodapeTexto">Painel pedagógico integrado ao sistema CEDOM.</p>
+                <p id="dataGeracao"></p>
+                <p class="assinatura-autor">Powered by Leonardo Fernandes de Oliveira</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante de Acompanhamento -->
+    <button id="floatingNotesBtn" class="floating-notes-btn" onclick="openNotesModal()">✏️ Acompanhamento</button>
+
+    <!-- Modal de Anotações (servidor + baixar .txt) -->
+    <div class="notes-modal-overlay" id="notesModal">
+        <div class="notes-modal-content">
+            <button class="notes-modal-close" onclick="closeNotesModal()">&times;</button>
+            <div class="editable-section" style="background: none; padding: 0; box-shadow: none; border: none; margin-bottom: 0;">
+                <h3 style="margin-bottom: 5px; color: var(--gov-dark-blue); padding-right: 30px;">Acompanhamento de Sala de Aula</h3>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 12px;">Registros de intervenção, conselho de classe ou planos de ação salvos no servidor.</p>
+
+                <div class="mention-wrap">
+                    <textarea id="textoAcoes" oninput="markNotesDirty(); atualizarMencao(this);" onkeydown="teclaMencao(event)" onblur="setTimeout(fecharMencao, 150)" placeholder="Digite aqui os registros para a turma selecionada... Use @ para inserir o nome de um aluno."></textarea>
+                    <div class="mention-box"></div>
+                </div>
+                <p class="mention-hint">Dica: digite <strong>@</strong> e parte do nome para buscar um aluno da turma (↑ ↓ para escolher, Enter para inserir).</p>
+
+                <div class="notes-actions-row">
+                    <input type="text" id="nomeAcoes" oninput="markNotesDirty()" placeholder="Nome do Professor / Coordenador" style="flex: 1; min-width: 180px;">
+                    <input type="date" id="dataAcoes" oninput="markNotesDirty()">
+                </div>
+                <div class="notes-actions-row">
+                    <button id="btnSalvarNotaServidor" onclick="salvarAnotacaoServidor()">Salvar no servidor</button>
+                    <button class="secondary" onclick="salvarRegistrosTxt()">Baixar TXT</button>
+                </div>
+                <div id="notesStatus" class="notes-status" role="status"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pauta do Conselho de Classe -->
+    <div class="notes-modal-overlay" id="pautaModal" style="z-index: 1250;" onclick="if (event.target.id === 'pautaModal') fecharPauta()">
+        <div class="notes-modal-content ficha-content">
+            <button class="notes-modal-close" onclick="fecharPauta()">&times;</button>
+            <div class="so-impressao" style="margin-bottom: 10px;">
+                <strong>ESTADO DE GOIÁS - SECRETARIA DE ESTADO DA EDUCAÇÃO</strong><br>
+                COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO (Cód. 52103099)
+            </div>
+            <h3 id="pautaTitulo" style="color: var(--gov-dark-blue); margin-bottom: 4px; padding-right: 30px;">Pauta do Conselho de Classe</h3>
+            <p class="ficha-sub" id="pautaSub"></p>
+            <div style="margin: 10px 0 15px;">
+                <button onclick="imprimirPauta()">Imprimir pauta / PDF</button>
+            </div>
+            <div id="pautaCorpo"></div>
+            <div class="assinaturas so-impressao">
+                <div>Direção</div>
+                <div>Coordenação Pedagógica</div>
+                <div>Secretaria</div>
+            </div>
+            <p class="assinatura-autor" style="margin-top: 20px;">Powered by Leonardo Fernandes de Oliveira</p>
+        </div>
+    </div>
+
+    <!-- Ficha do aluno -->
+    <div class="notes-modal-overlay" id="fichaModal" style="z-index: 10000;" onclick="if (event.target.id === 'fichaModal') fecharFicha()">
+        <div class="notes-modal-content ficha-content">
+            <button class="notes-modal-close" onclick="fecharFicha()">&times;</button>
+            <div id="fichaCorpo"></div>
+
+            <div class="ficha-section pauta-form">
+                <h4>Registro para a Pauta do Conselho</h4>
+                <div id="pautaFormCampos">
+                    <div class="rotulo">Situação discutida</div>
+                    <div class="checks" id="pautaSituacoes"></div>
+                    <div class="linha">
+                        <div>
+                            <div class="rotulo">Encaminhamento</div>
+                            <select id="pautaEnc" style="width: 100%;"></select>
+                        </div>
+                        <div>
+                            <div class="rotulo">Responsável</div>
+                            <input type="text" id="pautaResp" placeholder="Nome do responsável" style="width: 100%;">
+                        </div>
+                        <div style="flex: 0 1 170px;">
+                            <div class="rotulo">Prazo</div>
+                            <input type="date" id="pautaPrazo" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="rotulo">Observação</div>
+                    <div class="mention-wrap">
+                        <textarea id="pautaObs" oninput="atualizarMencao(this)" onkeydown="teclaMencao(event)" onblur="setTimeout(fecharMencao, 150)" placeholder="O que foi discutido e decidido... Use @ para citar outro aluno." style="width: 100%; min-height: 70px; margin-bottom: 10px;"></textarea>
+                        <div class="mention-box"></div>
+                    </div>
+                    <button id="btnSalvarPauta" onclick="adicionarRegistroPauta()">Adicionar à pauta</button>
+                    <div id="pautaStatus" class="pauta-status" role="status"></div>
+                </div>
+                <div id="fichaRegistros" style="margin-top: 12px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Conferência SIGE x CEDOM (Divergências) -->
+    <div class="notes-modal-overlay" id="divergenciasModal" style="z-index: 1300;" onclick="if (event.target.id === 'divergenciasModal') fecharDivergencias()">
+        <div class="notes-modal-content ficha-content">
+            <button class="notes-modal-close" onclick="fecharDivergencias()">&times;</button>
+            <h3 style="color: var(--gov-dark-blue); margin-bottom: 4px; padding-right: 30px;">Conferência SIGE × CEDOM</h3>
+            <p class="ficha-sub">Divergências detectadas no cruzamento entre os resultados do SIGE e o cadastro de alunos do CEDOM.</p>
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 12px;">
+                <button class="secondary" style="padding: 5px 12px; font-size: 0.85rem;" onclick="carregarDivergencias()">Atualizar lista</button>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer;">
+                    <input type="checkbox" id="chkDivSomentePendentes" onchange="renderizarDivergencias()"> Mostrar somente pendentes
+                </label>
+            </div>
+            <div id="divergenciasCorpo"></div>
+        </div>
+    </div>
+    <script>
+        // ============================================================================
+        // 1. ESTADO GLOBAL, UTILITÁRIOS E CARREGAMENTO DA API
+        // ============================================================================
+        const subjectKeys = [
+            "Língua Portuguesa", "Matemática", "Geografia", "História",
+            "Educação Física", "Arte", "Língua Inglesa", "Ciências da Natureza", "Ensino Religioso"
+        ];
+
+        let dashboardMeta = { ano: 2026, importado_em: null, nominal: true, periodos: [] };
+        let bimestresData = {};
+        let anualData = [];
+
+        // Caches em memória (carregados do servidor quando perfil permite visão nominal)
+        let pautaCache = {};
+        let anotacoesCache = {};
+
+        const BIM_COLORS = { "B1": '#0288D1', "B2": '#F57C00', "B3": '#2E7D32', "B4": '#7B2CBF' };
+        const BIM_LABELS = { "B1": '1º Bimestre', "B2": '2º Bimestre', "B3": '3º Bimestre', "B4": '4º Bimestre' };
+        const BIMESTRES_NO_ANO = 4;
+        const MEDIA_APROVACAO = 6;
+
+        let BIM_KEYS = [];
+        let ULTIMO_BIM = '';
+        let BIM_LISTA = '';
+        let BIM_INTERVALO = '';
+        let ULTIMO_CURTO = '';
+        let BIM_FALTANTES = 0;
+        let PROXIMO_BIM_CURTO = '';
+
+        let currentBimestre = '';
+        let currentClassValue = 'ALL';
+        let rawData = [];
+        let charts = {};
+        let modoAlunos = 'notas';
+        let isNotesDirty = false;
+        let inicializado = false;
+
+        const SEM_DADOS = 'Sem dados';
+        const RISCO_FREQ = 75;
+        const CRITICA_MEDIA = 6.5;
+        const CRITICA_FREQ = 85;
+
+        const PAUTA_KEY = 'dashDelfino:pauta';
+        const NOTES_PREFIX = 'dashDelfino:notas:';
+        const NOTES_RESP_KEY = 'dashDelfino:responsavel';
+
+        const bimLabel = b => BIM_LABELS[b] || String(b || '');
+        const bimCurto = b => bimLabel(b).replace('Bimestre', 'Bim');
+        const bimNum = b => bimLabel(b).split(' ')[0];
+        const fmtNota = v => (v === null || v === undefined || isNaN(v)) ? '-' : parseFloat(Number(v).toFixed(2));
+        const hojeISO = () => {
+            const d = new Date();
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        };
+        const fmtData = iso => {
+            if (!iso) return '';
+            const s = String(iso).slice(0, 10);
+            return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('/') : s;
+        };
+        const fmtDataHoraISO = iso => {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return String(iso);
+            return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        };
+
+        // Escapa qualquer texto vindo da API antes de inserir em innerHTML ou atributos
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function storageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function storageSet(key, value) {
+            try {
+                if (value) localStorage.setItem(key, value); else localStorage.removeItem(key);
+                return true;
+            } catch (e) { return false; }
+        }
+        function storageRemove(key) {
+            try { localStorage.removeItem(key); return true; } catch (e) { return false; }
+        }
+
+        function isNominal() {
+            return !!(dashboardMeta && dashboardMeta.nominal !== false);
+        }
+
+        function podeEditar() {
+            if (!isNominal()) return false;
+            if (typeof window.cedomPode === 'function') {
+                return window.cedomPode('editar');
+            }
+            return true;
+        }
+
+        async function lerErroApi(res, fallback) {
+            try {
+                const body = await res.json();
+                if (body && body.erro) return String(body.erro);
+            } catch (e) {}
+            return fallback;
+        }
+
+        function mostrarStatus(titulo, mensagem, tipo, botoesHtml) {
+            const box = document.getElementById('dashboardStatus');
+            const main = document.getElementById('dashboardMain');
+            if (main) main.hidden = true;
+            if (!box) return;
+            box.className = 'status-card' + (tipo ? ' ' + tipo : '');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <h3>${escapeHtml(titulo)}</h3>
+                <p>${escapeHtml(mensagem)}</p>
+                ${botoesHtml ? `<div class="acoes">${botoesHtml}</div>` : ''}
+            `;
+        }
+
+        function irParaLoginDashboard() {
+            const volta = window.top.location.pathname + window.top.location.search;
+            window.top.location.href = '/login.html?volta=' + encodeURIComponent(volta);
+        }
+
+        function atualizarConstantesPeriodos() {
+            const ordemPadrao = ['B1', 'B2', 'B3', 'B4'];
+            const chaves = Object.keys(bimestresData || {}).filter(k => Array.isArray(bimestresData[k]) && bimestresData[k].length > 0);
+            BIM_KEYS = [
+                ...ordemPadrao.filter(k => chaves.includes(k)),
+                ...chaves.filter(k => !ordemPadrao.includes(k)).sort()
+            ];
+            ULTIMO_BIM = BIM_KEYS.length ? BIM_KEYS[BIM_KEYS.length - 1] : '';
+            BIM_LISTA = BIM_KEYS.map(bimNum).join(', ').replace(/, ([^,]*)$/, ' e $1');
+            BIM_INTERVALO = BIM_KEYS.length > 1
+                ? `${bimNum(BIM_KEYS[0])} ao ${bimNum(ULTIMO_BIM)}`
+                : (ULTIMO_BIM ? bimNum(ULTIMO_BIM) : '');
+            ULTIMO_CURTO = ULTIMO_BIM ? bimCurto(ULTIMO_BIM) : '';
+            BIM_FALTANTES = BIM_KEYS.length ? Math.max(0, BIMESTRES_NO_ANO - BIM_KEYS.length) : 0;
+            PROXIMO_BIM_CURTO = BIM_FALTANTES ? `${BIM_KEYS.length + 1}º Bim` : '';
+
+            currentBimestre = ULTIMO_BIM || 'ANUAL';
+            rawData = ULTIMO_BIM ? (bimestresData[ULTIMO_BIM] || []) : (anualData || []);
+        }
+
+        async function recarregarPauta() {
+            if (!isNominal()) { pautaCache = {}; return; }
+            try {
+                const r = await fetch('/api/dashboard/pauta', { credentials: 'same-origin', cache: 'no-store' });
+                if (r.ok) {
+                    const j = await r.json();
+                    pautaCache = (j && j.pauta && typeof j.pauta === 'object') ? j.pauta : {};
+                }
+            } catch (e) {}
+        }
+
+        async function recarregarAnotacoes() {
+            if (!isNominal()) { anotacoesCache = {}; return; }
+            try {
+                const r = await fetch('/api/dashboard/anotacoes', { credentials: 'same-origin', cache: 'no-store' });
+                if (r.ok) {
+                    const j = await r.json();
+                    anotacoesCache = (j && j.anotacoes && typeof j.anotacoes === 'object') ? j.anotacoes : {};
+                }
+            } catch (e) {}
+        }
+
+        async function carregarDashboard() {
+            mostrarStatus('Carregando…', 'Buscando os resultados consolidados no servidor CEDOM.', '', '');
+            try {
+                const [_, dadosRes] = await Promise.all([
+                    (window.CedomSessao || Promise.resolve(null)).catch(() => null),
+                    fetch('/api/dashboard/dados', { credentials: 'same-origin', cache: 'no-store' })
+                ]);
+
+                if (dadosRes.status === 401) {
+                    mostrarStatus(
+                        'Sessão expirada ou não autenticada',
+                        'Faça login novamente para visualizar o painel de resultados.',
+                        'erro',
+                        '<button onclick="irParaLoginDashboard()">Fazer login</button><button class="secondary" onclick="location.reload()">Recarregar</button>'
+                    );
+                    return;
+                }
+
+                if (dadosRes.status === 404) {
+                    const msg = await lerErroApi(dadosRes, 'Nenhum resultado importado ainda');
+                    mostrarStatus(
+                        'Nenhum resultado importado ainda',
+                        msg,
+                        'aviso',
+                        '<button onclick="carregarDashboard()">Tentar novamente</button>'
+                    );
+                    return;
+                }
+
+                if (!dadosRes.ok) {
+                    const msg = await lerErroApi(dadosRes, `Erro ao carregar os dados (HTTP ${dadosRes.status}).`);
+                    mostrarStatus(
+                        'Erro ao carregar resultados',
+                        msg,
+                        'erro',
+                        '<button onclick="carregarDashboard()">Tentar novamente</button>'
+                    );
+                    return;
+                }
+
+                const payload = await dadosRes.json();
+                dashboardMeta = (payload && payload.meta && typeof payload.meta === 'object')
+                    ? payload.meta
+                    : { ano: 2026, importado_em: null, nominal: false, periodos: [] };
+                bimestresData = (payload && payload.bimestresData && typeof payload.bimestresData === 'object')
+                    ? payload.bimestresData
+                    : {};
+                anualData = (payload && Array.isArray(payload.anualData)) ? payload.anualData : [];
+
+                atualizarConstantesPeriodos();
+
+                if (BIM_KEYS.length === 0 && anualData.length === 0) {
+                    mostrarStatus(
+                        'Nenhum resultado importado ainda',
+                        'O servidor não retornou dados de bimestres nem de resultado anual.',
+                        'aviso',
+                        '<button onclick="carregarDashboard()">Tentar novamente</button>'
+                    );
+                    return;
+                }
+
+                if (isNominal()) {
+                    await Promise.all([recarregarPauta(), recarregarAnotacoes()]);
+                } else {
+                    pautaCache = {};
+                    anotacoesCache = {};
+                }
+
+                document.getElementById('dashboardStatus').style.display = 'none';
+                document.getElementById('dashboardMain').hidden = false;
+
+                init();
+                aplicarVisibilidadePerfil();
+                verificarMigracaoLocal();
+            } catch (err) {
+                mostrarStatus(
+                    'Falha de conexão',
+                    'Não foi possível se comunicar com o servidor. Verifique sua conexão e tente novamente.',
+                    'erro',
+                    '<button onclick="carregarDashboard()">Tentar novamente</button>'
+                );
+            }
+        }
+
+        function aplicarVisibilidadePerfil() {
+            const nominal = isNominal();
+            const editar = podeEditar();
+
+            const avisoLeitura = document.getElementById('avisoPerfilLeitura');
+            if (avisoLeitura) avisoLeitura.style.display = nominal ? 'none' : 'flex';
+
+            const kpiGrid = document.getElementById('kpiGrid');
+            if (kpiGrid) kpiGrid.classList.toggle('modo-agregado', !nominal);
+
+            const kpiDisc = document.getElementById('kpiCardDiscAbaixo');
+            const kpiRisco = document.getElementById('kpiCardRisco');
+            if (kpiDisc) kpiDisc.style.display = nominal ? '' : 'none';
+            if (kpiRisco) kpiRisco.style.display = nominal ? '' : 'none';
+
+            // Botões e seções nominais
+            const navNotes = document.getElementById('navNotesBtn');
+            const floatNotes = document.getElementById('floatingNotesBtn');
+            const navPauta = document.getElementById('navPautaBtn');
+            const btnDiv = document.getElementById('btnDivergencias');
+
+            if (navNotes) navNotes.style.display = nominal ? '' : 'none';
+            if (floatNotes) floatNotes.style.display = nominal ? 'flex' : 'none';
+            if (!nominal && navPauta) navPauta.style.display = 'none';
+            if (btnDiv) btnDiv.style.display = (nominal && editar) ? '' : 'none';
+
+            if (!nominal) {
+                document.getElementById('tableRiscoContainer').style.display = 'none';
+                document.getElementById('tableFrequenciaContainer').style.display = 'none';
+                document.getElementById('tableAlunosContainer').style.display = 'none';
+                closeNotesModal();
+                fecharPauta();
+                fecharFicha();
+                fecharDivergencias();
+            }
+
+            // Permissões de escrita (pauta e anotações)
+            const pautaFormCampos = document.getElementById('pautaFormCampos');
+            const btnSalvarPauta = document.getElementById('btnSalvarPauta');
+            if (pautaFormCampos) pautaFormCampos.style.display = editar ? '' : 'none';
+            if (btnSalvarPauta) btnSalvarPauta.style.display = editar ? '' : 'none';
+
+            const btnSalvarNota = document.getElementById('btnSalvarNotaServidor');
+            if (btnSalvarNota) btnSalvarNota.style.display = editar ? '' : 'none';
+
+            const textoAcoes = document.getElementById('textoAcoes');
+            const nomeAcoes = document.getElementById('nomeAcoes');
+            const dataAcoes = document.getElementById('dataAcoes');
+            if (textoAcoes) textoAcoes.readOnly = !editar;
+            if (nomeAcoes) nomeAcoes.readOnly = !editar;
+            if (dataAcoes) dataAcoes.readOnly = !editar;
+
+            if (fichaAtual && document.getElementById('fichaModal').style.display === 'flex') {
+                desenharRegistrosFicha();
+            }
+        }
+
+        // ============================================================================
+        // 2. INICIALIZAÇÃO DA INTERFACE E CONTROLES
+        // ============================================================================
+        const discHeadOriginal = document.querySelector('#tableDisciplinas thead tr').innerHTML;
+        const alunosTitleOriginal = document.querySelector('#tableAlunosContainer h3').innerText;
+
+        function init() {
+            const ano = dashboardMeta.ano || 2026;
+            const bimSel = document.getElementById('bimestreFilter');
+            let opcoes = '';
+            if (BIM_KEYS.length > 1) {
+                opcoes += `<option value="ALL_BIM">Evolução Anual (${escapeHtml(BIM_INTERVALO)} Bim)</option>`;
+            }
+            if (anualData.length > 0) {
+                opcoes += `<option value="ANUAL">Resultado Anual ${escapeHtml(ano)} (Mapa Oficial)</option>`;
+            }
+            opcoes += BIM_KEYS.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(bimLabel(b))}</option>`).join('');
+            bimSel.innerHTML = opcoes;
+
+            const tituloUltimo = ULTIMO_BIM ? bimLabel(ULTIMO_BIM) : 'Anual';
+            document.title = `Resultados - ${tituloUltimo}${anualData.length ? ' e Anual' : ''} ${ano} - CE Delfino Oclécio Machado`;
+
+            const rodape = document.getElementById('rodapeTexto');
+            if (rodape) {
+                rodape.textContent = `Painel pedagógico CEDOM — dados de ${tituloUltimo}${anualData.length ? ' e Mapa Anual' : ''} de ${ano}.`;
+            }
+            const dataEl = document.getElementById('dataGeracao');
+            if (dataEl) {
+                dataEl.textContent = dashboardMeta.importado_em
+                    ? `Última importação SIGE: ${fmtDataHoraISO(dashboardMeta.importado_em)}`
+                    : `Consultado em: ${new Date().toLocaleDateString('pt-BR')}`;
+            }
+
+            populateClassFilter();
+            if (!inicializado) {
+                initNotesFields();
+                inicializado = true;
+            }
+
+            const periodoInicial = BIM_KEYS.length > 1 ? 'ALL_BIM' : (ULTIMO_BIM || 'ANUAL');
+            bimSel.value = periodoInicial;
+            handleBimestreChange(bimSel, true);
+        }
+
+        function hasFreqData(turma) {
+            return !!turma && ((turma.totalFaltas || 0) > 0
+                || (turma.topAbsences || []).length > 0
+                || (turma.allStudents || []).some(s => (s.faltas || 0) > 0));
+        }
+
+        function freqTurma(t) { return currentBimestre === 'ALL_BIM' ? t.freqAnual : t.attendanceRate; }
+        function freqAluno(a) { return currentBimestre === 'ALL_BIM' ? a.freqAnual : a.freq; }
+
+        function disciplinasAbaixo(aluno) {
+            return Object.entries(aluno.subjects || {}).filter(([, v]) => v !== null && v !== undefined && v < 6.0);
+        }
+
+        function alunosAtivos(turmas) {
+            if (!isNominal()) return [];
+            return turmas.flatMap(t => (t.allStudents || [])
+                .filter(a => ['Ativo', 'Reprovado', 'Aprovado'].includes(a.status) && a.avg > 0)
+                .map(a => ({ ...a, turma: t.name, temFreq: hasFreqData(t) })));
+        }
+
+        function alunosEmRisco(turmas) {
+            if (!isNominal()) return [];
+            return alunosAtivos(turmas)
+                .filter(a => a.temFreq && freqAluno(a) !== null && freqAluno(a) !== undefined && freqAluno(a) < RISCO_FREQ && disciplinasAbaixo(a).length > 0)
+                .sort((a, b) => freqAluno(a) - freqAluno(b) || disciplinasAbaixo(b).length - disciplinasAbaixo(a).length);
+        }
+
+        function motivosTurmaCritica(t) {
+            const motivos = [];
+            if (t.averageYield !== null && t.averageYield !== undefined && Number(t.averageYield) < CRITICA_MEDIA) {
+                motivos.push(`média ${Number(t.averageYield).toFixed(2)} abaixo de ${CRITICA_MEDIA}`);
+            }
+            if (hasFreqData(t) && freqTurma(t) !== null && freqTurma(t) !== undefined && Number(freqTurma(t)) < CRITICA_FREQ) {
+                motivos.push(`frequência ${Number(freqTurma(t)).toFixed(1)}% abaixo de ${CRITICA_FREQ}%`);
+            }
+            return motivos;
+        }
+
+        function badgeCritica(t) {
+            const motivos = motivosTurmaCritica(t);
+            return motivos.length ? `<span class="badge-critica" title="Turma crítica: ${escapeHtml(motivos.join('; '))}">Crítica</span>` : '';
+        }
+
+        function dadosBimestreAnterior(data) {
+            if (currentBimestre === 'ANUAL' || BIM_KEYS.length < 2) return null;
+            const ref = currentBimestre === 'ALL_BIM' ? ULTIMO_BIM : currentBimestre;
+            const ant = BIM_KEYS[BIM_KEYS.indexOf(ref) - 1];
+            if (!ant) return null;
+            const nomes = new Set(data.map(d => d.name));
+            return { label: bimCurto(ant), data: (bimestresData[ant] || []).filter(d => nomes.has(d.name)) };
+        }
+
+        function textoVariacao(atual, anterior, label, casas, menorMelhor) {
+            const diff = atual - anterior;
+            if (Math.abs(diff) < Math.pow(10, -casas) / 2) return `= igual ao ${escapeHtml(label)}`;
+            const bom = menorMelhor ? diff < 0 : diff > 0;
+            const cor = bom ? 'var(--gov-green)' : 'red';
+            return `<span style="color: ${cor}; font-weight: bold;">${diff > 0 ? '▲ +' : '▼ '}${diff.toFixed(casas)}</span> vs ${escapeHtml(label)}`;
+        }
+
+        function populateClassFilter() {
+            const select = document.getElementById('classFilter');
+            const currentSelected = select.value || 'ALL';
+            select.innerHTML = '<option value="ALL">Todas as Turmas (Visão Geral)</option>';
+
+            const classNames = new Set();
+            Object.values(bimestresData).forEach(bList => {
+                (bList || []).forEach(cls => classNames.add(cls.name));
+            });
+            (anualData || []).forEach(cls => classNames.add(cls.name));
+
+            Array.from(classNames).sort().forEach(cName => {
+                const opt = document.createElement('option');
+                opt.value = cName;
+                opt.textContent = 'Turma ' + cName;
+                if (cName === currentSelected) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function handleBimestreChange(sel, ignorarConfirm) {
+            if (!ignorarConfirm && isNotesDirty && podeEditar()) {
+                const ok = confirm('Você tem anotações que ainda não foram salvas no servidor.\n\nSe mudar de período agora, as alterações não salvas serão descartadas.\n\nDeseja continuar?');
+                if (!ok) {
+                    sel.value = currentBimestre;
+                    return;
+                }
+            }
+            currentBimestre = sel.value;
+            const ano = dashboardMeta.ano || 2026;
+            const subtitle = document.getElementById('headerSubTitle');
+            if (currentBimestre === 'ALL_BIM') {
+                if (subtitle) subtitle.textContent = `Apresentação e Evolução Comparativa dos Resultados (${BIM_LISTA} Bimestres ${ano})`;
+                rawData = bimestresData[ULTIMO_BIM] || [];
+            } else if (currentBimestre === 'ANUAL') {
+                if (subtitle) subtitle.textContent = `Apresentação dos resultados finais alcançados pelos estudantes - Resultado Anual ${ano} (Mapa Oficial SIGE)`;
+                rawData = anualData.length ? anualData : (bimestresData[ULTIMO_BIM] || []);
+            } else {
+                if (subtitle) subtitle.textContent = `Apresentação dos resultados alcançados pelos estudantes - ${bimLabel(currentBimestre)} ${ano}`;
+                rawData = bimestresData[currentBimestre] || bimestresData[ULTIMO_BIM] || [];
+            }
+            loadNotesDraft();
+            applyFilter();
+        }
+
+        function scrollToSec(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                const y = el.getBoundingClientRect().top + window.scrollY - 120;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+
+        function handleClassChange(sel) {
+            if (isNotesDirty && podeEditar()) {
+                const ok = confirm('Você tem anotações que ainda não foram salvas no servidor.\n\nSe mudar de turma agora, as alterações não salvas serão descartadas.\n\nDeseja continuar?');
+                if (!ok) {
+                    sel.value = currentClassValue;
+                    return;
+                }
+            }
+            currentClassValue = sel.value;
+            loadNotesDraft();
+            applyFilter();
+        }
+
+        function applyFilter() {
+            const classSel = document.getElementById('classFilter');
+            if (classSel.value !== 'ALL' && !rawData.some(d => d.name === classSel.value)) {
+                classSel.value = 'ALL';
+                currentClassValue = 'ALL';
+                loadNotesDraft();
+            }
+            const filter = classSel.value;
+            const isEvolucao = (currentBimestre === 'ALL_BIM');
+            const nominal = isNominal();
+
+            const evolucaoContainer = document.getElementById('containerChartEvolucao');
+            if (evolucaoContainer) {
+                evolucaoContainer.style.display = isEvolucao ? 'block' : 'none';
+            }
+
+            let dataToShow = rawData;
+            if (filter !== 'ALL') {
+                dataToShow = rawData.filter(d => d.name === filter);
+                document.getElementById('tableDisciplinasContainer').style.display = 'block';
+                renderDisciplinasTable(dataToShow[0], isEvolucao);
+                if (nominal) {
+                    document.getElementById('tableFrequenciaContainer').style.display = 'block';
+                    document.getElementById('tableAlunosContainer').style.display = 'block';
+                    renderFrequenciaTable(dataToShow[0]);
+                    renderAlunosTable(dataToShow[0], isEvolucao);
+                } else {
+                    document.getElementById('tableFrequenciaContainer').style.display = 'none';
+                    document.getElementById('tableAlunosContainer').style.display = 'none';
+                }
+            } else {
+                document.getElementById('tableDisciplinasContainer').style.display = 'none';
+                document.getElementById('tableFrequenciaContainer').style.display = 'none';
+                document.getElementById('tableAlunosContainer').style.display = 'none';
+            }
+
+            updateKPIs(dataToShow, filter === 'ALL');
+            if (nominal) {
+                document.getElementById('tableRiscoContainer').style.display = 'block';
+                renderRiscoTable(dataToShow);
+            } else {
+                document.getElementById('tableRiscoContainer').style.display = 'none';
+            }
+            updateTable(dataToShow, isEvolucao, filter);
+            updateCharts(dataToShow, filter, isEvolucao);
+
+            // Rótulos de Acompanhamento (somente texto seguro)
+            const sel = document.getElementById('classFilter');
+            if (sel && sel.selectedIndex >= 0) {
+                const nomeTurma = sel.options[sel.selectedIndex].text;
+                const bimTxt = isEvolucao ? 'Evolução Anual' : (currentBimestre === 'ANUAL' ? 'Resultado Anual' : bimCurto(currentBimestre));
+
+                const btnFloat = document.getElementById('floatingNotesBtn');
+                if (btnFloat) btnFloat.textContent = `✏️ Acompanhamento (${nomeTurma} - ${bimTxt})`;
+
+                const btnNav = document.getElementById('navNotesBtn');
+                if (btnNav) btnNav.textContent = `Acompanhamento (${nomeTurma})`;
+
+                const tituloModal = document.querySelector('#notesModal h3');
+                if (tituloModal) tituloModal.textContent = `Acompanhamento: ${nomeTurma} (${bimTxt})`;
+            }
+            atualizarBotaoPauta();
+        }
+
+        function updateKPIs(data, isAll) {
+            let totalStud = 0, sumYield = 0, sumFreq = 0, freqStud = 0, sumAbove = 0, sumBelow = 0, sumFaltas = 0;
+            data.forEach(d => {
+                totalStud += (d.totalStudents || 0);
+                sumYield += ((d.averageYield || 0) * (d.totalStudents || 0));
+                sumAbove += (d.studentsAbove6 || 0);
+                sumBelow += (d.studentsBelow6 || 0);
+                if (hasFreqData(d) && freqTurma(d) !== null && freqTurma(d) !== undefined) {
+                    sumFreq += (freqTurma(d) * (d.totalStudents || 0));
+                    freqStud += (d.totalStudents || 0);
+                    sumFaltas += currentBimestre === 'ALL_BIM'
+                        ? BIM_KEYS.reduce((s, b) => s + (((bimestresData[b] || []).find(x => x.name === d.name) || {}).totalFaltas || 0), 0)
+                        : (d.totalFaltas || 0);
+                }
+            });
+
+            const avgYield = totalStud > 0 ? (sumYield / totalStud).toFixed(2) : '-';
+            const avgFreq = freqStud > 0 ? (sumFreq / freqStud).toFixed(1) : '-';
+            const percAbove = totalStud > 0 ? ((sumAbove / totalStud) * 100).toFixed(1) : '-';
+
+            document.getElementById('kpi-total').textContent = totalStud.toLocaleString('pt-BR');
+            document.getElementById('kpi-media').textContent = avgYield;
+            document.getElementById('kpi-freq').textContent = freqStud === 0 ? SEM_DADOS : avgFreq + '%';
+            document.getElementById('kpi-freq-sub').textContent = freqStud === 0 ? ''
+                : (currentBimestre === 'ALL_BIM' ? 'oficial acumulada no ano (SIGE)' : 'estimada para o bimestre');
+            document.getElementById('kpi-aprovados').textContent = percAbove === '-' ? '-' : percAbove + '%';
+            document.getElementById('kpi-turmas').textContent = data.length;
+
+            const kpiFaltas = document.getElementById('kpi-faltas');
+            if (kpiFaltas) kpiFaltas.textContent = freqStud === 0 ? SEM_DADOS : sumFaltas.toLocaleString('pt-BR');
+
+            const anterior = dadosBimestreAnterior(data);
+            const subMedia = document.getElementById('kpi-media-sub');
+            if (anterior && anterior.data.length && totalStud > 0) {
+                const totAnt = anterior.data.reduce((s, d) => s + (d.totalStudents || 0), 0);
+                const mediaAnt = totAnt > 0 ? anterior.data.reduce((s, d) => s + (d.averageYield || 0) * (d.totalStudents || 0), 0) / totAnt : 0;
+                subMedia.innerHTML = totAnt > 0 ? textoVariacao(sumYield / totalStud, mediaAnt, anterior.label, 2, false) : '';
+            } else {
+                subMedia.innerHTML = '';
+            }
+
+            if (isNominal()) {
+                const ativos = alunosAtivos(data);
+                const comAbaixo = ativos.filter(a => disciplinasAbaixo(a).length > 0).length;
+                document.getElementById('kpi-disc-abaixo').textContent = ativos.length ? comAbaixo.toLocaleString('pt-BR') : '-';
+
+                const risco = alunosEmRisco(data).length;
+                document.getElementById('kpi-risco').textContent = freqStud === 0 ? SEM_DADOS : risco;
+                document.getElementById('kpi-risco-sub').textContent = freqStud === 0 ? 'depende dos dados de frequência' : `frequência < ${RISCO_FREQ}% e disciplina < 6,0`;
+
+                const subAbaixo = document.getElementById('kpi-disc-abaixo-sub');
+                const percAbaixo = ativos.length ? (comAbaixo / ativos.length * 100).toFixed(1) + '% dos alunos' : '';
+                if (anterior && anterior.data.length) {
+                    const abaixoAnt = alunosAtivos(anterior.data).filter(a => disciplinasAbaixo(a).length > 0).length;
+                    subAbaixo.innerHTML = `${escapeHtml(percAbaixo)} · ${textoVariacao(comAbaixo, abaixoAnt, anterior.label, 0, true)}`;
+                } else {
+                    subAbaixo.textContent = percAbaixo;
+                }
+            }
+        }
+
+        function celulaEvolucao(primeiro, ultimo) {
+            if (primeiro === null || primeiro === undefined || ultimo === null || ultimo === undefined) return '<td>-</td>';
+            const diff = (ultimo - primeiro).toFixed(2);
+            return diff > 0 ? `<td style="font-weight: bold; color: var(--gov-green)">▲ +${diff}</td>`
+                : diff < 0 ? `<td style="font-weight: bold; color: red">▼ ${diff}</td>`
+                : '<td style="font-weight: bold;">= 0.00</td>';
+        }
+
+        function abrirModalLista(el) {
+            if (!isNominal()) return;
+            const fails = el.getAttribute('data-fails');
+            if (!fails) return;
+            const titulo = el.getAttribute('data-modal-titulo') || 'Alunos';
+            showModal(titulo, fails);
+        }
+
+        function updateTable(data, isEvolucao, filter) {
+            const thead = document.querySelector('#tableSummary thead tr');
+            const tbody = document.querySelector('#tableSummary tbody');
+            tbody.innerHTML = '';
+
+            const temAnual = anualData.length > 0;
+            const isAnual = currentBimestre === 'ANUAL';
+            const nominal = isNominal();
+
+            if (isEvolucao) {
+                thead.innerHTML = `
+                    <th>Turma</th>
+                    <th>Nº Estudantes</th>
+                    ${BIM_KEYS.map(b => `<th>${escapeHtml(bimLabel(b))}</th>`).join('')}
+                    <th>Evolução (${escapeHtml(bimNum(BIM_KEYS[0]))} ➔ ${escapeHtml(bimNum(ULTIMO_BIM))})</th>
+                    ${temAnual ? '<th>Anual (SIGE)</th>' : ''}
+                    <th>Atenção (Notas &lt; 6,0 no ${escapeHtml(ULTIMO_CURTO)})</th>
+                `;
+
+                data.forEach(d => {
+                    const porBim = turmaPorBimestre(d.name);
+                    const medias = BIM_KEYS.map(b => porBim[b] ? porBim[b].averageYield : null);
+                    const cUlt = porBim[ULTIMO_BIM];
+                    const cAnual = temAnual ? anualData.find(x => x.name === d.name) : null;
+
+                    const fails = nominal
+                        ? (cUlt && cUlt.allStudents ? cUlt.allStudents : d.allStudents || [])
+                            .filter(s => s.avg > 0 && s.avg < 6.0)
+                            .map(s => s.name + ' (' + parseFloat(s.avg.toFixed(2)) + ')')
+                            .join('||||')
+                        : '';
+
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'pointer';
+                    tr.title = 'Clique para filtrar esta turma';
+                    tr.dataset.turma = d.name;
+                    if (filter === 'ALL') {
+                        tr.onclick = () => {
+                            const classSel = document.getElementById('classFilter');
+                            classSel.value = d.name;
+                            handleClassChange(classSel);
+                            scrollToSec('sec-visao');
+                        };
+                    }
+                    const clicavel = nominal && !!fails;
+                    tr.innerHTML = `
+                        <td><strong>${escapeHtml(d.name)}</strong>${badgeCritica(d)}</td>
+                        <td>${Number(d.totalStudents || 0)}</td>
+                        ${medias.map((m, i) => {
+                            const v = m !== null && m !== undefined ? Number(m).toFixed(2) : '-';
+                            return i === medias.length - 1 ? `<td><strong>${v}</strong></td>` : `<td>${v}</td>`;
+                        }).join('')}
+                        ${celulaEvolucao(medias[0], medias[medias.length - 1])}
+                        ${temAnual ? `<td style="background:#F1F4F8; font-weight:bold; color:${cAnual && cAnual.averageYield < 6 ? 'red' : 'var(--gov-dark-blue)'};">${cAnual ? Number(cAnual.averageYield).toFixed(2) : '-'}</td>` : ''}
+                        <td
+                            data-fails="${escapeHtml(fails)}"
+                            data-modal-titulo="${escapeHtml(`Alunos em Risco (${ULTIMO_CURTO}) - ${d.name}`)}"
+                            ${clicavel ? 'onclick="abrirModalLista(this); event.stopPropagation();"' : ''}
+                            style="color: ${d.studentsBelow6 > 0 ? 'red' : 'inherit'}; cursor: ${clicavel ? 'pointer' : 'inherit'}; text-decoration: ${clicavel ? 'underline dotted red' : 'none'};">
+                            ${Number(d.studentsBelow6 || 0)} alunos
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                thead.innerHTML = `
+                    <th>Turma</th>
+                    <th>Nº Estudantes</th>
+                    <th>Média Rendimento</th>
+                    <th>Frequência (%)</th>
+                    <th>Faltas Acumuladas</th>
+                    <th>Notas &gt;= 6,0 (%)</th>
+                    <th>Atenção (Notas &lt; 6,0)</th>
+                    ${isAnual ? '<th>Reprovados (SIGE)</th>' : ''}
+                `;
+
+                data.forEach(d => {
+                    const tr = document.createElement('tr');
+                    const percAbove = d.totalStudents > 0 ? ((d.studentsAbove6 / d.totalStudents) * 100).toFixed(1) : '0.0';
+                    tr.style.cursor = 'pointer';
+                    tr.title = 'Clique para mostrar/ocultar esta turma no Gráfico Radial';
+
+                    const fails = nominal
+                        ? (d.allStudents || []).filter(s => s.avg > 0 && s.avg < 6.0).map(s => s.name + ' (' + parseFloat(s.avg.toFixed(2)) + ')').join('||||')
+                        : '';
+                    const reprovList = (nominal && isAnual)
+                        ? (d.allStudents || []).filter(s => s.status === 'Reprovado').map(s => s.name + (s.avg > 0 ? ' (' + parseFloat(s.avg.toFixed(2)) + ')' : '')).join('||||')
+                        : '';
+                    const nReprov = isAnual ? (d.reprovados || 0) : 0;
+                    const clicFails = nominal && !!fails;
+                    const clicReprov = nominal && !!reprovList;
+
+                    tr.innerHTML = `
+                        <td><strong>${escapeHtml(d.name)}</strong>${badgeCritica(d)}</td>
+                        <td>${Number(d.totalStudents || 0)}</td>
+                        <td>${Number(d.averageYield || 0).toFixed(2)}</td>
+                        <td>${hasFreqData(d) && freqTurma(d) !== null && freqTurma(d) !== undefined ? Number(freqTurma(d)).toFixed(1) + '%' : SEM_DADOS}</td>
+                        <td>${hasFreqData(d) ? Number(d.totalFaltas || 0) : SEM_DADOS}</td>
+                        <td>${percAbove}%</td>
+                        <td
+                            data-fails="${escapeHtml(fails)}"
+                            data-modal-titulo="${escapeHtml(`Alunos em Risco - ${d.name}`)}"
+                            ${clicFails ? 'onclick="abrirModalLista(this); event.stopPropagation();"' : ''}
+                            style="color: ${d.studentsBelow6 > 10 ? 'red' : 'inherit'}; cursor: ${clicFails ? 'pointer' : 'inherit'}; text-decoration: ${clicFails ? 'underline dotted red' : 'none'};">
+                            ${Number(d.studentsBelow6 || 0)} alunos
+                        </td>
+                        ${isAnual ? `<td data-fails="${escapeHtml(reprovList)}" data-modal-titulo="${escapeHtml(`Reprovados (Mapa Anual) - ${d.name}`)}" ${clicReprov ? 'onclick="abrirModalLista(this); event.stopPropagation();"' : ''} style="color: ${nReprov > 0 ? 'red' : 'inherit'}; font-weight: ${nReprov > 0 ? 'bold' : 'normal'}; cursor: ${clicReprov ? 'pointer' : 'default'}; text-decoration: ${clicReprov ? 'underline dotted red' : 'none'};">${Number(nReprov)}</td>` : ''}
+                    `;
+
+                    tr.dataset.turma = d.name;
+                    tr.onclick = () => {
+                        if (charts.disciplinas && charts.disciplinas.config.type === 'radar') {
+                            const datasetIndex = charts.disciplinas.data.datasets.findIndex(ds => ds.label === d.name);
+                            if (datasetIndex !== -1) {
+                                charts.disciplinas.setDatasetVisibility(datasetIndex, !charts.disciplinas.isDatasetVisible(datasetIndex));
+                                charts.disciplinas.update();
+                                syncSummaryRows();
+                            }
+                        }
+                    };
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function renderRiscoTable(turmas) {
+            if (!isNominal()) return;
+            const tbody = document.querySelector('#tableRisco tbody');
+            tbody.innerHTML = '';
+            const titulo = document.getElementById('sec-risco');
+            const bimRef = currentBimestre === 'ALL_BIM' ? ` - ${ULTIMO_CURTO}` : '';
+
+            if (!turmas.some(hasFreqData)) {
+                titulo.textContent = `Alunos em Risco Duplo${bimRef}`;
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">Sem dados de frequência registrados para este período.</td></tr>`;
+                return;
+            }
+
+            const lista = alunosEmRisco(turmas);
+            titulo.textContent = `Alunos em Risco Duplo${bimRef} (${lista.length} ${lista.length === 1 ? 'aluno' : 'alunos'})`;
+            if (lista.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">Nenhum aluno em risco duplo neste recorte.</td></tr>`;
+                return;
+            }
+
+            lista.forEach(a => {
+                const disc = disciplinasAbaixo(a)
+                    .map(([nome, v]) => `${escapeHtml(nome)} (<span style="color:red; font-weight:bold;">${fmtNota(v)}</span>)`)
+                    .join(', ');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(a.turma)}</strong></td>
+                    <td><span class="link-aluno" data-aluno="${escapeHtml(a.name)}" data-turma="${escapeHtml(a.turma)}" onclick="abrirFichaDe(this)" title="Abrir ficha do aluno">${escapeHtml(a.name)}</span></td>
+                    <td style="color:red;"><strong>${Number(freqAluno(a)).toFixed(1)}%</strong></td>
+                    <td>${Number(currentBimestre === 'ALL_BIM' ? (a.faltasAno || 0) : (a.faltas || 0))}</td>
+                    <td style="${a.avg < 6.0 ? 'color:red; font-weight:bold;' : ''}">${fmtNota(a.avg)}</td>
+                    <td style="text-align: left;">${disc}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function radarMainDatasets(turmaData, isEvolucao) {
+            const valores = t => subjectKeys.map(sub => t && t.subjects && t.subjects[sub] !== undefined ? t.subjects[sub] : null);
+            if (!isEvolucao) {
+                return [{
+                    label: `Média Turma ${turmaData.name}`,
+                    data: valores(turmaData),
+                    backgroundColor: 'rgba(19, 81, 180, 0.2)',
+                    borderColor: '#1351B4',
+                    pointBackgroundColor: '#1351B4',
+                    borderWidth: 2,
+                    spanGaps: true
+                }];
+            }
+            const porBim = turmaPorBimestre(turmaData.name);
+            return BIM_KEYS.filter(b => porBim[b]).map(b => ({
+                label: `${turmaData.name} - ${bimLabel(b)}`,
+                data: valores(porBim[b]),
+                backgroundColor: b === ULTIMO_BIM ? (BIM_COLORS[b] || '#1351B4') + '26' : 'transparent',
+                borderColor: BIM_COLORS[b] || '#1351B4',
+                pointBackgroundColor: BIM_COLORS[b] || '#1351B4',
+                borderWidth: b === ULTIMO_BIM ? 3 : 2,
+                spanGaps: true
+            }));
+        }
+
+        function turmaPorBimestre(nome) {
+            const res = {};
+            BIM_KEYS.forEach(b => { res[b] = (bimestresData[b] || []).find(x => x.name === nome) || null; });
+            return res;
+        }
+
+        function renderDisciplinasTable(turmaData, isEvolucao) {
+            const thead = document.querySelector('#tableDisciplinas thead tr');
+            const tbody = document.querySelector('#tableDisciplinas tbody');
+            tbody.innerHTML = '';
+            const nominal = isNominal();
+            const alunos = nominal ? (turmaData.allStudents || []) : [];
+            const porBim = isEvolucao ? turmaPorBimestre(turmaData.name) : null;
+            const temAnual = anualData.length > 0;
+            const turmaAnual = (isEvolucao && temAnual) ? anualData.find(x => x.name === turmaData.name) : null;
+
+            if (isEvolucao) {
+                thead.innerHTML = `
+                    <th>Disciplina</th>
+                    ${BIM_KEYS.map(b => `<th>${escapeHtml(bimLabel(b))}</th>`).join('')}
+                    <th>Evolução (${escapeHtml(bimNum(BIM_KEYS[0]))} ➔ ${escapeHtml(bimNum(ULTIMO_BIM))})</th>
+                    ${turmaAnual ? '<th>Anual (SIGE)</th>' : ''}
+                    ${nominal ? `<th>Notas ≥ 6,0 (${escapeHtml(ULTIMO_CURTO)})</th><th>Notas &lt; 6,0 (${escapeHtml(ULTIMO_CURTO)})</th>` : ''}
+                `;
+            } else if (!nominal) {
+                thead.innerHTML = `<th>Disciplina</th><th>Média da Turma</th>`;
+            } else {
+                thead.innerHTML = discHeadOriginal;
+            }
+
+            subjectKeys.forEach(sub => {
+                const val = turmaData.subjects ? turmaData.subjects[sub] : undefined;
+                const temEmAlgum = isEvolucao && BIM_KEYS.some(b => porBim[b] && porBim[b].subjects && porBim[b].subjects[sub] !== undefined);
+                if (val !== undefined || temEmAlgum || (turmaAnual && turmaAnual.subjects && turmaAnual.subjects[sub] !== undefined)) {
+                    const tr = document.createElement('tr');
+                    let countAcima = 0;
+                    let countAbaixo = 0;
+                    const listaAbaixo = [];
+
+                    if (nominal) {
+                        alunos.forEach(aluno => {
+                            const nota = aluno.subjects ? aluno.subjects[sub] : null;
+                            if (nota !== null && nota !== undefined) {
+                                if (nota >= 6.0) countAcima++;
+                                else {
+                                    countAbaixo++;
+                                    listaAbaixo.push(aluno.name + ' (' + parseFloat(nota.toFixed(2)) + ')');
+                                }
+                            }
+                        });
+                    }
+
+                    const failsStr = listaAbaixo.join('||||');
+                    const mediaCell = v => `<td style="color: ${v !== null && v !== undefined && v < 6.0 ? 'red' : 'inherit'}">${v === null || v === undefined ? '-' : Number(v).toFixed(2)}</td>`;
+                    let mediaCols = mediaCell(val);
+                    if (isEvolucao) {
+                        const ms = BIM_KEYS.map(b => porBim[b] && porBim[b].subjects ? porBim[b].subjects[sub] : undefined);
+                        const valAnual = turmaAnual && turmaAnual.subjects ? turmaAnual.subjects[sub] : undefined;
+                        mediaCols = ms.map((m, i) => i === ms.length - 1 ? mediaCell(m).replace('">', '; font-weight: bold">') : mediaCell(m)).join('')
+                            + celulaEvolucao(ms[0], ms[ms.length - 1])
+                            + (turmaAnual ? `<td style="background:#F1F4F8; font-weight:bold; color:${valAnual !== undefined && valAnual < 6 ? 'red' : 'var(--gov-dark-blue)'};">${valAnual !== undefined ? Number(valAnual).toFixed(2) : '-'}</td>` : '');
+                    }
+
+                    const colsNominais = nominal ? `
+                        <td>${val === undefined || val === null ? '-' : countAcima}</td>
+                        <td
+                            data-fails="${escapeHtml(failsStr)}"
+                            data-modal-titulo="${escapeHtml(`Abaixo de 6,0 em ${sub}`)}"
+                            ${countAbaixo > 0 ? 'onclick="abrirModalLista(this)"' : ''}
+                            style="cursor: ${countAbaixo > 0 ? 'pointer' : 'default'}; text-decoration: ${countAbaixo > 0 ? 'underline dotted red' : 'none'}; color: ${countAbaixo > 0 ? 'red' : 'inherit'}">
+                            ${val === undefined || val === null ? '-' : countAbaixo}
+                        </td>` : '';
+
+                    tr.innerHTML = `
+                        <td><strong>${escapeHtml(sub)}</strong></td>
+                        ${mediaCols}
+                        ${colsNominais}
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+        }
+
+        function renderFrequenciaTable(turmaData) {
+            if (!isNominal()) return;
+            const tbody = document.querySelector('#tableFrequencia tbody');
+            tbody.innerHTML = '';
+            const absentees = turmaData.topAbsences || [];
+
+            if (absentees.length === 0) {
+                const tr = document.createElement('tr');
+                const msg = hasFreqData(turmaData)
+                    ? 'Sem dados de faltas elevados para esta turma neste período.'
+                    : 'Sem dados de frequência registrados para este período.';
+                tr.innerHTML = `<td colspan="3" style="text-align:center; color:#666;">${escapeHtml(msg)}</td>`;
+                tbody.appendChild(tr);
+                return;
+            }
+
+            absentees.forEach(student => {
+                const tr = document.createElement('tr');
+                let status = '<span style="color:var(--gov-green); font-weight:bold;">Excelente</span>';
+                const freqTop = student.freq;
+                if (freqTop !== undefined && freqTop !== null ? freqTop < RISCO_FREQ : student.absences >= 10) {
+                    status = '<span style="color:red; font-weight:bold;">Crítico (Busca Ativa)</span>';
+                } else if (freqTop !== undefined && freqTop !== null ? freqTop < CRITICA_FREQ : student.absences > 0) {
+                    status = '<span style="color:#B7791F; font-weight:bold;">Atenção</span>';
+                }
+                tr.innerHTML = `
+                    <td><span class="link-aluno" data-aluno="${escapeHtml(student.name)}" data-turma="${escapeHtml(turmaData.name)}" onclick="abrirFichaDe(this)" title="Abrir ficha do aluno">${escapeHtml(student.name)}</span></td>
+                    <td><strong>${Number(student.absences || 0)}</strong>${student.freq !== undefined && student.freq !== null ? ` <span style="color:#666; font-size:0.85em;">(freq. ${Number(student.freq).toFixed(1)}%)</span>` : ''}</td>
+                    <td>${status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAlunosTable(turmaData, isEvolucao) {
+            if (!isNominal()) return;
+            const tbody = document.querySelector('#tableAlunos tbody');
+            tbody.innerHTML = '';
+            const alunos = turmaData.allStudents || [];
+            const turmaTemFreq = hasFreqData(turmaData);
+            const verNecessaria = modoAlunos === 'necessaria' && BIM_FALTANTES > 0;
+            document.querySelector('#tableAlunosContainer h3').textContent = verNecessaria
+                ? `Nota necessária no ${PROXIMO_BIM_CURTO} para fechar a média anual 6,0 (Ordem Alfabética)`
+                : isEvolucao
+                    ? `Desempenho Individual dos Estudantes - Notas do ${BIM_KEYS.map(bimNum).join(' | ')} Bimestre (Ordem Alfabética)`
+                    : alunosTitleOriginal;
+            document.getElementById('modoAlunosBar').style.display = BIM_FALTANTES ? '' : 'none';
+            document.getElementById('btnModoNecessaria').textContent = `Nota necessária no ${PROXIMO_BIM_CURTO}`;
+            const legenda = document.getElementById('legendaNecessaria');
+            legenda.style.display = verNecessaria ? '' : 'none';
+            legenda.innerHTML = `Média anual = (${escapeHtml(BIM_KEYS.map(bimNum).join(' + '))} + ${escapeHtml(PROXIMO_BIM_CURTO.split(' ')[0])}) ÷ 4 · <span style="color:var(--gov-green); font-weight:bold;">✓</span> já garantida · <span style="color:var(--gov-green);">até 6</span> · <span style="color:#B7791F; font-weight:bold;">6 a 8</span> · <span style="color:red; font-weight:bold;">acima de 8</span>`;
+
+            const alunosPorBim = {};
+            if (isEvolucao) {
+                const porBim = turmaPorBimestre(turmaData.name);
+                BIM_KEYS.forEach(b => {
+                    alunosPorBim[b] = new Map(((porBim[b] && porBim[b].allStudents) || []).map(a => [String(a.name || '').trim().toUpperCase(), a]));
+                });
+            }
+
+            if (alunos.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="11" style="text-align:center; color:#666;">Sem dados de estudantes disponíveis.</td>`;
+                tbody.appendChild(tr);
+                return;
+            }
+
+            alunos.forEach(student => {
+                const tr = document.createElement('tr');
+                if (!['Ativo', 'Reprovado', 'Aprovado'].includes(student.status)) {
+                    tr.style.opacity = '0.6';
+                    tr.style.backgroundColor = '#f9f9f9';
+                }
+                const s = student.subjects || {};
+                const nota = (val) => {
+                    if (val === undefined || val === null) return '-';
+                    return val < 6.0 ? `<span style="color:red; font-weight:bold;">${fmtNota(val)}</span>` : String(fmtNota(val));
+                };
+                const doBim = isEvolucao ? BIM_KEYS.map(b => alunosPorBim[b].get(String(student.name || '').trim().toUpperCase())) : null;
+                const getG = (name) => {
+                    if (!isEvolucao) return nota(s[name]);
+                    return doBim.map(a => `<span class="nota-bim">${nota(a && a.subjects ? a.subjects[name] : null)}</span>`).join(' | ');
+                };
+                const celula = (name) => {
+                    const v = BIM_FALTANTES && student.status === 'Ativo' ? notaNecessaria(turmaData.name, student.name, name) : null;
+                    if (!verNecessaria) {
+                        if (v === null) return `<td>${getG(name)}</td>`;
+                        const dica = avisoNecessaria(v) || `Precisa no ${PROXIMO_BIM_CURTO}: ${fmtNota(v)}`;
+                        return `<td data-dica="${escapeHtml(dica)}">${getG(name)}</td>`;
+                    }
+                    if (v === null) return '<td>-</td>';
+                    const aviso = avisoNecessaria(v);
+                    const dica = (aviso ? aviso + '\n\n' : '') + notasDosBimestres(turmaData.name, student.name, name);
+                    return `<td data-dica="${escapeHtml(dica)}">${htmlNecessaria(v, false)}</td>`;
+                };
+                const statusBadge = student.status === 'Reprovado'
+                    ? `<br><span style="font-size: 0.78em; color: #B91C1C; background: #FEE2E2; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block;">Reprovado</span>`
+                    : student.status !== 'Ativo'
+                        ? `<br><span style="font-size: 0.8em; color: #888; background: #eee; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block;">${escapeHtml(student.status)}</span>`
+                        : '';
+
+                tr.innerHTML = `
+                    <td><strong class="link-aluno" data-aluno="${escapeHtml(student.name)}" data-turma="${escapeHtml(turmaData.name)}" onclick="abrirFichaDe(this)" title="Abrir ficha do aluno">${escapeHtml(student.name)}</strong>${statusBadge}</td>
+                    <td style="color:${turmaTemFreq && student.freq !== null && student.freq !== undefined && student.freq < RISCO_FREQ ? 'red' : 'inherit'};" title="${escapeHtml(student.freq !== null && student.freq !== undefined ? 'Frequência estimada no bimestre: ' + Number(student.freq).toFixed(1) + '%' : '')}"><strong>${turmaTemFreq ? Number(student.faltas || 0) : '-'}</strong></td>
+                    ${celula('Língua Portuguesa')}
+                    ${celula('Matemática')}
+                    ${celula('Geografia')}
+                    ${celula('História')}
+                    ${celula('Educação Física')}
+                    ${celula('Arte')}
+                    ${celula('Língua Inglesa')}
+                    ${celula('Ciências da Natureza')}
+                    ${celula('Ensino Religioso')}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ============================================================================
+        // 3. GRÁFICOS (CHART.JS)
+        // ============================================================================
+        function updateCharts(data, filter, isEvolucao) {
+            const isAll = filter === 'ALL';
+            Object.values(charts).forEach(c => c.destroy());
+            charts = {};
+
+            const colorBlue = '#1351B4';
+            const colorGreen = '#168821';
+            const colorYellow = '#FFCD00';
+            const colorRed = '#C52828';
+
+            if (!data || data.length === 0) return;
+
+            // 3.0 Evolução Anual
+            if (isEvolucao) {
+                const ctxEvolucao = document.getElementById('chartEvolucaoAnual').getContext('2d');
+                if (isAll) {
+                    const labels = data.map(d => d.name);
+                    charts.evolucao = new Chart(ctxEvolucao, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: BIM_KEYS.map(b => ({
+                                label: bimLabel(b),
+                                data: labels.map(l => { const c = (bimestresData[b] || []).find(x => x.name === l); return c ? c.averageYield : null; }),
+                                backgroundColor: BIM_COLORS[b] || colorBlue
+                            }))
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: { display: true, text: `📈 Comparativo de Desempenho por Turma: ${BIM_LISTA} Bimestres` }
+                            },
+                            scales: { y: { beginAtZero: false, min: 4, max: 10 } }
+                        }
+                    });
+                } else {
+                    const tName = data[0].name;
+                    const porBim = turmaPorBimestre(tName);
+                    charts.evolucao = new Chart(ctxEvolucao, {
+                        type: 'line',
+                        data: {
+                            labels: subjectKeys,
+                            datasets: BIM_KEYS.map(b => ({
+                                label: bimLabel(b),
+                                data: subjectKeys.map(s => porBim[b] && porBim[b].subjects && porBim[b].subjects[s] !== undefined ? porBim[b].subjects[s] : null),
+                                borderColor: BIM_COLORS[b] || colorBlue,
+                                backgroundColor: 'transparent',
+                                tension: 0.3,
+                                borderWidth: b === ULTIMO_BIM ? 3 : 2
+                            }))
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: { display: true, text: `📈 Evolução por Disciplina - Turma ${tName} (${BIM_INTERVALO} Bimestre)` }
+                            },
+                            scales: { y: { beginAtZero: false, min: 4, max: 10 } }
+                        }
+                    });
+                }
+            }
+
+            // 3.1 Rendimento
+            const ctxRendimento = document.getElementById('chartRendimento').getContext('2d');
+            if (isAll) {
+                charts.rendimento = new Chart(ctxRendimento, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.name),
+                        datasets: [{
+                            label: 'Média de Rendimento',
+                            data: data.map(d => d.averageYield),
+                            backgroundColor: data.map(d => d.averageYield < CRITICA_MEDIA ? colorRed : colorBlue)
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: isEvolucao ? `Média de Rendimento por Turma (${ULTIMO_CURTO})` : 'Média de Rendimento por Turma' } },
+                        scales: { y: { beginAtZero: true, max: 10 } }
+                    }
+                });
+            } else if (isEvolucao) {
+                const porBim = turmaPorBimestre(data[0].name);
+                charts.rendimento = new Chart(ctxRendimento, {
+                    type: 'bar',
+                    data: {
+                        labels: subjectKeys,
+                        datasets: BIM_KEYS.map(b => ({
+                            label: bimLabel(b),
+                            data: subjectKeys.map(s => porBim[b] && porBim[b].subjects && porBim[b].subjects[s] !== undefined ? porBim[b].subjects[s] : null),
+                            backgroundColor: BIM_COLORS[b] || colorBlue
+                        }))
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: `Desempenho por Disciplina - ${data[0].name} (${BIM_LISTA} Bimestres)` } },
+                        scales: { y: { beginAtZero: true, max: 10 } }
+                    }
+                });
+            } else {
+                const subData = subjectKeys.map(s => data[0].subjects && data[0].subjects[s] !== undefined ? data[0].subjects[s] : null);
+                charts.rendimento = new Chart(ctxRendimento, {
+                    type: 'bar',
+                    data: {
+                        labels: subjectKeys,
+                        datasets: [{
+                            label: `Média Disciplinas - ${data[0].name}`,
+                            data: subData,
+                            backgroundColor: subData.map(v => (v !== null && v >= 6) ? colorBlue : (v === null ? '#ccc' : colorRed))
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: 'Desempenho por Disciplina' } },
+                        scales: { y: { beginAtZero: true, max: 10 } }
+                    }
+                });
+            }
+
+            // 3.2 Frequência
+            const ctxFreq = document.getElementById('chartFrequencia').getContext('2d');
+            if (isAll) {
+                charts.frequencia = new Chart(ctxFreq, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.name),
+                        datasets: [{
+                            label: 'Taxa de Frequência (%)',
+                            data: data.map(d => hasFreqData(d) ? freqTurma(d) : null),
+                            backgroundColor: data.map(d => hasFreqData(d) && freqTurma(d) < CRITICA_FREQ ? colorRed : colorGreen)
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: !data.some(hasFreqData) ? 'Frequência por Turma (sem dados neste período)' : (isEvolucao ? 'Frequência por Turma (oficial acumulada no ano)' : 'Frequência por Turma (estimada no bimestre)') } },
+                        scales: { y: { min: 50, max: 100 } }
+                    }
+                });
+            } else if (!isNominal()) {
+                // Perfil leitura: mostra apenas a taxa de frequência agregada da turma (sem nomes)
+                const porBim = turmaPorBimestre(data[0].name);
+                const labelsFreq = isEvolucao ? BIM_KEYS.map(bimLabel) : [data[0].name];
+                const dadosFreq = isEvolucao
+                    ? BIM_KEYS.map(b => porBim[b] && hasFreqData(porBim[b]) ? porBim[b].attendanceRate : null)
+                    : [hasFreqData(data[0]) ? freqTurma(data[0]) : null];
+                charts.frequencia = new Chart(ctxFreq, {
+                    type: 'bar',
+                    data: {
+                        labels: labelsFreq,
+                        datasets: [{
+                            label: `Frequência Turma ${data[0].name} (%)`,
+                            data: dadosFreq,
+                            backgroundColor: dadosFreq.map(v => v !== null && v < CRITICA_FREQ ? colorRed : colorGreen)
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: `Frequência Consolidada da Turma ${data[0].name} (%)` } },
+                        scales: { y: { min: 50, max: 100 } }
+                    }
+                });
+            } else {
+                const absentees = data[0].topAbsences || [];
+                charts.frequencia = new Chart(ctxFreq, {
+                    type: 'bar',
+                    data: {
+                        labels: absentees.map(a => a.name),
+                        datasets: [{
+                            label: 'Total de Faltas',
+                            data: absentees.map(a => a.absences),
+                            backgroundColor: colorYellow
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: !hasFreqData(data[0]) ? 'Estudantes com Maior Índice de Faltas (sem dados neste período)' : (isEvolucao ? `Estudantes com Maior Índice de Faltas (${ULTIMO_CURTO})` : 'Estudantes com Maior Índice de Faltas') },
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: { ticks: { display: false } },
+                            y: { beginAtZero: true, suggestedMax: 10 }
+                        }
+                    }
+                });
+            }
+
+            // 3.3 Disciplinas (Radar)
+            const ctxDisc = document.getElementById('chartDisciplinas').getContext('2d');
+            document.getElementById('radarLeft').style.display = isAll ? 'flex' : 'none';
+            document.getElementById('radarRight').style.display = isAll ? 'flex' : 'none';
+
+            const compareCtrl = document.getElementById('radarCompareControl');
+            if (compareCtrl) compareCtrl.style.display = isAll ? 'none' : 'block';
+
+            const compareSel = document.getElementById('compareClassSelector');
+            if (compareSel) {
+                compareSel.innerHTML = '<option value="">Nenhuma</option>';
+                rawData.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.name;
+                    opt.textContent = d.name;
+                    compareSel.appendChild(opt);
+                });
+                compareSel.value = '';
+            }
+
+            let radarDatasets = [];
+            if (isAll) {
+                radarDatasets = data.map((d, i) => {
+                    const hue = (i * 360 / data.length);
+                    const color = `hsl(${hue}, 70%, 50%)`;
+                    return {
+                        label: d.name,
+                        data: subjectKeys.map(sub => d.subjects && d.subjects[sub] !== undefined ? d.subjects[sub] : null),
+                        backgroundColor: 'transparent',
+                        borderColor: color,
+                        pointBackgroundColor: color,
+                        borderWidth: 1,
+                        spanGaps: true
+                    };
+                });
+            } else {
+                radarDatasets = radarMainDatasets(data[0], isEvolucao);
+            }
+
+            charts.disciplinas = new Chart(ctxDisc, {
+                type: 'radar',
+                data: {
+                    labels: subjectKeys,
+                    datasets: radarDatasets
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: isEvolucao ? (isAll ? `Visão Radial por Componente Curricular (${ULTIMO_CURTO})` : `Visão Radial por Componente Curricular (${BIM_LISTA} Bimestres)`) : 'Visão Radial por Componente Curricular' },
+                        legend: { onClick: (e, item, legend) => { Chart.defaults.plugins.legend.onClick(e, item, legend); syncSummaryRows(); } }
+                    },
+                    scales: { r: { min: 0, max: 10 } }
+                }
+            });
+
+            // 3.4 Faixas de Desempenho (Pie)
+            const ctxDist = document.getElementById('chartDistribuicao').getContext('2d');
+            const somaNiveis = lista => {
+                const t = [0, 0, 0, 0];
+                lista.forEach(d => {
+                    if (d && d.niveis) {
+                        t[0] += d.niveis.avancado || 0;
+                        t[1] += d.niveis.adequado || 0;
+                        t[2] += d.niveis.basico || 0;
+                        t[3] += d.niveis.critico || 0;
+                    }
+                });
+                return t;
+            };
+            const nivelColors = ['#1351B4', '#158C3F', '#F9A826', '#E52207'];
+            const distDatasets = isEvolucao
+                ? BIM_KEYS.map(b => ({
+                    label: bimLabel(b),
+                    data: somaNiveis(data.map(d => (bimestresData[b] || []).find(x => x.name === d.name))),
+                    backgroundColor: nivelColors
+                }))
+                : [{ data: somaNiveis(data), backgroundColor: nivelColors }];
+
+            charts.distribuicao = new Chart(ctxDist, {
+                type: 'pie',
+                data: {
+                    labels: ['Avançado (8 a 10)', 'Adequado (6 a 7.9)', 'Básico (4 a 5.9)', 'Crítico (< 4.0)'],
+                    datasets: distDatasets
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: isEvolucao ? `Níveis de Aprendizagem - anéis de dentro para fora: ${BIM_KEYS.map(bimCurto).join(' | ')}` : 'Níveis de Aprendizagem (Desempenho Acadêmico)' },
+                        legend: { position: 'bottom' },
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label ? ctx.dataset.label + ' - ' : ''}${ctx.label}: ${ctx.raw}` } }
+                    }
+                }
+            });
+        }
+        // ============================================================================
+        // 4. EXPORTAÇÕES (CSV & TXT)
+        // ============================================================================
+        function csvCell(v) {
+            if (v === null || v === undefined) return '';
+            if (typeof v === 'number') return String(parseFloat(v.toFixed(2))).replace('.', ',');
+            const s = String(v);
+            return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        function exportCSV() {
+            const filter = document.getElementById('classFilter').value;
+            const bKeys = currentBimestre === 'ALL_BIM'
+                ? [...BIM_KEYS, ...(anualData.length ? ['ANUAL'] : [])]
+                : [currentBimestre];
+            const getPeriodoData = key => key === 'ANUAL' ? anualData : (bimestresData[key] || []);
+            const rows = [];
+
+            if (filter === 'ALL' || !isNominal()) {
+                rows.push(["Periodo", "Turma", "Total_Alunos", "Media_Rendimento", "Frequencia_Bimestre_%", "Frequencia_Anual_Oficial_%", "Faltas_Acumuladas", "Acima_de_6", "Abaixo_de_6"]);
+                bKeys.forEach(bKey => {
+                    getPeriodoData(bKey)
+                        .filter(d => filter === 'ALL' || d.name === filter)
+                        .forEach(d => {
+                            const freq = hasFreqData(d);
+                            rows.push([bKey, d.name, d.totalStudents, d.averageYield, freq ? d.attendanceRate : SEM_DADOS, freq ? d.freqAnual : SEM_DADOS, freq ? (d.totalFaltas || 0) : SEM_DADOS, d.studentsAbove6, d.studentsBelow6]);
+                        });
+                });
+            } else {
+                const subjCols = subjectKeys;
+                rows.push(["Periodo", "Turma", "Estudante", "Situacao", "Faltas", "Frequencia_Bimestre_%", "Frequencia_Anual_Oficial_%", "Media", ...subjCols]);
+                bKeys.forEach(bKey => {
+                    const turma = getPeriodoData(bKey).find(d => d.name === filter);
+                    if (!turma) return;
+                    const freq = hasFreqData(turma);
+                    (turma.allStudents || []).forEach(st => {
+                        const subs = st.subjects || {};
+                        rows.push([bKey, turma.name, st.name, st.status, freq ? st.faltas : SEM_DADOS, st.freq, st.freqAnual, st.avg > 0 ? st.avg : null, ...subjCols.map(k => subs[k])]);
+                    });
+                });
+            }
+
+            const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Resultados_${currentBimestre}_${filter === 'ALL' ? 'Turmas' : 'Turma_' + filter}_Delfino.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function salvarRegistrosTxt() {
+            if (!isNominal()) return;
+            const texto = document.getElementById('textoAcoes').value;
+            const nome = document.getElementById('nomeAcoes').value;
+            const dataObj = document.getElementById('dataAcoes').value;
+
+            const sel = document.getElementById('classFilter');
+            const turmaSelecionada = sel.options[sel.selectedIndex].text;
+            const bimSel = document.getElementById('bimestreFilter');
+            const bimNome = bimSel.options[bimSel.selectedIndex].text;
+
+            let conteudo = "=================================================\r\n";
+            conteudo += "REGISTROS E AÇÕES DA UNIDADE ESCOLAR\r\n";
+            conteudo += "=================================================\r\n\r\n";
+            conteudo += "Período: " + bimNome + "\r\n";
+            conteudo += "Visão/Turma: " + turmaSelecionada + "\r\n";
+
+            if (nome) conteudo += "Responsável: " + nome + "\r\n";
+            if (dataObj) {
+                const dateParts = dataObj.split('-');
+                conteudo += "Data: " + (dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : dataObj) + "\r\n";
+            }
+
+            conteudo += "\r\n-------------------------------------------------\r\n";
+            conteudo += "Anotações, Intervenções e Planos de Ação:\r\n\r\n";
+            conteudo += texto ? texto : "(Nenhum registro preenchido.)";
+            conteudo += "\r\n\r\n=================================================\r\n";
+
+            const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Registros_" + currentBimestre + "_" + turmaSelecionada.replace(/[^a-zA-Z0-9]/g, "_") + ".txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================================
+        // 5. ANOTAÇÕES / PLANO DE AÇÃO (SERVIDOR + MENÇÕES @)
+        // ============================================================================
+        function notesKey() {
+            return currentBimestre + ':' + currentClassValue;
+        }
+
+        function setNotesStatus(msg, cls) {
+            const el = document.getElementById('notesStatus');
+            if (!el) return;
+            el.className = 'notes-status' + (cls ? ' ' + cls : '');
+            el.textContent = msg || '';
+        }
+
+        function loadNotesDraft() {
+            if (!isNominal()) { isNotesDirty = false; return; }
+            const chave = notesKey();
+            const reg = anotacoesCache[chave] || null;
+            const ta = document.getElementById('textoAcoes');
+            const nome = document.getElementById('nomeAcoes');
+            const data = document.getElementById('dataAcoes');
+
+            if (ta) ta.value = reg ? (reg.texto || '') : '';
+            if (nome) {
+                const padraoResp = storageGet(NOTES_RESP_KEY) || (window.CEDOM_SESSAO && window.CEDOM_SESSAO.nome) || '';
+                nome.value = (reg && reg.responsavel) ? reg.responsavel : padraoResp;
+            }
+            if (data) data.value = (reg && reg.data) ? reg.data : hojeISO();
+            isNotesDirty = false;
+
+            if (reg) {
+                setNotesStatus(`Carregado do servidor (versão ${reg.versao}${reg.data ? ' · ' + fmtData(reg.data) : ''}).`, '');
+            } else {
+                setNotesStatus('Nenhuma anotação salva no servidor para este período/turma.', '');
+            }
+        }
+
+        function markNotesDirty() {
+            if (!podeEditar()) return;
+            isNotesDirty = true;
+            setNotesStatus('Alterações não salvas no servidor.', 'aviso');
+        }
+
+        async function salvarAnotacaoServidor() {
+            if (!podeEditar()) return;
+            const chave = notesKey();
+            const texto = document.getElementById('textoAcoes').value;
+            const responsavel = document.getElementById('nomeAcoes').value.trim();
+            const data = document.getElementById('dataAcoes').value || hojeISO();
+
+            if (/[<>]/.test(texto) || /[<>]/.test(responsavel)) {
+                setNotesStatus('Os caracteres < e > não são permitidos nos textos.', 'erro');
+                return;
+            }
+
+            if (responsavel) storageSet(NOTES_RESP_KEY, responsavel);
+
+            const atual = anotacoesCache[chave] || null;
+            const versao = atual && atual.versao !== undefined && atual.versao !== null ? atual.versao : null;
+
+            const btn = document.getElementById('btnSalvarNotaServidor');
+            if (btn) btn.disabled = true;
+            setNotesStatus('Salvando no servidor…', '');
+
+            try {
+                const res = await fetch('/api/dashboard/anotacoes', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ chave, texto, responsavel, data, versao })
+                });
+
+                if (res.status === 409) {
+                    const msg = await lerErroApi(res, 'Outra pessoa salvou esta anotação antes de você.');
+                    await recarregarAnotacoes();
+                    loadNotesDraft();
+                    setNotesStatus(`Conflito de edição: ${msg} Os dados mais recentes do servidor foram recarregados.`, 'aviso');
+                    alert(`Atenção: outra pessoa salvou alterações nesta anotação antes de você.\n\nA versão mais recente do servidor foi recarregada para evitar sobrescrever o trabalho.`);
+                    return;
+                }
+
+                if (res.status === 401) {
+                    setNotesStatus('Sessão expirada. Faça login novamente para salvar.', 'erro');
+                    return;
+                }
+
+                if (!res.ok) {
+                    const msg = await lerErroApi(res, `Erro ao salvar anotação (HTTP ${res.status}).`);
+                    setNotesStatus(msg, 'erro');
+                    return;
+                }
+
+                const resp = await res.json();
+                const novaVersao = resp && resp.versao !== undefined ? resp.versao : ((versao || 0) + 1);
+                anotacoesCache[chave] = { texto, responsavel, data, versao: novaVersao };
+                isNotesDirty = false;
+                setNotesStatus(`Salvo no servidor com sucesso (versão ${novaVersao}).`, 'ok');
+            } catch (e) {
+                setNotesStatus('Erro de conexão ao salvar no servidor. Tente novamente.', 'erro');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function initNotesFields() {
+            const nome = document.getElementById('nomeAcoes');
+            nome.addEventListener('change', () => {
+                if (nome.value.trim()) storageSet(NOTES_RESP_KEY, nome.value.trim());
+            });
+
+            document.getElementById('notesModal').addEventListener('click', e => {
+                if (e.target.id === 'notesModal') closeNotesModal();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !mencao.aberta) {
+                    if (document.getElementById('fichaModal').style.display === 'flex') { fecharFicha(); return; }
+                    if (document.getElementById('studentsModal').style.display === 'flex') { document.getElementById('studentsModal').style.display = 'none'; return; }
+                    if (document.getElementById('divergenciasModal').style.display === 'flex') { fecharDivergencias(); return; }
+                    if (document.getElementById('pautaModal').style.display === 'flex') { fecharPauta(); return; }
+                    closeNotesModal();
+                }
+            });
+            window.addEventListener('beforeunload', e => {
+                if (isNotesDirty && podeEditar()) { e.preventDefault(); e.returnValue = ''; }
+            });
+        }
+
+        function openNotesModal() {
+            if (!isNominal()) return;
+            document.getElementById('notesModal').style.display = 'flex';
+            document.getElementById('textoAcoes').focus();
+        }
+
+        function closeNotesModal() {
+            const modal = document.getElementById('notesModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        // Menção de alunos com @
+        const mencao = { aberta: false, inicio: -1, itens: [], ativo: 0, ta: null };
+        const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+        function alunosParaMencao() {
+            if (!isNominal()) return [];
+            const filtro = (mencao.ta && mencao.ta.dataset.turma) || document.getElementById('classFilter').value;
+            const turmas = filtro === 'ALL' ? rawData : rawData.filter(t => t.name === filtro);
+            return turmas.flatMap(t => (t.allStudents || [])
+                .filter(a => a.status === 'Ativo')
+                .map(a => ({ nome: a.name, turma: t.name })));
+        }
+
+        function caixaMencao() {
+            return mencao.ta ? mencao.ta.parentElement.querySelector('.mention-box') : null;
+        }
+
+        function mencaoTodasTurmas() {
+            return !(mencao.ta && mencao.ta.dataset.turma) && document.getElementById('classFilter').value === 'ALL';
+        }
+
+        function fecharMencao() {
+            mencao.aberta = false;
+            document.querySelectorAll('.mention-box').forEach(b => b.style.display = 'none');
+        }
+
+        function atualizarMencao(ta) {
+            if (!isNominal()) return;
+            mencao.ta = ta;
+            const antes = ta.value.slice(0, ta.selectionStart);
+            const m = antes.match(/(^|\s)@([^@\n]{0,40})$/);
+            if (!m) { fecharMencao(); return; }
+
+            const busca = semAcento(m[2].trim()).split(/\s+/).filter(Boolean);
+            const itens = alunosParaMencao()
+                .filter(a => busca.every(p => semAcento(a.nome).includes(p)))
+                .slice(0, 8);
+            if (itens.length === 0) { fecharMencao(); return; }
+
+            mencao.aberta = true;
+            mencao.inicio = antes.length - m[2].length - 1;
+            mencao.itens = itens;
+            mencao.ativo = 0;
+            desenharMencao();
+        }
+
+        function desenharMencao() {
+            const box = caixaMencao();
+            if (!box) return;
+            const todas = mencaoTodasTurmas();
+            box.innerHTML = mencao.itens.map((a, i) =>
+                `<div class="mention-item${i === mencao.ativo ? ' active' : ''}" onmousedown="event.preventDefault(); inserirMencao(${i})">
+                    <span>${escapeHtml(a.nome)}</span>${todas ? `<small>Turma ${escapeHtml(a.turma)}</small>` : ''}
+                </div>`).join('');
+            box.style.display = 'block';
+            const ativo = box.children[mencao.ativo];
+            if (ativo) ativo.scrollIntoView({ block: 'nearest' });
+        }
+
+        function inserirMencao(i) {
+            const a = mencao.itens[i];
+            const ta = mencao.ta;
+            if (!a || !ta) return;
+            const todas = mencaoTodasTurmas();
+            const texto = a.nome + (todas ? ` (${a.turma})` : '') + ' ';
+            const fim = ta.selectionStart;
+            ta.value = ta.value.slice(0, mencao.inicio) + texto + ta.value.slice(fim);
+            const pos = mencao.inicio + texto.length;
+            ta.setSelectionRange(pos, pos);
+            ta.focus();
+            fecharMencao();
+            ta.dispatchEvent(new Event('input'));
+        }
+
+        function teclaMencao(e) {
+            if (!mencao.aberta) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = mencao.itens.length;
+                mencao.ativo = (mencao.ativo + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+                desenharMencao();
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                inserirMencao(mencao.ativo);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                fecharMencao();
+            }
+        }
+
+        // ============================================================================
+        // 6. MODAL DE LISTA, NOTA NECESSÁRIA, FICHA DO ALUNO E PAUTA DO CONSELHO
+        // ============================================================================
+        window.showModal = function(title, namesStr) {
+            if (!isNominal()) return;
+            document.getElementById('modalTitle').textContent = title;
+            const content = document.getElementById('modalContent');
+            const names = namesStr ? namesStr.split('||||').filter(Boolean) : [];
+            if (names.length === 0) {
+                content.innerHTML = '<p>Nenhum aluno.</p>';
+            } else {
+                content.innerHTML = '<ul>' + names.map(n => {
+                    const nome = n.replace(/\s*\([^)]*\)\s*$/, '');
+                    return `<li><span class="link-aluno" data-aluno="${escapeHtml(nome)}" onclick="abrirFichaDe(this)" title="Abrir ficha do aluno">${escapeHtml(nome)}</span>${escapeHtml(n.slice(nome.length))}</li>`;
+                }).join('') + '</ul>';
+            }
+            document.getElementById('studentsModal').style.display = 'flex';
+        };
+
+        function notaNecessaria(turma, nome, sub) {
+            if (!BIM_FALTANTES || !isNominal()) return null;
+            let soma = 0, temNota = false;
+            BIM_KEYS.forEach(b => {
+                const a = alunoNoBimestre(turma, nome, b);
+                const v = a && a.subjects ? a.subjects[sub] : undefined;
+                if (v !== undefined && v !== null) { soma += Math.round(v * 10); temNota = true; }
+            });
+            if (!temNota) return null;
+            return Math.ceil((MEDIA_APROVACAO * BIMESTRES_NO_ANO * 10 - soma) / BIM_FALTANTES) / 10;
+        }
+
+        function notasDosBimestres(turma, nome, sub) {
+            return BIM_KEYS.map(b => {
+                const a = alunoNoBimestre(turma, nome, b);
+                const v = a && a.subjects ? a.subjects[sub] : undefined;
+                return `${bimLabel(b)}: ${v !== undefined && v !== null ? fmtNota(v) : '-'}`;
+            }).join('\n');
+        }
+
+        function avisoNecessaria(v) {
+            if (v <= 0) return 'Média 6,0 já garantida';
+            if (v > 10) return 'Precisaria de mais de 10: depende de recuperação ou do conselho';
+            return '';
+        }
+
+        function htmlNecessaria(v, comTitulo = true) {
+            if (v === null) return '-';
+            const titulo = comTitulo && avisoNecessaria(v) ? ` title="${escapeHtml(avisoNecessaria(v))}"` : '';
+            if (v <= 0) return `<span style="color:var(--gov-green); font-weight:bold;"${titulo}>✓</span>`;
+            if (v > 10) return `<span style="color:red; font-weight:bold;"${titulo}>Não alcança</span>`;
+            const cor = v > 8 ? 'color:red; font-weight:bold;' : v > 6 ? 'color:#B7791F; font-weight:bold;' : 'color:var(--gov-green);';
+            return `<span style="${cor}">${fmtNota(v)}</span>`;
+        }
+
+        function mudarModoAlunos(modo) {
+            if (!isNominal()) return;
+            modoAlunos = modo;
+            document.getElementById('btnModoNotas').classList.toggle('ativo', modo === 'notas');
+            document.getElementById('btnModoNecessaria').classList.toggle('ativo', modo === 'necessaria');
+            const turma = rawData.find(t => t.name === document.getElementById('classFilter').value);
+            if (turma) renderAlunosTable(turma, currentBimestre === 'ALL_BIM');
+        }
+
+        const SITUACOES = ['Notas baixas', 'Frequência', 'Comportamento', 'Outro'];
+        const ENCAMINHAMENTOS = ['Recuperação paralela', 'Busca ativa', 'Conversa com a família', 'Coordenação / Psicopedagogia', 'Acompanhamento em sala', 'Outro'];
+        let fichaAtual = null;
+
+        function lerPauta() {
+            return pautaCache || {};
+        }
+
+        function registrosDoAluno(turma, nome) {
+            return ((lerPauta()[turma] || {})[nome]) || [];
+        }
+
+        function setPautaStatus(msg, cls) {
+            const el = document.getElementById('pautaStatus');
+            if (!el) return;
+            el.className = 'pauta-status' + (cls ? ' ' + cls : '');
+            el.textContent = msg || '';
+        }
+
+        function alunoNoBimestre(turma, nome, b) {
+            const t = (bimestresData[b] || []).find(x => x.name === turma);
+            return t ? (t.allStudents || []).find(a => a.name === nome) || null : null;
+        }
+
+        function localizarTurma(nome) {
+            for (const b of [...BIM_KEYS].reverse()) {
+                const t = (bimestresData[b] || []).find(x => (x.allStudents || []).some(a => a.name === nome));
+                if (t) return t.name;
+            }
+            const tAnual = anualData.find(x => (x.allStudents || []).some(a => a.name === nome));
+            return tAnual ? tAnual.name : null;
+        }
+
+        function abrirFichaDe(el) {
+            if (!isNominal()) return;
+            abrirFicha(el.dataset.aluno, el.dataset.turma || null);
+        }
+
+        function abrirFicha(nome, turma) {
+            if (!isNominal()) return;
+            nome = (nome || '').trim();
+            turma = turma || localizarTurma(nome);
+            if (!turma) return;
+            fichaAtual = { nome, turma };
+            desenharFicha();
+            limparFormPauta();
+            aplicarVisibilidadePerfil();
+            document.getElementById('fichaModal').style.display = 'flex';
+            document.querySelector('#fichaModal .notes-modal-content').scrollTop = 0;
+        }
+
+        function fecharFicha() {
+            const modal = document.getElementById('fichaModal');
+            if (modal) modal.style.display = 'none';
+            fichaAtual = null;
+        }
+
+        function desenharFicha() {
+            if (!fichaAtual || !isNominal()) return;
+            const { nome, turma } = fichaAtual;
+            const porBim = BIM_KEYS.map(b => ({ b, a: alunoNoBimestre(turma, nome, b) }));
+            const turmaAnual = anualData.find(x => x.name === turma) || null;
+            const alunoAnual = turmaAnual ? (turmaAnual.allStudents || []).find(a => a.name === nome) || null : null;
+            const atual = (ULTIMO_BIM ? alunoNoBimestre(turma, nome, ULTIMO_BIM) : null) || alunoAnual || porBim.map(x => x.a).filter(Boolean).pop();
+            if (!atual) return;
+
+            const ultimoComFreq = [...porBim].reverse().find(({ a }) => a && a.freqAnual !== null && a.freqAnual !== undefined);
+            const freqRef = ultimoComFreq ? ultimoComFreq.a : atual;
+            const freqObs = ultimoComFreq && ultimoComFreq.b !== ULTIMO_BIM ? ` (até ${bimCurto(ultimoComFreq.b)})` : '';
+            const statusFinal = alunoAnual ? alunoAnual.status : atual.status;
+
+            const abaixo = disciplinasAbaixo(alunoAnual || atual);
+            const riscoDuplo = ['Ativo', 'Reprovado'].includes(statusFinal) && freqRef.freqAnual !== null && freqRef.freqAnual !== undefined && freqRef.freqAnual < RISCO_FREQ && abaixo.length > 0;
+
+            const alertas = [];
+            if (statusFinal === 'Reprovado') {
+                alertas.push({ c: 'grave', t: 'Situação no Mapa Anual SIGE: Reprovado.' });
+            }
+            if (freqRef.freqAnual !== null && freqRef.freqAnual !== undefined && freqRef.freqAnual < RISCO_FREQ) {
+                alertas.push({ c: 'grave', t: `Frequência acumulada${freqObs} de ${Number(freqRef.freqAnual).toFixed(1)}%, abaixo do mínimo legal de ${RISCO_FREQ}%.` });
+            } else if (freqRef.freqAnual !== null && freqRef.freqAnual !== undefined && freqRef.freqAnual < CRITICA_FREQ) {
+                alertas.push({ c: '', t: `Frequência acumulada${freqObs} de ${Number(freqRef.freqAnual).toFixed(1)}%, abaixo de ${CRITICA_FREQ}%.` });
+            }
+            if (abaixo.length) {
+                const rotuloRef = alunoAnual ? 'no Resultado Anual' : `no ${ULTIMO_CURTO}`;
+                alertas.push({ c: abaixo.length >= 3 ? 'grave' : '', t: `Abaixo de 6,0 ${rotuloRef}: ${abaixo.map(([d, v]) => `${d} (${fmtNota(v)})`).join(', ')}.` });
+            }
+            for (let i = 1; i < porBim.length; i++) {
+                const ant = porBim[i - 1].a, cur = porBim[i].a;
+                if (ant && cur && ant.avg > 0 && cur.avg > 0 && cur.avg - ant.avg <= -1) {
+                    alertas.push({ c: 'grave', t: `Média caiu ${(ant.avg - cur.avg).toFixed(2)} pontos do ${bimCurto(porBim[i - 1].b)} para o ${bimCurto(porBim[i].b)}.` });
+                }
+            }
+            if (alertas.length === 0) alertas.push({ c: 'ok', t: 'Nenhum alerta: frequência e notas dentro do esperado.' });
+
+            const corNota = v => v !== null && v !== undefined && v < 6.0 ? 'color:red; font-weight:bold;' : '';
+            const resumo = porBim.map(({ b, a }) => {
+                if (!a) return '';
+                const tBim = (bimestresData[b] || []).find(x => x.name === turma);
+                const temF = hasFreqData(tBim);
+                return `
+                <tr>
+                    <td><strong>${escapeHtml(bimLabel(b))}</strong></td>
+                    <td style="${corNota(a.avg > 0 ? a.avg : null)}">${a.avg > 0 ? fmtNota(a.avg) : '-'}</td>
+                    <td style="${temF && a.freq !== null && a.freq !== undefined && a.freq < RISCO_FREQ ? 'color:red; font-weight:bold;' : ''}">${temF && a.freq !== null && a.freq !== undefined ? Number(a.freq).toFixed(1) + '%' : '-'}</td>
+                    <td>${temF ? Number(a.faltas || 0) : '-'}</td>
+                    <td style="text-align: left;">${disciplinasAbaixo(a).map(([d, v]) => `${escapeHtml(d)} (<span style="color:red;">${fmtNota(v)}</span>)`).join(', ') || '-'}</td>
+                </tr>`;
+            }).join('') + (alunoAnual ? `
+                <tr style="background:#F1F4F8;">
+                    <td><strong>Anual (SIGE)</strong></td>
+                    <td style="${corNota(alunoAnual.avg > 0 ? alunoAnual.avg : null)}"><strong>${alunoAnual.avg > 0 ? fmtNota(alunoAnual.avg) : '-'}</strong></td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td style="text-align: left;">${disciplinasAbaixo(alunoAnual).map(([d, v]) => `${escapeHtml(d)} (<span style="color:red;">${fmtNota(v)}</span>)`).join(', ') || '-'}</td>
+                </tr>` : '');
+
+            const disciplinas = subjectKeys.filter(sub =>
+                porBim.some(({ a }) => a && a.subjects && a.subjects[sub] !== undefined) ||
+                (alunoAnual && alunoAnual.subjects && alunoAnual.subjects[sub] !== undefined)
+            );
+
+            const necessarias = BIM_FALTANTES && atual.status === 'Ativo'
+                ? disciplinas.map(sub => [sub, notaNecessaria(turma, nome, sub)]) : [];
+            const naoAlcanca = necessarias.filter(([, v]) => v !== null && v > 10);
+            const dificeis = necessarias.filter(([, v]) => v !== null && v > 8 && v <= 10);
+            if (naoAlcanca.length) {
+                alertas.unshift({ c: 'grave', t: `Não alcança a média 6,0 só com o ${PROXIMO_BIM_CURTO} em: ${naoAlcanca.map(([d]) => d).join(', ')}. Depende de recuperação ou do conselho.` });
+            }
+            if (dificeis.length) {
+                alertas.unshift({ c: '', t: `Precisa de mais de 8,0 no ${PROXIMO_BIM_CURTO} em: ${dificeis.map(([d, v]) => `${d} (${fmtNota(v)})`).join(', ')}.` });
+            }
+            if ((naoAlcanca.length || dificeis.length) && alertas.length > 1 && alertas[alertas.length - 1].c === 'ok') alertas.pop();
+
+            const linhasDisc = disciplinas.map(sub => {
+                const notaAnual = alunoAnual && alunoAnual.subjects ? alunoAnual.subjects[sub] : undefined;
+                return `
+                <tr>
+                    <td style="text-align: left;"><strong>${escapeHtml(sub)}</strong></td>
+                    ${porBim.map(({ a }) => {
+                        const nota = a && a.subjects ? a.subjects[sub] : undefined;
+                        const f = a && a.faltasDisc ? (a.faltasDisc[sub] || 0) : null;
+                        return `<td><span style="${corNota(nota)}">${nota !== undefined && nota !== null ? fmtNota(nota) : '-'}</span>${f ? `<small>${Number(f)} falta${f > 1 ? 's' : ''}</small>` : ''}</td>`;
+                    }).join('')}
+                    ${alunoAnual ? `<td style="background:#F1F4F8;"><strong style="${corNota(notaAnual)}">${notaAnual !== undefined && notaAnual !== null ? fmtNota(notaAnual) : '-'}</strong></td>` : ''}
+                    ${necessarias.length ? `<td style="background: #F1F4F8;">${htmlNecessaria((necessarias.find(([d]) => d === sub) || [])[1] ?? null)}</td>` : ''}
+                </tr>`;
+            }).join('');
+
+            document.getElementById('fichaCorpo').innerHTML = `
+                <h3 style="color: var(--gov-dark-blue); padding-right: 30px;">${escapeHtml(nome)}${riscoDuplo ? '<span class="badge-critica" title="Frequência abaixo de 75% e disciplina abaixo de 6,0">Risco duplo</span>' : ''}${statusFinal === 'Reprovado' ? '<span class="badge-critica" style="margin-left:6px;">Reprovado</span>' : ''}</h3>
+                <p class="ficha-sub">Turma ${escapeHtml(turma)} · Situação: <strong>${escapeHtml(statusFinal)}</strong> · Frequência acumulada${escapeHtml(freqObs)}: <strong>${freqRef.freqAnual !== null && freqRef.freqAnual !== undefined ? Number(freqRef.freqAnual).toFixed(1) + '%' : '-'}</strong> · Faltas${escapeHtml(freqObs)}: <strong>${ultimoComFreq ? Number(freqRef.faltasAno || 0) : '-'}</strong></p>
+
+                <div class="ficha-section">
+                    <h4>Alertas</h4>
+                    <ul class="ficha-alertas">${alertas.map(a => `<li class="${escapeHtml(a.c)}">${escapeHtml(a.t)}</li>`).join('')}</ul>
+                </div>
+
+                <div class="ficha-section ficha-tabela">
+                    <h4>Resumo por bimestre</h4>
+                    <table>
+                        <thead><tr><th>Período</th><th>Média</th><th>Frequência (estimada)</th><th>Faltas</th><th>Disciplinas &lt; 6,0</th></tr></thead>
+                        <tbody>${resumo}</tbody>
+                    </table>
+                </div>
+
+                <div class="ficha-section ficha-tabela">
+                    <h4>Notas e faltas por disciplina</h4>
+                    <table>
+                        <thead><tr><th>Disciplina</th>${porBim.map(({ b }) => `<th>${escapeHtml(bimLabel(b))}</th>`).join('')}${alunoAnual ? '<th>Anual (SIGE)</th>' : ''}${necessarias.length ? `<th title="Nota mínima para fechar a média anual 6,0">Precisa no ${escapeHtml(PROXIMO_BIM_CURTO)}</th>` : ''}</tr></thead>
+                        <tbody>${linhasDisc}</tbody>
+                    </table>
+                </div>`;
+            desenharRegistrosFicha();
+        }
+
+        function limparFormPauta() {
+            document.getElementById('pautaSituacoes').innerHTML = SITUACOES.map(sit =>
+                `<label><input type="checkbox" name="pautaSit" value="${escapeHtml(sit)}"> ${escapeHtml(sit)}</label>`).join('');
+            document.getElementById('pautaEnc').innerHTML = '<option value="">Selecione...</option>'
+                + ENCAMINHAMENTOS.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+            document.getElementById('pautaResp').value = storageGet(NOTES_RESP_KEY) || (window.CEDOM_SESSAO && window.CEDOM_SESSAO.nome) || '';
+            document.getElementById('pautaPrazo').value = '';
+            const obs = document.getElementById('pautaObs');
+            obs.value = '';
+            obs.dataset.turma = fichaAtual ? fichaAtual.turma : '';
+            setPautaStatus('', '');
+        }
+
+        function htmlRegistro(r, comExcluir) {
+            const situacoes = Array.isArray(r.situacoes) ? r.situacoes : [];
+            const partes = [`<strong>${escapeHtml(fmtData(r.data))}</strong> <span style="color:#888;">(${escapeHtml(r.periodo || '')})</span>`];
+            if (situacoes.length) partes.push(`<strong>Situação:</strong> ${situacoes.map(escapeHtml).join(', ')}`);
+            if (r.encaminhamento) partes.push(`<strong>Encaminhamento:</strong> ${escapeHtml(r.encaminhamento)}`);
+            if (r.responsavel) partes.push(`<strong>Responsável:</strong> ${escapeHtml(r.responsavel)}`);
+            if (r.prazo) partes.push(`<strong>Prazo:</strong> ${escapeHtml(fmtData(r.prazo))}`);
+            const obs = r.obs ? `<div>${escapeHtml(r.obs).replace(/\n/g, '<br>')}</div>` : '';
+            const podeDel = comExcluir && podeEditar();
+            const botao = podeDel
+                ? `<button class="excluir" title="Excluir registro" data-reg-id="${escapeHtml(r.id)}" onclick="excluirRegistroPauta(this.dataset.regId)">&times;</button>`
+                : '';
+            return `<div class="pauta-registro">${botao}<div>${partes.join(' · ')}</div>${obs}</div>`;
+        }
+
+        function desenharRegistrosFicha() {
+            if (!fichaAtual) return;
+            const regs = registrosDoAluno(fichaAtual.turma, fichaAtual.nome);
+            document.getElementById('fichaRegistros').innerHTML = regs.length
+                ? `<div class="rotulo">Registros na pauta da turma (${regs.length})</div>` + regs.slice().reverse().map(r => htmlRegistro(r, true)).join('')
+                : '<p style="font-size: 0.85rem; color: #888;">Este aluno ainda não está na pauta da turma.</p>';
+        }
+
+        async function adicionarRegistroPauta() {
+            if (!fichaAtual || !podeEditar()) return;
+            const situacoes = [...document.querySelectorAll('input[name="pautaSit"]:checked')].map(c => c.value);
+            const encaminhamento = document.getElementById('pautaEnc').value;
+            const obs = document.getElementById('pautaObs').value.trim();
+            if (!situacoes.length && !encaminhamento && !obs) {
+                setPautaStatus('Preencha ao menos a situação discutida, o encaminhamento ou a observação.', 'erro');
+                return;
+            }
+            const responsavel = document.getElementById('pautaResp').value.trim();
+            const prazo = document.getElementById('pautaPrazo').value;
+
+            for (const campo of [obs, responsavel, encaminhamento]) {
+                if (campo.length > 1000) {
+                    setPautaStatus('Cada campo de texto deve ter no máximo 1000 caracteres.', 'erro');
+                    return;
+                }
+                if (/[<>]/.test(campo)) {
+                    setPautaStatus('Os caracteres < e > não são permitidos nos registros.', 'erro');
+                    return;
+                }
+            }
+
+            if (responsavel) storageSet(NOTES_RESP_KEY, responsavel);
+
+            const { nome, turma } = fichaAtual;
+            const ano = dashboardMeta.ano || 2026;
+            const registro = {
+                data: hojeISO(),
+                periodo: currentBimestre === 'ALL_BIM'
+                    ? `Evolução Anual (até o ${ULTIMO_CURTO})`
+                    : (currentBimestre === 'ANUAL' ? `Resultado Anual ${ano}` : bimLabel(currentBimestre)),
+                situacoes,
+                encaminhamento,
+                responsavel,
+                prazo,
+                obs
+            };
+
+            const btn = document.getElementById('btnSalvarPauta');
+            if (btn) btn.disabled = true;
+            setPautaStatus('Salvando registro no servidor…', '');
+
+            try {
+                const res = await fetch('/api/dashboard/pauta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ turma, nome, registro })
+                });
+
+                if (res.status === 401) {
+                    setPautaStatus('Sessão expirada. Faça login novamente.', 'erro');
+                    return;
+                }
+
+                if (!res.ok) {
+                    const msg = await lerErroApi(res, `Não foi possível salvar o registro (HTTP ${res.status}).`);
+                    setPautaStatus(msg, 'erro');
+                    return;
+                }
+
+                const body = await res.json();
+                const salvo = (body && body.registro) ? body.registro : registro;
+                pautaCache[turma] = pautaCache[turma] || {};
+                pautaCache[turma][nome] = pautaCache[turma][nome] || [];
+                pautaCache[turma][nome].push(salvo);
+
+                limparFormPauta();
+                desenharRegistrosFicha();
+                atualizarBotaoPauta();
+                if (document.getElementById('pautaModal').style.display === 'flex') desenharPauta();
+                setPautaStatus('Registro salvo na pauta do conselho.', 'ok');
+            } catch (e) {
+                setPautaStatus('Falha de conexão ao salvar registro no servidor.', 'erro');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function excluirRegistroPauta(id) {
+            if (!fichaAtual || !podeEditar() || !confirm('Excluir este registro da pauta?')) return;
+            const { nome, turma } = fichaAtual;
+            setPautaStatus('Excluindo registro…', '');
+
+            try {
+                const res = await fetch('/api/dashboard/pauta/' + encodeURIComponent(id), {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin'
+                });
+
+                if (!res.ok) {
+                    const msg = await lerErroApi(res, `Não foi possível excluir o registro (HTTP ${res.status}).`);
+                    setPautaStatus(msg, 'erro');
+                    return;
+                }
+
+                const lista = ((pautaCache[turma] || {})[nome] || []).filter(r => String(r.id) !== String(id));
+                if (lista.length) pautaCache[turma][nome] = lista;
+                else if (pautaCache[turma]) delete pautaCache[turma][nome];
+                if (pautaCache[turma] && Object.keys(pautaCache[turma]).length === 0) delete pautaCache[turma];
+
+                desenharRegistrosFicha();
+                atualizarBotaoPauta();
+                if (document.getElementById('pautaModal').style.display === 'flex') desenharPauta();
+                setPautaStatus('Registro excluído.', 'ok');
+            } catch (e) {
+                setPautaStatus('Falha de conexão ao excluir registro.', 'erro');
+            }
+        }
+
+        function atualizarBotaoPauta() {
+            const btn = document.getElementById('navPautaBtn');
+            if (!btn) return;
+            const turma = document.getElementById('classFilter').value;
+            if (!isNominal() || turma === 'ALL') { btn.style.display = 'none'; return; }
+            const n = Object.keys(lerPauta()[turma] || {}).length;
+            btn.style.display = '';
+            btn.textContent = `Pauta do Conselho (${n} ${n === 1 ? 'aluno' : 'alunos'})`;
+        }
+
+        function abrirPauta() {
+            if (!isNominal() || document.getElementById('classFilter').value === 'ALL') return;
+            desenharPauta();
+            document.getElementById('pautaModal').style.display = 'flex';
+        }
+
+        function fecharPauta() {
+            const modal = document.getElementById('pautaModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function desenharPauta() {
+            if (!isNominal()) return;
+            const turma = document.getElementById('classFilter').value;
+            const daTurma = lerPauta()[turma] || {};
+            const nomes = Object.keys(daTurma).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            const totalRegs = nomes.reduce((s, n) => s + daTurma[n].length, 0);
+            const ano = dashboardMeta.ano || 2026;
+
+            document.getElementById('pautaTitulo').textContent = `Pauta do Conselho de Classe - Turma ${turma}`;
+            document.getElementById('pautaSub').textContent =
+                `Ano letivo ${ano} · emitida em ${fmtData(hojeISO())} · ${nomes.length} ${nomes.length === 1 ? 'aluno' : 'alunos'} · ${totalRegs} ${totalRegs === 1 ? 'registro' : 'registros'}`;
+
+            if (nomes.length === 0) {
+                document.getElementById('pautaCorpo').innerHTML = '<p style="color:#666;">Nenhum aluno na pauta desta turma ainda. Clique no nome de um aluno (tabela de desempenho individual ou lista de risco) para abrir a ficha e adicionar um registro.</p>';
+                return;
+            }
+
+            const porEnc = {};
+            nomes.forEach(n => daTurma[n].forEach(r => { if (r.encaminhamento) porEnc[r.encaminhamento] = (porEnc[r.encaminhamento] || 0) + 1; }));
+
+            document.getElementById('pautaCorpo').innerHTML = nomes.map(nome => {
+                const a = ULTIMO_BIM ? alunoNoBimestre(turma, nome, ULTIMO_BIM) : null;
+                const abaixo = a ? disciplinasAbaixo(a) : [];
+                const resumo = a ? `Média ${escapeHtml(ULTIMO_CURTO)}: <strong>${a.avg > 0 ? fmtNota(a.avg) : '-'}</strong> · Frequência anual: <strong>${a.freqAnual !== null && a.freqAnual !== undefined ? Number(a.freqAnual).toFixed(1) + '%' : '-'}</strong>`
+                    + (abaixo.length ? ` · Abaixo de 6,0: ${abaixo.map(([d, v]) => `${escapeHtml(d)} (${fmtNota(v)})`).join(', ')}` : '')
+                    + (() => {
+                        if (!BIM_FALTANTES || a.status !== 'Ativo') return '';
+                        const dif = subjectKeys.map(d => [d, notaNecessaria(turma, nome, d)]).filter(([, v]) => v !== null && v > 8);
+                        return dif.length ? ` · Precisa no ${escapeHtml(PROXIMO_BIM_CURTO)}: ${dif.map(([d, v]) => `${escapeHtml(d)} (${v > 10 ? 'não alcança' : fmtNota(v)})`).join(', ')}` : '';
+                    })() : '';
+                return `<div class="pauta-aluno">
+                    <h4><span class="link-aluno" data-aluno="${escapeHtml(nome)}" data-turma="${escapeHtml(turma)}" onclick="abrirFichaDe(this)" title="Abrir ficha do aluno">${escapeHtml(nome)}</span></h4>
+                    <div class="pauta-resumo">${resumo}</div>
+                    ${daTurma[nome].map(r => htmlRegistro(r, false)).join('')}
+                </div>`;
+            }).join('') + `<div class="pauta-totais"><strong>Encaminhamentos:</strong> ${Object.entries(porEnc).map(([e, n]) => `${escapeHtml(e)}: ${n}`).join(' · ') || 'nenhum'}</div>`;
+        }
+
+        function imprimirPauta() {
+            document.body.classList.add('imprimindo-pauta');
+            window.print();
+        }
+
+        // ============================================================================
+        // 7. MIGRAÇÃO DO LOCALSTORAGE PARA O SERVIDOR
+        // ============================================================================
+        function coletarDadosLocaisMigracao() {
+            let pauta = null;
+            let totalPautaRegs = 0;
+            try {
+                const bruto = localStorage.getItem(PAUTA_KEY);
+                if (bruto) {
+                    const obj = JSON.parse(bruto);
+                    if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+                        Object.values(obj).forEach(turmaObj => {
+                            if (turmaObj && typeof turmaObj === 'object') {
+                                Object.values(turmaObj).forEach(lista => {
+                                    if (Array.isArray(lista)) totalPautaRegs += lista.length;
+                                });
+                            }
+                        });
+                        if (totalPautaRegs > 0) pauta = obj;
+                    }
+                }
+            } catch (e) {}
+
+            const notas = [];
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith(NOTES_PREFIX)) {
+                        const val = localStorage.getItem(k);
+                        if (val && val.trim() !== '') {
+                            notas.push({
+                                storageKey: k,
+                                chave: k.slice(NOTES_PREFIX.length),
+                                texto: val
+                            });
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            return { pauta, totalPautaRegs, notas };
+        }
+
+        function verificarMigracaoLocal() {
+            const banner = document.getElementById('bannerMigracao');
+            if (!banner) return;
+            if (!podeEditar()) {
+                banner.style.display = 'none';
+                return;
+            }
+            const { totalPautaRegs, notas } = coletarDadosLocaisMigracao();
+            if (totalPautaRegs === 0 && notas.length === 0) {
+                banner.style.display = 'none';
+                return;
+            }
+            const partes = [];
+            if (totalPautaRegs > 0) partes.push(`${totalPautaRegs} ${totalPautaRegs === 1 ? 'registro' : 'registros'} na Pauta do Conselho`);
+            if (notas.length > 0) partes.push(`${notas.length} ${notas.length === 1 ? 'anotação' : 'anotações'} de acompanhamento`);
+            document.getElementById('migracaoDetalhes').textContent =
+                `Foram encontrados ${partes.join(' e ')} salvos localmente neste navegador (versão anterior offline).`;
+            banner.className = 'banner-box';
+            banner.style.display = 'flex';
+        }
+
+        async function executarMigracaoLocal() {
+            if (!podeEditar()) return;
+            const { pauta, totalPautaRegs, notas } = coletarDadosLocaisMigracao();
+            if (totalPautaRegs === 0 && notas.length === 0) {
+                verificarMigracaoLocal();
+                return;
+            }
+
+            const btn = document.getElementById('btnMigrarLocal');
+            const resEl = document.getElementById('migracaoResultado');
+            const banner = document.getElementById('bannerMigracao');
+            if (btn) btn.disabled = true;
+            resEl.textContent = 'Enviando registros para o servidor…';
+
+            const resumoMsgs = [];
+            const conflitosNotas = [];
+            const erros = [];
+
+            // 1. Pauta -> POST /api/dashboard/pauta/migrar {pauta}
+            if (pauta && totalPautaRegs > 0) {
+                try {
+                    const res = await fetch('/api/dashboard/pauta/migrar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ pauta })
+                    });
+                    if (res.ok) {
+                        const j = await res.json();
+                        storageRemove(PAUTA_KEY);
+                        resumoMsgs.push(`Pauta migrada (${j.inseridos || 0} inseridos, ${j.ignorados || 0} já existentes).`);
+                    } else {
+                        const msg = await lerErroApi(res, `Erro HTTP ${res.status} ao migrar pauta.`);
+                        erros.push(`Pauta: ${msg}`);
+                    }
+                } catch (e) {
+                    erros.push('Pauta: falha de conexão.');
+                }
+            }
+
+            // 2. Notas -> PUT /api/dashboard/anotacoes uma a uma (versao: null; 409 não sobrescreve)
+            const responsavelLocal = storageGet(NOTES_RESP_KEY) || (window.CEDOM_SESSAO && window.CEDOM_SESSAO.nome) || '';
+            let notasEnviadas = 0;
+            for (const nota of notas) {
+                try {
+                    const res = await fetch('/api/dashboard/anotacoes', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            chave: nota.chave,
+                            texto: nota.texto,
+                            responsavel: responsavelLocal,
+                            data: hojeISO(),
+                            versao: null
+                        })
+                    });
+                    if (res.ok) {
+                        storageRemove(nota.storageKey);
+                        notasEnviadas++;
+                    } else if (res.status === 409) {
+                        conflitosNotas.push(nota.chave);
+                    } else {
+                        const msg = await lerErroApi(res, `HTTP ${res.status}`);
+                        erros.push(`Anotação ${nota.chave}: ${msg}`);
+                    }
+                } catch (e) {
+                    erros.push(`Anotação ${nota.chave}: falha de conexão.`);
+                }
+            }
+
+            if (notasEnviadas > 0) {
+                resumoMsgs.push(`${notasEnviadas} ${notasEnviadas === 1 ? 'anotação enviada' : 'anotações enviadas'} ao servidor.`);
+            }
+            if (conflitosNotas.length > 0) {
+                resumoMsgs.push(`Atenção (não sobrescritas por já existirem no servidor): ${conflitosNotas.join(', ')}. Mantidas no navegador para conferência.`);
+            }
+            if (erros.length > 0) {
+                resumoMsgs.push(`Erros: ${erros.join(' | ')}`);
+            }
+
+            await Promise.all([recarregarPauta(), recarregarAnotacoes()]);
+            atualizarBotaoPauta();
+            loadNotesDraft();
+            if (fichaAtual && document.getElementById('fichaModal').style.display === 'flex') desenharRegistrosFicha();
+            if (document.getElementById('pautaModal').style.display === 'flex') desenharPauta();
+
+            resEl.textContent = resumoMsgs.join(' ');
+            const restante = coletarDadosLocaisMigracao();
+            if (restante.totalPautaRegs === 0 && restante.notas.length === 0 && erros.length === 0) {
+                banner.className = 'banner-box sucesso';
+                if (btn) btn.style.display = 'none';
+            } else if (btn) {
+                btn.disabled = false;
+            }
+        }
+
+        // ============================================================================
+        // 8. DIVERGÊNCIAS (CONFERÊNCIA SIGE × CEDOM)
+        // ============================================================================
+        const TIPOS_DIVERGENCIA = {
+            SEM_PAR: { titulo: 'Sem par no cadastro CEDOM', ordem: 1 },
+            AMBIGUO: { titulo: 'Vínculo ambíguo (mais de um candidato)', ordem: 2 },
+            TURMA_DIVERGENTE: { titulo: 'Turma divergente (SIGE × CEDOM)', ordem: 3 },
+            SITUACAO_DIVERGENTE: { titulo: 'Situação divergente (SIGE × CEDOM)', ordem: 4 },
+            NOME_VIA_ORIGINAL: { titulo: 'Vinculado pelo nome original', ordem: 5 },
+            SO_NO_CEDOM: { titulo: 'Apenas no cadastro CEDOM (sem boletim SIGE)', ordem: 6 }
+        };
+        let divergenciasCache = null;
+
+        function abrirDivergencias() {
+            if (!isNominal() || !podeEditar()) return;
+            document.getElementById('divergenciasModal').style.display = 'flex';
+            carregarDivergencias();
+        }
+
+        function fecharDivergencias() {
+            const modal = document.getElementById('divergenciasModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function carregarDivergencias() {
+            const corpo = document.getElementById('divergenciasCorpo');
+            corpo.innerHTML = '<p style="color:#666;">Carregando divergências do servidor…</p>';
+            try {
+                const res = await fetch('/api/dashboard/divergencias', {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (res.status === 401) {
+                    corpo.innerHTML = '<p style="color:#C52828;">Sessão expirada. Faça login novamente.</p>';
+                    return;
+                }
+                if (!res.ok) {
+                    const msg = await lerErroApi(res, `Erro ao consultar divergências (HTTP ${res.status}).`);
+                    corpo.innerHTML = `<p style="color:#C52828;">${escapeHtml(msg)}</p>`;
+                    return;
+                }
+                divergenciasCache = await res.json();
+                renderizarDivergencias();
+            } catch (e) {
+                corpo.innerHTML = '<p style="color:#C52828;">Falha de conexão ao consultar divergências.</p>';
+            }
+        }
+
+        function renderizarDivergencias() {
+            const corpo = document.getElementById('divergenciasCorpo');
+            if (!divergenciasCache) return;
+            const todas = Array.isArray(divergenciasCache.divergencias) ? divergenciasCache.divergencias : [];
+            const resumo = (divergenciasCache.resumo && typeof divergenciasCache.resumo === 'object') ? divergenciasCache.resumo : {};
+            const soPendentes = document.getElementById('chkDivSomentePendentes').checked;
+            const lista = soPendentes ? todas.filter(d => !d.resolvida) : todas;
+
+            // Resumo
+            const chips = [];
+            chips.push(`<span class="div-chip">Total exibido: ${lista.length}</span>`);
+            Object.entries(resumo).forEach(([k, v]) => {
+                if (typeof v === 'number' || typeof v === 'string') {
+                    const label = (TIPOS_DIVERGENCIA[k] && TIPOS_DIVERGENCIA[k].titulo) ? TIPOS_DIVERGENCIA[k].titulo : k;
+                    chips.push(`<span class="div-chip">${escapeHtml(label)}: ${escapeHtml(v)}</span>`);
+                }
+            });
+
+            if (lista.length === 0) {
+                corpo.innerHTML = `<div class="div-resumo">${chips.join('')}</div><p style="color:#166534; font-weight:600; padding:12px; background:#EAF5EC; border-radius:6px;">Nenhuma divergência encontrada neste filtro.</p>`;
+                return;
+            }
+
+            // Agrupa por tipo
+            const grupos = {};
+            lista.forEach(d => {
+                const tipo = d.tipo || 'OUTRO';
+                grupos[tipo] = grupos[tipo] || [];
+                grupos[tipo].push(d);
+            });
+
+            const tiposOrdenados = Object.keys(grupos).sort((a, b) => {
+                const oa = TIPOS_DIVERGENCIA[a] ? TIPOS_DIVERGENCIA[a].ordem : 99;
+                const ob = TIPOS_DIVERGENCIA[b] ? TIPOS_DIVERGENCIA[b].ordem : 99;
+                return oa - ob || a.localeCompare(b);
+            });
+
+            const gruposHtml = tiposOrdenados.map(tipo => {
+                const itens = grupos[tipo];
+                const titulo = (TIPOS_DIVERGENCIA[tipo] && TIPOS_DIVERGENCIA[tipo].titulo) || tipo;
+                const linhas = itens.map(d => {
+                    const turmaTxt = (d.turma_sige && d.turma_cedom && d.turma_sige !== d.turma_cedom)
+                        ? `SIGE: ${d.turma_sige} / CEDOM: ${d.turma_cedom}`
+                        : (d.turma_sige || d.turma_cedom || '-');
+                    const nomeTxt = d.nome_sige || d.nome_cedom || (d.aluno_id ? `ID CEDOM ${d.aluno_id}` : '-');
+                    const sevClass = String(d.severidade || 'info').toLowerCase().replace(/[^a-z]/g, '');
+                    const badges = [];
+                    if (d.severidade) badges.push(`<span class="div-badge ${escapeHtml(sevClass)}">${escapeHtml(d.severidade)}</span>`);
+                    if (d.resolvida) badges.push(`<span class="div-badge resolvida">Resolvida</span>`);
+                    const detalhesTxt = typeof d.detalhes === 'object' && d.detalhes !== null
+                        ? JSON.stringify(d.detalhes)
+                        : (d.detalhes || '-');
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(turmaTxt)}</strong></td>
+                            <td>${escapeHtml(nomeTxt)}</td>
+                            <td>${badges.join(' ') || '-'}</td>
+                            <td>${escapeHtml(detalhesTxt)}</td>
+                        </tr>`;
+                }).join('');
+
+                return `
+                    <div class="div-group">
+                        <div class="div-group-head">
+                            <h4>${escapeHtml(titulo)} <span style="color:#666; font-weight:normal;">(${escapeHtml(tipo)})</span></h4>
+                            <span class="div-chip">${itens.length} ${itens.length === 1 ? 'ocorrência' : 'ocorrências'}</span>
+                        </div>
+                        <div class="div-table-wrap">
+                            <table class="div-table">
+                                <thead>
+                                    <tr>
+                                        <th>Turma</th>
+                                        <th>Nome</th>
+                                        <th>Severidade</th>
+                                        <th>Detalhes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${linhas}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            corpo.innerHTML = `<div class="div-resumo">${chips.join('')}</div>${gruposHtml}`;
+        }
+
+        // ============================================================================
+        // 9. IMPRESSÃO, CONTROLES DO RADAR, CABEÇALHO ACOPLADO, DICA E FUNDO
+        // ============================================================================
+        const LARGURA_IMPRESSAO = 690;
+        function prepararGraficosParaImpressao() {
+            Object.values(charts).forEach(c => {
+                const pai = c.canvas.parentElement;
+                if (!pai || pai.clientWidth <= LARGURA_IMPRESSAO) return;
+                pai.dataset.larguraTela = pai.style.maxWidth;
+                pai.style.maxWidth = LARGURA_IMPRESSAO + 'px';
+                c.stop();
+                c.resize();
+            });
+        }
+        function restaurarGraficos() {
+            Object.values(charts).forEach(c => {
+                const pai = c.canvas.parentElement;
+                if (!pai || pai.dataset.larguraTela === undefined) return;
+                pai.style.maxWidth = pai.dataset.larguraTela;
+                delete pai.dataset.larguraTela;
+                c.stop();
+                c.resize();
+            });
+        }
+        window.addEventListener('beforeprint', prepararGraficosParaImpressao);
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('imprimindo-pauta');
+            restaurarGraficos();
+        });
+
+        function compareRadarClass() {
+            const mainClass = document.getElementById('classFilter').value;
+            const compareClass = document.getElementById('compareClassSelector').value;
+
+            if (mainClass === 'ALL' || !charts.disciplinas) return;
+            const mainData = rawData.find(d => d.name === mainClass);
+            if (!mainData) return;
+
+            const subjKeys = charts.disciplinas.data.labels;
+            const isEvolucao = currentBimestre === 'ALL_BIM';
+            const newDatasets = radarMainDatasets(mainData, isEvolucao);
+
+            if (compareClass) {
+                const compData = rawData.find(d => d.name === compareClass);
+                if (compData) {
+                    newDatasets.push({
+                        label: `Comparação: ${compData.name}${isEvolucao ? ` (${ULTIMO_CURTO})` : ''}`,
+                        data: subjKeys.map(sub => compData.subjects && compData.subjects[sub] !== undefined ? compData.subjects[sub] : null),
+                        backgroundColor: 'rgba(229, 34, 7, 0.2)',
+                        borderColor: '#E52207',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#E52207',
+                        borderDash: [5, 5],
+                        spanGaps: true
+                    });
+                }
+            }
+            charts.disciplinas.data.datasets = newDatasets;
+            charts.disciplinas.update();
+        }
+
+        function toggleRadarGrade(grade) {
+            if (!charts.disciplinas) return;
+            let allVisible = true;
+            charts.disciplinas.data.datasets.forEach((dataset, index) => {
+                if (dataset.label && dataset.label.startsWith(grade)) {
+                    if (!charts.disciplinas.isDatasetVisible(index)) allVisible = false;
+                }
+            });
+            charts.disciplinas.data.datasets.forEach((dataset, index) => {
+                if (dataset.label && dataset.label.startsWith(grade)) {
+                    charts.disciplinas.setDatasetVisibility(index, !allVisible);
+                }
+            });
+            charts.disciplinas.update();
+            syncSummaryRows();
+        }
+
+        function toggleRadar(showAll) {
+            if (!charts.disciplinas) return;
+            charts.disciplinas.data.datasets.forEach((dataset, index) => {
+                charts.disciplinas.setDatasetVisibility(index, showAll);
+            });
+            charts.disciplinas.update();
+            syncSummaryRows();
+        }
+
+        function syncSummaryRows() {
+            if (!charts.disciplinas) return;
+            const datasets = charts.disciplinas.data.datasets;
+            document.querySelectorAll('#tableSummary tbody tr[data-turma]').forEach(tr => {
+                const idx = datasets.findIndex(ds => ds.label === tr.dataset.turma);
+                tr.style.opacity = (idx !== -1 && !charts.disciplinas.isDatasetVisible(idx)) ? '0.4' : '1';
+            });
+        }
+
+        function acoplarCabecalhos() {
+            if (window.innerWidth <= 768) {
+                document.querySelectorAll('.table-container > table thead').forEach(thead => {
+                    thead.classList.remove('acoplado');
+                    thead.querySelectorAll('th').forEach(th => { th.style.transform = ''; });
+                });
+                return;
+            }
+            const controls = document.querySelector('.controls');
+            const topo = controls ? controls.getBoundingClientRect().bottom : 0;
+            document.querySelectorAll('.table-container > table').forEach(table => {
+                const thead = table.tHead;
+                if (!thead) return;
+                const rect = table.getBoundingClientRect();
+                const limite = rect.height - thead.offsetHeight;
+                const desloc = Math.max(0, Math.min(topo - rect.top, limite));
+                const valor = desloc > 0 ? `translateY(${desloc}px)` : '';
+                thead.classList.toggle('acoplado', desloc > 0);
+                thead.querySelectorAll('th').forEach(th => { th.style.transform = valor; });
+            });
+        }
+        window.addEventListener('scroll', acoplarCabecalhos, { passive: true });
+        window.addEventListener('resize', acoplarCabecalhos);
+        window.addEventListener('beforeprint', () => {
+            document.querySelectorAll('.table-container > table thead th').forEach(th => { th.style.transform = ''; });
+        });
+        window.addEventListener('afterprint', acoplarCabecalhos);
+
+        // Dica flutuante (data-dica)
+        (function () {
+            const ESPERA_MS = 250;
+            const dica = document.createElement('div');
+            dica.id = 'dicaFlutuante';
+            document.body.appendChild(dica);
+            let alvo = null, timer = null;
+            const posicionar = (x, y) => {
+                const r = dica.getBoundingClientRect();
+                dica.style.left = Math.max(8, Math.min(x + 12, innerWidth - r.width - 8)) + 'px';
+                dica.style.top = (y + 18 + r.height > innerHeight ? y - r.height - 10 : y + 18) + 'px';
+            };
+            document.addEventListener('mouseover', e => {
+                const el = e.target.closest('[data-dica]');
+                if (el === alvo) return;
+                alvo = el;
+                clearTimeout(timer);
+                dica.style.display = 'none';
+                if (!el) return;
+                const { clientX, clientY } = e;
+                timer = setTimeout(() => {
+                    dica.textContent = el.dataset.dica;
+                    dica.style.display = 'block';
+                    posicionar(clientX, clientY);
+                }, ESPERA_MS);
+            });
+            document.addEventListener('mousemove', e => {
+                if (alvo && dica.style.display === 'block') posicionar(e.clientX, e.clientY);
+            });
+            window.addEventListener('scroll', () => { clearTimeout(timer); dica.style.display = 'none'; alvo = null; }, { passive: true });
+        })();
+
+        // Fundo quadriculado interativo (desativado em telas de toque / movimento reduzido)
+        (() => {
+            const QUADRADO = 24, VAO = 2;
+            const CAMADAS = [1, 0.55, 0.28], CAMADA_EXTRA = 0.12;
+            const TREMOR_MIN = 0.72, TREMOR_MAX = 1, TREMOR_MS = [70, 160];
+            const APAGAR = 0.78, QUADRO_MS = 33, QUADRO_PARADO_MS = 66, PARADO_MS = 2000;
+
+            document.documentElement.classList.add('fundo-azul');
+            const animar = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!animar) return;
+
+            const cv = document.getElementById('gradeFundo');
+            const ctx = cv.getContext('2d');
+            const sortear = (min, max) => min + Math.random() * (max - min);
+            const acesos = new Map();
+            let alvo = null, rodando = false, ultimoQuadro = 0, ultimoMovimento = 0;
+            let tremor = 1, tremorAlvo = 1, proximoTremor = 0;
+
+            function montar() {
+                const d = window.devicePixelRatio || 1;
+                cv.width = innerWidth * d; cv.height = innerHeight * d;
+                ctx.setTransform(d, 0, 0, d, 0, 0);
+                acesos.clear();
+            }
+            function acender(c, l, v) {
+                const k = c + ',' + l;
+                if ((acesos.get(k) || 0) < v) acesos.set(k, v);
+            }
+            function feixe(c, l) {
+                const niveis = tremor > 0.95 ? [...CAMADAS, CAMADA_EXTRA] : CAMADAS;
+                niveis.forEach((opac, anel) => {
+                    const v = opac * tremor;
+                    for (let dl = -anel; dl <= anel; dl++) {
+                        for (let dc = -anel; dc <= anel; dc++) {
+                            if (Math.max(Math.abs(dc), Math.abs(dl)) === anel) acender(c + dc, l + dl, v);
+                        }
+                    }
+                });
+            }
+            function pintar(k, v) {
+                const [c, l] = k.split(',').map(Number);
+                const x = c * QUADRADO + VAO, y = l * QUADRADO + VAO, t = QUADRADO - VAO;
+                ctx.clearRect(x, y, t, t);
+                if (v > 0) { ctx.fillStyle = `rgba(255,255,255,${(v * 0.85).toFixed(3)})`; ctx.fillRect(x, y, t, t); }
+            }
+            function quadro(agora) {
+                const parado = agora - ultimoMovimento > PARADO_MS;
+                if (agora - ultimoQuadro < (parado ? QUADRO_PARADO_MS : QUADRO_MS)) { requestAnimationFrame(quadro); return; }
+                ultimoQuadro = agora;
+                if (agora > proximoTremor) {
+                    tremorAlvo = sortear(TREMOR_MIN, TREMOR_MAX);
+                    proximoTremor = agora + sortear(TREMOR_MS[0], TREMOR_MS[1]);
+                }
+                tremor += (tremorAlvo - tremor) * 0.5;
+                const anteriores = [...acesos.keys()];
+                for (const k of anteriores) {
+                    const v = acesos.get(k) * APAGAR;
+                    if (v < 0.02) acesos.delete(k); else acesos.set(k, v);
+                }
+                if (alvo) feixe(alvo.c, alvo.l);
+                for (const k of new Set([...anteriores, ...acesos.keys()])) pintar(k, acesos.get(k) || 0);
+                if (acesos.size || alvo) requestAnimationFrame(quadro); else rodando = false;
+            }
+            function iniciar() {
+                if (!rodando) { rodando = true; requestAnimationFrame(quadro); }
+            }
+            montar();
+            window.addEventListener('resize', montar);
+            document.addEventListener('mousemove', e => {
+                alvo = { c: Math.floor(e.clientX / QUADRADO), l: Math.floor(e.clientY / QUADRADO) };
+                ultimoMovimento = performance.now();
+                iniciar();
+            });
+            document.documentElement.addEventListener('mouseleave', () => { alvo = null; });
+            window.addEventListener('blur', () => { alvo = null; });
+        })();
+
+        window.addEventListener('cedom-sessao', () => {
+            aplicarVisibilidadePerfil();
+            verificarMigracaoLocal();
+        });
+
+        document.addEventListener('DOMContentLoaded', carregarDashboard);
+    </script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diário Escolar Padronizado A4 (Base 8º C — 50 Linhas) — CEDOM 2026</title>
+  <script src="../../../nav_cedom.js"></script>
+  <script src="dados_bd_cedom.js"></script>
+  <style id="pageOrientationStyle">
+    @page {
+      size: A4 landscape;
+      margin: 4mm 6mm;
+    }
+  </style>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; }
+    .icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: #000000;
+    }
+
+    /* Barra Superior de Controle (Oculta na Impressão) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ctrl label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .ctrl select,
+    .ctrl input {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #166534;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .btn-back:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    /* =====================================================================
+       MODO PAISAGEM (A4 LANDSCAPE: 297mm x 210mm -> Útil: 285mm x 200mm)
+       ===================================================================== */
+    body.orient-landscape .diario-page {
+      width: 285mm;
+      height: 200mm;
+      max-height: 200mm;
+      padding: 2mm 3mm;
+      margin: 14px auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    body.orient-landscape .header-compact {
+      height: 13.5mm;
+    }
+
+    body.orient-landscape table.grid-diario thead tr {
+      height: 3.4mm;
+    }
+
+    body.orient-landscape table.grid-diario tbody tr {
+      height: 3.28mm;
+      max-height: 3.28mm;
+    }
+
+    body.orient-landscape table.grid-diario th,
+    body.orient-landscape table.grid-diario td {
+      font-size: 6.7pt;
+      padding: 0 1.8px;
+      line-height: 1;
+    }
+
+    body.orient-landscape .diario-footer {
+      height: 6.5mm;
+      font-size: 7pt;
+    }
+
+    /* =====================================================================
+       MODO RETRATO (A4 PORTRAIT: 210mm x 297mm -> Útil: 198mm x 287mm)
+       ===================================================================== */
+    body.orient-portrait .diario-page {
+      width: 198mm;
+      height: 287mm;
+      max-height: 287mm;
+      padding: 2.5mm 3mm;
+      margin: 10px auto;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    body.orient-portrait .header-compact {
+      height: 17mm;
+    }
+
+    body.orient-portrait table.grid-diario thead tr {
+      height: 4.2mm;
+    }
+
+    body.orient-portrait table.grid-diario tbody tr {
+      height: 4.85mm;
+      max-height: 4.85mm;
+    }
+
+    body.orient-portrait table.grid-diario th,
+    body.orient-portrait table.grid-diario td {
+      font-size: 7.4pt;
+      padding: 0 2px;
+      line-height: 1.05;
+    }
+
+    body.orient-portrait .col-nome {
+      width: 54mm;
+      max-width: 54mm;
+    }
+
+    body.orient-portrait .col-mat {
+      width: 18mm;
+    }
+
+    body.orient-portrait .diario-footer {
+      height: 8.5mm;
+      font-size: 7.5pt;
+    }
+
+    .diario-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Cabeçalho Unificado Compacto (Escola + Metadados da Turma) */
+    .header-compact {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      border: 1.4px solid #000000;
+      padding: 1mm 2.5mm;
+      gap: 3mm;
+      margin-bottom: 1mm;
+    }
+
+    .logo-cedom {
+      height: 11mm;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-seduc {
+      height: 9.5mm;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.8mm;
+    }
+
+    .school-line {
+      text-align: center;
+      font-size: 9.2pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid #000;
+      padding-bottom: 0.5mm;
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 3mm;
+      font-size: 7.6pt;
+      white-space: nowrap;
+    }
+
+    /* Tabela do Diário com Escala Travada */
+    table.grid-diario {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.grid-diario th,
+    table.grid-diario td {
+      border: 0.9px solid #000000;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    table.grid-diario thead th {
+      background: #e5e7eb;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    @media screen {
+      table.grid-diario tbody tr:hover td {
+        background-color: #e7e5e4;
+      }
+    }
+
+    .col-num {
+      width: 5.5mm;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .col-mat {
+      width: 20mm;
+      text-align: center;
+      font-family: "Consolas", monospace;
+      font-size: 6.3pt !important;
+    }
+
+    .col-nome {
+      width: 64mm;
+      font-weight: 700;
+    }
+
+    .col-dia {
+      text-align: center;
+      font-size: 6pt !important;
+    }
+
+    .col-faltas {
+      width: 7.5mm;
+      text-align: center;
+      font-weight: 800;
+      background: #f3f4f6;
+    }
+
+    .col-nota {
+      width: 8.5mm;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    tr.inativo td {
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+
+    .status-span {
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      font-size: 6.4pt !important;
+      text-transform: uppercase;
+      background: #e5e7eb !important;
+    }
+
+    .tag-aee {
+      display: inline-block;
+      font-size: 5.8pt;
+      font-weight: 900;
+      padding: 0 2px;
+      border: 0.8px solid #000;
+      margin-left: 2px;
+      background: #ffffff;
+    }
+
+    /* Rodapé Compacto em 1 Linha */
+    .diario-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #000;
+      padding-top: 0.8mm;
+      margin-top: 0.8mm;
+    }
+
+    .resumo-turma {
+      font-weight: 800;
+    }
+
+    .assinaturas {
+      display: flex;
+      gap: 10mm;
+    }
+
+    .ass-line {
+      width: 48mm;
+      border-top: 0.9px solid #000;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      body.orient-landscape .diario-page,
+      body.orient-portrait .diario-page {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        width: 100%;
+      }
+    }
+  
+    /* Celular: barra sem fixar e com alvos de toque; a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      .toolbar {
+        position: static;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .toolbar button,
+      .toolbar .btn,
+      .toolbar a,
+      .toolbar select,
+      .toolbar input:not([type="checkbox"]):not([type="radio"]) {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      /* Nenhum controle passa da largura da tela */
+      .toolbar * {
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="orient-landscape">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V4h12v5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <a href="Sistema_BD_CEDOM_2026.html" class="btn-back"><svg class="icon"><use href="#i-arrow-left"/></svg> BD</a>
+      <a href="Gerador_Folha_Assinatura_Provas_CEDOM_2026.html" class="btn-back"><svg class="icon"><use href="#i-pen"/></svg> Assinaturas Provas</a>
+
+      <div class="ctrl">
+        <label for="selTurma">Turma (Base: 8º C)</label>
+        <select id="selTurma" onchange="gerarDiarios()">
+          <option value="TODAS">Todas as 28 Turmas (6ºA ao 9ºG)</option>
+          <option value="MATUTINO">Todas do Matutino (8ºA ao 9ºG)</option>
+          <option value="VESPERTINO">Todas do Vespertino (6ºA ao 7ºG)</option>
+          <option value="AEE_TODAS">Turmas AEE — CEDOM (AEEA a AEEJ)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selOrientacao">Formato Página A4</label>
+        <select id="selOrientacao" onchange="mudarOrientacao()">
+          <option value="landscape" selected>A4 Paisagem (Horizontal — 1 Página)</option>
+          <option value="portrait">A4 Retrato (Vertical — 1 Página)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selLinhas">Total de Linhas Fixas</label>
+        <select id="selLinhas" onchange="gerarDiarios()">
+          <option value="50" selected>50 Linhas Padronizadas (Escala 8ºC / 7ºG)</option>
+          <option value="48">48 Linhas Padronizadas (Escala Exata 8ºC)</option>
+          <option value="AUTO">Ajustar ao nº exato da turma</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selModelo">Modelo de Grade</label>
+        <select id="selModelo" onchange="gerarDiarios()">
+          <option value="COMPLETO">Frequência + Notas (AV1, AV2, AV3, Média)</option>
+          <option value="CHAMADA">Somente Frequência (Aulas + Faltas)</option>
+          <option value="NOTAS">Avaliações + Telefone dos Responsáveis</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selBimestre">Período</label>
+        <select id="selBimestre" onchange="gerarDiarios()">
+          <option value="1º BIMESTRE / 2026">1º Bimestre / 2026</option>
+          <option value="2º BIMESTRE / 2026">2º Bimestre / 2026</option>
+          <option value="3º BIMESTRE / 2026">3º Bimestre / 2026</option>
+          <option value="4º BIMESTRE / 2026" selected>4º Bimestre / 2026</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="inpDisciplina">Disciplina (Autocompletável)</label>
+        <input type="text" id="inpDisciplina" list="listaDisciplinasBD" placeholder="Ex: Matemática" oninput="aoMudarDisciplinaOuTurma()" style="width: 155px;">
+        <datalist id="listaDisciplinasBD">
+          <option value="Língua Portuguesa"></option>
+          <option value="Matemática"></option>
+          <option value="História"></option>
+          <option value="Geografia"></option>
+          <option value="Ciências da Natureza"></option>
+          <option value="Língua Inglesa"></option>
+          <option value="Educação Física"></option>
+          <option value="Arte"></option>
+          <option value="Ensino Religioso / Cidadania"></option>
+          <option value="Produção de Texto / Recomp. LP"></option>
+          <option value="Recomposição Matemática"></option>
+          <option value="Reagrupamento"></option>
+        </datalist>
+      </div>
+
+      <div class="ctrl">
+        <label for="inpProfessor">Professor(a) (Auto p/ Turma)</label>
+        <input type="text" id="inpProfessor" list="listaProfessoresBD" placeholder="Auto pela Modulação ou digite" oninput="gerarDiarios()" style="width: 185px;">
+        <datalist id="listaProfessoresBD"></datalist>
+      </div>
+
+      <div class="ctrl">
+        <label for="selInativos">Inativos (T/R)</label>
+        <select id="selInativos" onchange="gerarDiarios()">
+          <option value="MOSTRAR">Manter com tarja</option>
+          <option value="OCULTAR">Ocultar inativos</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-print" onclick="window.print()">Imprimir A4 (1 Folha/Turma)</button>
+  </div>
+
+  <div id="diariosContainer"></div>
+
+  <script>
+    const todosAlunos = Array.isArray(window.BD_CEDOM_2026) ? window.BD_CEDOM_2026 : [];
+    const todosServidores = Array.isArray(window.BD_SERVIDORES_CEDOM_2026) ? window.BD_SERVIDORES_CEDOM_2026 : [];
+    const turmasRegulares = [...new Set(todosAlunos.map(a => a.turma))].sort();
+    const turmasAee = ["AEEA", "AEEB", "AEED", "AEEF", "AEEG", "AEEH", "AEEI", "AEEJ"];
+
+    function buscarProfessorModulado(turma, disciplina) {
+      if (!disciplina || !turma) return "";
+      const discNorm = disciplina.trim().toLowerCase();
+      for (const s of todosServidores) {
+        for (const tc of (s.turmas_cedom || [])) {
+          if (tc.turma === turma && tc.disciplina.toLowerCase().includes(discNorm)) {
+            return s.nome;
+          }
+        }
+      }
+      return "";
+    }
+
+    function aoMudarDisciplinaOuTurma() {
+      const escopo = document.getElementById("selTurma").value;
+      const disc = document.getElementById("inpDisciplina").value.trim();
+      if (escopo.startsWith("REG:") && disc) {
+        const t = escopo.replace("REG:", "");
+        const profAuto = buscarProfessorModulado(t, disc);
+        if (profAuto) {
+          document.getElementById("inpProfessor").value = profAuto;
+        }
+      }
+      gerarDiarios();
+    }
+
+    function popularSelectTurmas() {
+      const dlProf = document.getElementById("listaProfessoresBD");
+      if (dlProf) {
+        todosServidores.forEach(s => {
+          const op = document.createElement("option");
+          op.value = s.nome;
+          dlProf.appendChild(op);
+        });
+      }
+      const sel = document.getElementById("selTurma");
+      const optGroupReg = document.createElement("optgroup");
+      optGroupReg.label = "Turmas Regulares Individuais (28)";
+      turmasRegulares.forEach(t => {
+        const o = document.createElement("option");
+        o.value = "REG:" + t;
+        o.textContent = `Turma ${t}`;
+        optGroupReg.appendChild(o);
+      });
+      sel.appendChild(optGroupReg);
+
+      const optGroupAee = document.createElement("optgroup");
+      optGroupAee.label = "Turmas AEE Individuais";
+      turmasAee.forEach(t => {
+        const o = document.createElement("option");
+        o.value = "AEE:" + t;
+        o.textContent = `Turma ${t} (Educação Especial)`;
+        optGroupAee.appendChild(o);
+      });
+      sel.appendChild(optGroupAee);
+
+      // Define o 8º C como turma padrão inicial conforme solicitado
+      if (turmasRegulares.includes("8º C")) {
+        sel.value = "REG:8º C";
+      } else if (turmasRegulares.length > 0) {
+        sel.value = "REG:" + turmasRegulares[0];
+      }
+    }
+
+    function mudarOrientacao() {
+      const orient = document.getElementById("selOrientacao").value;
+      const styleTag = document.getElementById("pageOrientationStyle");
+      if (orient === "portrait") {
+        document.body.classList.remove("orient-landscape");
+        document.body.classList.add("orient-portrait");
+        styleTag.innerHTML = `@page { size: A4 portrait; margin: 4mm 6mm; }`;
+      } else {
+        document.body.classList.remove("orient-portrait");
+        document.body.classList.add("orient-landscape");
+        styleTag.innerHTML = `@page { size: A4 landscape; margin: 4mm 6mm; }`;
+      }
+      gerarDiarios();
+    }
+
+    function criarPaginaDiario(tituloTurma, turnoTurma, listaAlunos, config) {
+      const { modelo, bimestre, disciplina, professor, mostrarInativos, orientacao, linhasFixas } = config;
+      const alunosExibidos = mostrarInativos === "OCULTAR"
+        ? listaAlunos.filter(a => a.situacao === "Ativo")
+        : listaAlunos;
+
+      const totalLinhasGrade = linhasFixas === "AUTO"
+        ? alunosExibidos.length
+        : Math.max(Number(linhasFixas), alunosExibidos.length);
+
+      const qtdDias = orientacao === "portrait"
+        ? (modelo === "CHAMADA" ? 20 : 15)
+        : (modelo === "CHAMADA" ? 30 : 24);
+
+      const ativosCount = listaAlunos.filter(a => a.situacao === "Ativo").length;
+      const transfCount = listaAlunos.filter(a => a.situacao === "Transferido").length;
+      const remanCount = listaAlunos.filter(a => a.situacao === "Remanejado").length;
+      const aeeCount = listaAlunos.filter(a => a.atendimento_aee).length;
+
+      let cabecalhoColunas = `
+        <tr>
+          <th class="col-num" rowspan="2">Nº</th>
+          <th class="col-mat" rowspan="2">Matrícula</th>
+          <th class="col-nome" rowspan="2">Nome do(a) Estudante</th>
+      `;
+
+      if (modelo === "NOTAS") {
+        cabecalhoColunas += `
+          <th rowspan="2" style="width:18mm;">Nasc.</th>
+          <th rowspan="2" style="width:45mm;">Mãe / Responsável</th>
+          <th rowspan="2" style="width:26mm;">Telefone</th>
+          <th colspan="6">Avaliações Bimestrais</th>
+          <th class="col-faltas" rowspan="2">Faltas</th>
+        </tr>
+        <tr>
+          <th class="col-nota">AV1</th>
+          <th class="col-nota">AV2</th>
+          <th class="col-nota">AV3</th>
+          <th class="col-nota">Trab</th>
+          <th class="col-nota">Rec</th>
+          <th class="col-nota">Méd</th>
+        </tr>
+        `;
+      } else {
+        cabecalhoColunas += `<th colspan="${qtdDias}">Frequência Diária — Aula / Data (___/___)</th>`;
+        if (modelo === "COMPLETO") {
+          cabecalhoColunas += `
+            <th class="col-faltas" rowspan="2">Faltas</th>
+            <th class="col-nota" rowspan="2">AV1</th>
+            <th class="col-nota" rowspan="2">AV2</th>
+            <th class="col-nota" rowspan="2">AV3</th>
+            <th class="col-nota" rowspan="2">Méd</th>
+          `;
+        } else {
+          cabecalhoColunas += `<th class="col-faltas" rowspan="2">Faltas</th>`;
+        }
+        cabecalhoColunas += `</tr><tr>`;
+        for (let d = 1; d <= qtdDias; d++) {
+          cabecalhoColunas += `<th class="col-dia">${String(d).padStart(2, "0")}</th>`;
+        }
+        cabecalhoColunas += `</tr>`;
+      }
+
+      let linhasHTML = "";
+      for (let i = 0; i < totalLinhasGrade; i++) {
+        const num = String(i + 1).padStart(2, "0");
+        const a = alunosExibidos[i];
+
+        if (a) {
+          const inativo = a.situacao !== "Ativo";
+          const tagAee = a.atendimento_aee ? `<span class="tag-aee">AEE</span>` : "";
+
+          linhasHTML += `<tr class="${inativo ? "inativo" : ""}">`;
+          linhasHTML += `<td class="col-num">${num}</td>`;
+          linhasHTML += `<td class="col-mat">${a.matricula || ""}</td>`;
+          linhasHTML += `<td class="col-nome">${a.nome} ${tagAee}</td>`;
+
+          if (modelo === "NOTAS") {
+            const tel = a.tel_responsavel || a.tel_celular || a.tel_residencial || "—";
+            linhasHTML += `<td style="text-align:center;">${a.data_nascimento || "—"}</td>`;
+            linhasHTML += `<td>${a.nome_mae || "—"}</td>`;
+            linhasHTML += `<td style="text-align:center; font-weight:700;">${tel}</td>`;
+            if (inativo) {
+              linhasHTML += `<td colspan="7" class="status-span">${a.situacao.toUpperCase()}</td>`;
+            } else {
+              for (let n = 0; n < 6; n++) linhasHTML += `<td></td>`;
+              linhasHTML += `<td class="col-faltas"></td>`;
+            }
+          } else {
+            if (inativo) {
+              const totalColsSpan = qtdDias + (modelo === "COMPLETO" ? 5 : 1);
+              linhasHTML += `<td colspan="${totalColsSpan}" class="status-span">${a.situacao.toUpperCase()}</td>`;
+            } else {
+              for (let d = 1; d <= qtdDias; d++) {
+                linhasHTML += `<td class="col-dia"></td>`;
+              }
+              linhasHTML += `<td class="col-faltas"></td>`;
+              if (modelo === "COMPLETO") {
+                linhasHTML += `<td></td><td></td><td></td><td></td>`;
+              }
+            }
+          }
+          linhasHTML += `</tr>`;
+        } else {
+          // Linha extra padronizada em branco para manter a mesma escala até 48/50 linhas
+          linhasHTML += `<tr>`;
+          linhasHTML += `<td class="col-num" style="color:#64748b;">${num}</td>`;
+          linhasHTML += `<td class="col-mat"></td>`;
+          linhasHTML += `<td class="col-nome"></td>`;
+          if (modelo === "NOTAS") {
+            linhasHTML += `<td></td><td></td><td></td>`;
+            for (let n = 0; n < 6; n++) linhasHTML += `<td></td>`;
+            linhasHTML += `<td class="col-faltas"></td>`;
+          } else {
+            for (let d = 1; d <= qtdDias; d++) {
+              linhasHTML += `<td class="col-dia"></td>`;
+            }
+            linhasHTML += `<td class="col-faltas"></td>`;
+            if (modelo === "COMPLETO") {
+              linhasHTML += `<td></td><td></td><td></td><td></td>`;
+            }
+          }
+          linhasHTML += `</tr>`;
+        }
+      }
+
+      const profExibido = professor || buscarProfessorModulado(tituloTurma, disciplina) || "______________________________";
+      return `
+        <div class="diario-page">
+          <div class="header-compact">
+            <img src="../../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM" class="logo-cedom">
+            <div class="header-info">
+              <div class="school-line">52103099 — Colégio Estadual Delfino Oclécio Machado (CEDOM) — CRE Luziânia / SEDUC-GO</div>
+              <div class="meta-line">
+                <span><strong>TURMA:</strong> ${tituloTurma}</span>
+                <span><strong>TURNO:</strong> ${turnoTurma.toUpperCase()}</span>
+                <span><strong>DISCIPLINA:</strong> ${disciplina || "______________________________"}</span>
+                <span><strong>PROFESSOR(A):</strong> ${profExibido}</span>
+                <span><strong>PERÍODO:</strong> ${bimestre}</span>
+              </div>
+            </div>
+            <img src="../../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="SEDUC" class="logo-seduc">
+          </div>
+
+          <table class="grid-diario">
+            <thead>${cabecalhoColunas}</thead>
+            <tbody>${linhasHTML}</tbody>
+          </table>
+
+          <div class="diario-footer">
+            <div class="resumo-turma">
+              Turma ${tituloTurma}: ${listaAlunos.length} Registrados | Ativos: ${ativosCount} | Transferidos (T): ${transfCount} | Remanejados (R): ${remanCount} | AEE: ${aeeCount} | Grade Padronizada: ${totalLinhasGrade} linhas
+            </div>
+            <div class="assinaturas">
+              <div class="ass-line">Assinatura do(a) Professor(a) Regente</div>
+              <div class="ass-line">Visto da Coordenação / Secretaria Geral</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function gerarDiarios() {
+      const escopo = document.getElementById("selTurma").value;
+      const config = {
+        modelo: document.getElementById("selModelo").value,
+        bimestre: document.getElementById("selBimestre").value,
+        disciplina: document.getElementById("inpDisciplina").value.trim(),
+        professor: document.getElementById("inpProfessor").value.trim(),
+        mostrarInativos: document.getElementById("selInativos").value,
+        orientacao: document.getElementById("selOrientacao").value,
+        linhasFixas: document.getElementById("selLinhas").value
+      };
+
+      const container = document.getElementById("diariosContainer");
+      let htmlFinal = "";
+
+      if (escopo.startsWith("REG:")) {
+        const t = escopo.replace("REG:", "");
+        const lista = todosAlunos.filter(a => a.turma === t);
+        const turno = (lista[0] && lista[0].turno) || "";
+        htmlFinal += criarPaginaDiario(t, turno, lista, config);
+      } else if (escopo.startsWith("AEE:")) {
+        const tAee = escopo.replace("AEE:", "");
+        const lista = todosAlunos.filter(a => a.turma_aee === tAee);
+        const turno = (lista[0] && lista[0].turno_aee) || "Contraturno";
+        htmlFinal += criarPaginaDiario(`${tAee} (AEE - CEDOM)`, turno, lista, config);
+      } else if (escopo === "MATUTINO" || escopo === "VESPERTINO" || escopo === "TODAS") {
+        const turmasAlvo = turmasRegulares.filter(t => {
+          if (escopo === "TODAS") return true;
+          const primeiro = todosAlunos.find(a => a.turma === t);
+          return primeiro && primeiro.turno.toUpperCase() === escopo;
+        });
+        turmasAlvo.forEach(t => {
+          const lista = todosAlunos.filter(a => a.turma === t);
+          const turno = (lista[0] && lista[0].turno) || "";
+          htmlFinal += criarPaginaDiario(t, turno, lista, config);
+        });
+      } else if (escopo === "AEE_TODAS") {
+        turmasAee.forEach(tAee => {
+          const lista = todosAlunos.filter(a => a.turma_aee === tAee);
+          if (lista.length > 0) {
+            const turno = (lista[0] && lista[0].turno_aee) || "Contraturno";
+            htmlFinal += criarPaginaDiario(`${tAee} (AEE - CEDOM)`, turno, lista, config);
+          }
+        });
+      }
+
+      container.innerHTML = htmlFinal;
+    }
+
+    popularSelectTurmas();
+    gerarDiarios();
+  </script>
+</body>
+</html>

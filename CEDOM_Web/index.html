@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Central de Sistemas — CEDOM (2026)</title>
+  <script>window.CEDOM_SEM_BARRA = true;</script>
+  <script src="nav_cedom.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917;
+      --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; --side: 272px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      display: grid; grid-template-columns: var(--side) 1fr; overflow: hidden;
+    }
+    .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .icon.sm { width: 15px; height: 15px; }
+
+    /* Menu lateral */
+    .side {
+      background: var(--surface); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .side-head { padding: 20px 18px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+    .side-head img { height: 40px; width: auto; object-fit: contain; }
+    .side-head h1 { font-size: 14px; font-weight: 600; line-height: 1.25; }
+    .side-head p { font-size: 11.5px; color: var(--muted); }
+    .nav { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .nav-group { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 16px 10px 6px; }
+    .nav-group:first-child { padding-top: 4px; }
+    .nav a {
+      display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 8px;
+      font-size: 13.5px; color: #44403c; text-decoration: none; height: 36px;
+      transition: background .15s, color .15s;
+    }
+    .nav a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav a .icon { color: var(--muted); }
+    .nav a:hover { background: #f5f5f4; }
+    .nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav a.active .icon { color: var(--accent); }
+    /* Sublinks: visões internas de um sistema (vêm de nav_cedom.js) */
+    .nav a.sub { height: 30px; padding-left: 39px; font-size: 12.5px; color: var(--muted); }
+    .nav a.sub.active { background: transparent; color: var(--accent); }
+    .side-foot { padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+    .secure { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--accent); font-weight: 600; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1;
+      padding: 7px 10px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 500;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none;
+      transition: background .15s, border-color .15s;
+    }
+    .btn:hover { background: #f5f5f4; border-color: #d6d3d1; }
+    .row { display: flex; gap: 8px; }
+
+    /* Corpo principal */
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .topbar {
+      height: 52px; flex: none; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar h2 { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .btn { flex: none; }
+    .btn-menu, .menu-overlay { display: none; }
+    /* Esconder o menu lateral no computador: botão no topo do menu e, com ele fechado, um botão discreto na barra */
+    .btn-recolher, .btn-reabrir {
+      flex: none; align-items: center; justify-content: center; width: 30px; height: 30px;
+      border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .btn-recolher { display: inline-flex; margin-left: auto; }
+    .btn-reabrir { display: none; }
+    .btn-recolher:hover, .btn-reabrir:hover { background: #f5f5f4; border-color: var(--line); color: var(--text); }
+    @media (min-width: 801px) {
+      body.menu-recolhido { grid-template-columns: 1fr; }
+      body.menu-recolhido .side { display: none; }
+      body.menu-recolhido .btn-reabrir { display: inline-flex; margin-left: -8px; }
+    }
+    @media (max-width: 800px) {
+      .btn-recolher { display: none; }
+    }
+    .frame-wrap { flex: 1; min-height: 0; position: relative; }
+    iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+
+    /* Início */
+    .home { position: absolute; inset: 0; overflow-y: auto; padding: 32px; }
+    .home[hidden], iframe[hidden] { display: none; }
+    .home-inner { max-width: 760px; }
+    .home h3 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+    .home > .home-inner > p { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+    .box-line { display: flex; align-items: center; gap: 8px; color: var(--muted); flex-wrap: wrap; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--text); background: #f5f5f4; padding: 2px 7px; border-radius: 5px; }
+
+    @media (max-width: 800px) {
+      body { grid-template-columns: 1fr; grid-template-rows: 1fr; height: 100vh; height: 100dvh; overflow: hidden; }
+      .side {
+        position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 85vw);
+        transform: translateX(-100%); transition: transform .2s ease; z-index: 40;
+      }
+      body.menu-aberto .side { transform: translateX(0); box-shadow: 4px 0 24px rgba(0, 0, 0, .14); }
+      .menu-overlay {
+        display: block; position: fixed; inset: 0; z-index: 30;
+        background: rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .2s ease;
+      }
+      body.menu-aberto .menu-overlay { opacity: 1; pointer-events: auto; }
+      .btn-menu {
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+        width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text);
+        cursor: pointer; transition: background .15s, border-color .15s;
+      }
+      .btn-menu:hover { background: #f5f5f4; border-color: #d6d3d1; }
+      .nav a { height: auto; min-height: 44px; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .topbar h2 { flex: 1; min-width: 0; }
+      #btnExterno { min-width: 44px; padding: 0 10px; }
+      #btnExterno span { display: none; }
+      .home { padding: 16px; }
+      .btn { min-height: 44px; }
+      input, select, textarea { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a14 14 0 0 1 20 0"/><circle cx="12" cy="19" r=".8"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M19 19v2H6a2 2 0 0 1-2-2"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
+      <symbol id="i-vote" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 14l-1-5 7-5 5 5-1 5"/><path d="M10 9l3 3"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></symbol>
+      <symbol id="i-file-check" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4V4z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+      <symbol id="i-recolher" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15.5 10l-2 2 2 2"/></symbol>
+      <symbol id="i-reabrir" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13.5 10l2 2-2 2"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    </defs>
+  </svg>
+
+  <aside class="side" id="menuLateral">
+    <div class="side-head">
+      <img src="06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM">
+      <div>
+        <h1>CEDOM</h1>
+        <p>Portal Central · 52103099</p>
+      </div>
+      <button type="button" class="btn-recolher" id="btnRecolher" title="Esconder menu" aria-label="Esconder menu" aria-controls="menuLateral"><svg class="icon sm"><use href="#i-recolher"/></svg></button>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="side-foot">
+      <div class="secure"><svg class="icon sm"><use href="#i-shield"/></svg> <span id="lblSessao">Ambiente protegido (HTTPS)</span> <span id="cgn-tempo" style="margin-left:auto;color:var(--muted);font-weight:500;"></span></div>
+      <div class="row" id="linksSessao" hidden>
+        <a class="btn" href="/login.html?minha_senha=1">Minha senha</a>
+        <a class="btn" id="lnkAdmin" href="08_Administracao/Usuarios_e_Historico_CEDOM.html" hidden>Usuários</a>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="copiarLinkRede('fixa')"><svg class="icon sm"><use href="#i-copy"/></svg> Copiar link</button>
+        <button class="btn" onclick="window.bloquearSessaoCedom && window.bloquearSessaoCedom()"><svg class="icon sm"><use href="#i-lock"/></svg> Bloquear</button>
+      </div>
+    </div>
+  </aside>
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
+
+  <div class="content">
+    <div class="topbar">
+      <button type="button" class="btn-reabrir" id="btnReabrir" title="Mostrar menu" aria-label="Mostrar menu" aria-controls="menuLateral"><svg class="icon sm"><use href="#i-reabrir"/></svg></button>
+      <button type="button" class="btn-menu" id="btnMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLateral"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <h2 id="pageTitle">Início</h2>
+      <a class="btn" id="btnExterno" href="#" target="_blank" rel="noopener" aria-label="Abrir em nova aba" title="Abrir em nova aba" hidden><svg class="icon sm"><use href="#i-external"/></svg><span>Abrir em nova aba</span></a>
+    </div>
+    <div class="frame-wrap">
+      <section class="home" id="home">
+        <div class="home-inner">
+          <h3>Portal Central de Sistemas</h3>
+          <p>Colégio Estadual Delfino Oclécio Machado. Escolha um sistema no menu lateral.</p>
+          <div class="box">
+            <div class="box-line"><svg class="icon sm"><use href="#i-link"/></svg> Link seguro (PCs) <code id="lblUrlFixa">https://DESKTOP-Q7QD9SC:8443</code></div>
+            <div class="box-line"><svg class="icon sm"><use href="#i-wifi"/></svg> IP seguro (LAN) <code id="lblUrlIp">https://10.0.0.194:8443</code></div>
+          </div>
+
+          <div class="box" style="margin-top: 14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <strong style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text);">
+                <svg class="icon sm" style="color:var(--accent)"><use href="#i-database"/></svg>
+                JSON Congregado &amp; Capturador de Rede
+              </strong>
+              <span id="lblSyncStatus" style="font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;font-weight:600;">Sincronizando...</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);">
+              Qualquer alteração feita em Dispensa TRE, Folha de Ponto, Chromebooks ou Cardápio em qualquer máquina da rede é capturada automaticamente e unificada em <code>dados_congregados_cedom.json</code>.
+            </p>
+            <div class="box-line" id="lblSyncResumo" style="font-size:12px;gap:12px;">
+              <span>TRE: <b id="cntTre">0</b></span> ·
+              <span>Dias Especiais (Ponto): <b id="cntPonto">0</b></span> ·
+              <span>Edições Chromebooks: <b id="cntCb">0</b></span> ·
+              <span>Máquinas sincronizadas: <b id="cntMaq">0</b></span>
+            </div>
+            <div class="row" style="flex-wrap:wrap;margin-top:4px;">
+              <button class="btn" onclick="forcarCapturaLocal()" style="flex:none;"><svg class="icon sm"><use href="#i-shield"/></svg> Capturar desta máquina agora</button>
+              <button class="btn" onclick="document.getElementById('inpImportJson').click()" style="flex:none;"><svg class="icon sm"><use href="#i-file-check"/></svg> Mesclar JSON de outra máquina</button>
+              <button class="btn" onclick="baixarJsonCongregado()" style="flex:none;"><svg class="icon sm"><use href="#i-file"/></svg> Baixar JSON Congregado</button>
+              <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none" onchange="importarJsonMaquina(event)">
+            </div>
+          </div>
+        </div>
+      </section>
+      <iframe id="frame" title="Conteúdo" hidden></iframe>
+    </div>
+  </div>
+
+  <script>
+    const MENU = [
+      { grupo: "Bancos de dados e patrimônio", itens: [
+        { t: "Banco de Dados Geral", i: "database", p: "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Sistema_BD_CEDOM_2026.html" },
+        { t: "Controle de Chromebooks", i: "laptop", p: "7_Dados_Equipamentos/1_ChromeBooks/Painel_Chromebooks_CEDOM.html" },
+        { t: "Inventário 2026", i: "box", p: "7_Dados_Equipamentos/2_Inventário/FICHA_DE_APURACAO_DE_INVENTARIO_2026.html" }
+      ]},
+      { grupo: "Frequência e diários", itens: [
+        { t: "Folha de Ponto", i: "clock", p: "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Folha_Ponto_CEDOM_2026.html" },
+        { t: "Diário Escolar", i: "book", p: "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Diario_Escolar_CEDOM_2026.html" },
+        { t: "Assinaturas para Provas", i: "pen", p: "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Folha_Assinatura_Provas_CEDOM_2026.html" },
+        { t: "Dispensa TRE", i: "vote", p: "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Controle_Dispensa_TRE_CEDOM_2026.html" }
+      ]},
+      { grupo: "Matrículas e comunicados", itens: [
+        { t: "Comunicados de TA — 9º ano", i: "cap", p: "02_Secretaria_e_Matriculas/01_Renovacao_Matricula/Comunicados_TA_9Ano_CEDOM_2026.html" },
+        { t: "Renovação de Matrícula", i: "file-check", p: "02_Secretaria_e_Matriculas/01_Renovacao_Matricula/Renovacao_Turmas_2026.html" },
+        { t: "Recados 1:1 — Redes sociais", i: "image", p: "02_Secretaria_e_Matriculas/01_Renovacao_Matricula/Artes_Redes_Sociais_1x1_CEDOM_2026.html" }
+      ]},
+      { grupo: "Pedagógico e atas", itens: [
+        { t: "Resultados 2026 (Dashboard)", i: "monitor", p: "03_Pedagogico_e_Planejamento/Dashboard_Resultados_CEDOM_2026.html" },
+        { t: "Aprovados e Reprovados 2027", i: "file-check", p: "03_Pedagogico_e_Planejamento/02_Conselho_de_Classe_e_Atas/Relatorio_Aprovados_Reprovados_2027_CEDOM.html" },
+        { t: "Pesquisa de Eletivas 2026", i: "puzzle", p: "03_Pedagogico_e_Planejamento/Painel_Eletivas_CEDOM_2026.html" }
+      ]},
+      { grupo: "AEE e modelos", itens: [
+        { t: "Horário AEE 2026", i: "puzzle", p: "01_AEE_Educacao_Especial/02_Horarios_e_Modulacao/Relatorio_Proposta_Horario_AEE_2026.html" },
+        { t: "Papel Timbrado", i: "file", p: "04_Modelos_e_Templates_HTML/1_Templates_HTML/Template_Timbrado_CEDOM.html" },
+        { t: "Placar de Cardápio", i: "monitor", p: "04_Modelos_e_Templates_HTML/3_Modelo_Cardápio/Placar_Cardapio_CEDOM.html" }
+      ]}
+    ];
+
+    const ico = n => `<svg class="icon"><use href="#i-${n}"/></svg>`;
+    const nav = document.getElementById('nav');
+    const frame = document.getElementById('frame');
+    const home = document.getElementById('home');
+    const title = document.getElementById('pageTitle');
+    const ext = document.getElementById('btnExterno');
+
+    let html = `<a href="#" data-p="">${ico('home')}<span>Início</span></a>`;
+    MENU.forEach(g => {
+      html += `<div class="nav-group">${g.grupo}</div>`;
+      g.itens.forEach(it => {
+        html += `<a href="#" data-p="${it.p}" title="${it.t}">${ico(it.i)}<span>${it.t}</span></a>`;
+        const sis = (window.CEDOM_SISTEMAS || []).find(s => s.path === it.p);
+        (sis && sis.sub || []).forEach(v => {
+          html += `<a href="#" class="sub" data-p="${it.p}#${v.id}" data-titulo="${it.t} › ${v.curto}"><span>${v.curto}</span></a>`;
+        });
+      });
+    });
+    nav.innerHTML = html;
+
+    function abrir(p) {
+      // O item do sistema fica ativo também quando uma visão dele (sublink) está aberta
+      nav.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.dataset.p === p || (!!p && p.startsWith(a.dataset.p + '#'))));
+      if (!p) {
+        frame.hidden = true; frame.removeAttribute('src');
+        home.hidden = false; ext.hidden = true; title.textContent = 'Início';
+        history.replaceState(null, '', location.pathname);
+        return;
+      }
+      const a = nav.querySelector(`a[data-p="${CSS.escape(p)}"]`);
+      title.textContent = a ? (a.dataset.titulo || a.textContent) : p;
+      home.hidden = true; frame.hidden = false;
+      frame.src = p; ext.href = p; ext.hidden = false;
+      history.replaceState(null, '', '#' + encodeURI(p));
+    }
+    const btnMenu = document.getElementById('btnMenu');
+    const menuOverlay = document.getElementById('menuOverlay');
+    function alternarMenu(abrirMenu) {
+      const aberto = typeof abrirMenu === 'boolean' ? abrirMenu : !document.body.classList.contains('menu-aberto');
+      document.body.classList.toggle('menu-aberto', aberto);
+      btnMenu.setAttribute('aria-expanded', String(aberto));
+      btnMenu.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+      menuOverlay.setAttribute('aria-hidden', String(!aberto));
+    }
+    function fecharMenu() {
+      if (document.body.classList.contains('menu-aberto')) alternarMenu(false);
+    }
+    btnMenu.addEventListener('click', () => alternarMenu());
+    menuOverlay.addEventListener('click', fecharMenu);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') fecharMenu();
+    });
+    window.matchMedia('(min-width: 801px)').addEventListener('change', e => {
+      if (e.matches) fecharMenu();
+    });
+
+    // Menu escondido no computador: a escolha fica lembrada neste navegador
+    const CHAVE_RECOLHIDO = 'cedom:menuRecolhido';
+    function recolherMenu(recolher) {
+      document.body.classList.toggle('menu-recolhido', recolher);
+      try { recolher ? localStorage.setItem(CHAVE_RECOLHIDO, '1') : localStorage.removeItem(CHAVE_RECOLHIDO); } catch (e) {}
+      (recolher ? document.getElementById('btnReabrir') : document.getElementById('btnRecolher')).focus();
+    }
+    document.getElementById('btnRecolher').addEventListener('click', () => recolherMenu(true));
+    document.getElementById('btnReabrir').addEventListener('click', () => recolherMenu(false));
+    try { if (localStorage.getItem(CHAVE_RECOLHIDO) === '1') document.body.classList.add('menu-recolhido'); } catch (e) {}
+
+    nav.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      e.preventDefault(); abrir(a.dataset.p); fecharMenu();
+    });
+    const inicial = decodeURI(location.hash.slice(1));
+    if (inicial && nav.querySelector(`a[data-p="${CSS.escape(inicial)}"]`)) abrir(inicial); else abrir('');
+
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      fetch('/info-rede.json')
+        .then(r => { if (!r.ok) throw new Error('Sem info-rede'); return r.json(); })
+        .then(d => {
+          if (d.url_fixa) document.getElementById('lblUrlFixa').textContent = d.url_fixa;
+          if (d.url_ip) document.getElementById('lblUrlIp').textContent = d.url_ip;
+        })
+        .catch(() => {
+          if (location.protocol === 'https:') {
+            const u = location.origin + location.pathname.replace(/[^/]*\.html$/, '');
+            document.getElementById('lblUrlFixa').textContent = u;
+            document.getElementById('lblUrlIp').textContent = u;
+          }
+        });
+    }
+
+    function copiarLinkRede(tipo) {
+      const txt = document.getElementById(tipo === 'fixa' ? 'lblUrlFixa' : 'lblUrlIp').textContent;
+      navigator.clipboard.writeText(txt).then(() => alert('Link copiado para a área de transferência:\n' + txt));
+    }
+
+    function baixarJsonCongregado() {
+      const est = (window.CedomSync && window.CedomSync.ultimoEstado) || window.CEDOM_DADOS_CONGREGADOS || {};
+      const blob = new Blob([JSON.stringify(est, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'dados_congregados_cedom.json';
+      a.click();
+    }
+
+    function atualizarPainelSync(est) {
+      if (!est) return;
+      document.getElementById('cntTre').textContent = Array.isArray(est.tre_registros) ? est.tre_registros.length : 0;
+      document.getElementById('cntPonto').textContent = Array.isArray(est.folha_ponto_dias_especiais) ? est.folha_ponto_dias_especiais.length : 0;
+      document.getElementById('cntCb').textContent = est.chromebooks_overrides ? Object.keys(est.chromebooks_overrides).length : 0;
+      document.getElementById('cntMaq').textContent = est.historico_maquinas ? Object.keys(est.historico_maquinas).length : 0;
+      const st = document.getElementById('lblSyncStatus');
+      st.textContent = 'Ativo · Sincronizado na rede';
+    }
+
+    window.addEventListener('cedom-sync-ready', e => atualizarPainelSync(e.detail));
+    // Quem está logado (o portal tem menu próprio, sem a barra global)
+    if (window.CedomSessao) window.CedomSessao.then(eu => {
+      if (!eu) return;
+      const papeis = { leitura: 'Leitura', secretaria: 'Secretaria', direcao: 'Direção' };
+      document.getElementById('lblSessao').textContent = eu.nome + ' · ' + (papeis[eu.papel] || eu.papel);
+      document.getElementById('linksSessao').hidden = false;
+      document.getElementById('lnkAdmin').hidden = !window.cedomPode('administrar');
+    });
+    if (window.CedomSync && window.CedomSync.ultimoEstado) {
+      atualizarPainelSync(window.CedomSync.ultimoEstado);
+    }
+
+    async function forcarCapturaLocal() {
+      if (!window.CedomSync) return;
+      const st = document.getElementById('lblSyncStatus');
+      st.textContent = 'Capturando...';
+      const est = await window.CedomSync.sincronizarAgora();
+      if (est) {
+        atualizarPainelSync(est);
+        alert('Dados locais desta máquina capturados e congregados no servidor com sucesso!');
+      } else {
+        st.textContent = 'Modo local (sem resposta da rota /api/dados-congregados)';
+        alert('Não foi possível contatar a rota /api/dados-congregados. Verifique se o Iniciar_Servidor_Rede_CEDOM.bat foi reiniciado.');
+      }
+    }
+
+    function importarJsonMaquina(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = async () => {
+        try {
+          const obj = JSON.parse(rd.result);
+          const est = await window.CedomSync.importarObjetoExterno(obj);
+          if (est) {
+            atualizarPainelSync(est);
+            alert('Arquivo JSON mesclado ao banco congregado com sucesso!');
+          }
+        } catch (err) {
+          alert('Arquivo JSON inválido.');
+        }
+      };
+      rd.readAsText(f);
+      ev.target.value = '';
+    }
+  </script>
+</body>
+</html>

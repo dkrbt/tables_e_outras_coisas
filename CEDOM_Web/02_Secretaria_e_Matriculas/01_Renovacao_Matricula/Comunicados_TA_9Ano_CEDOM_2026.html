@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunicados de Transferência Automática (TA) — 9º Ano A ao 9º Ano G — CEDOM 2026</title>
+  <script src="../../nav_cedom.js"></script>
+  <script src="../03_Listagens_e_Turmas/3_Banco_de_Dados_Local/dados_bd_cedom.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 6mm 8mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; }
+    .icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #111;
+      background: var(--bg);
+    }
+
+    /* Barra de Controle Superior */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ctrl label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .ctrl select {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #166534;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 12.5px;
+    }
+
+    .btn-nav:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    /* Folha A4 com 3 cartões de 90mm */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      max-height: 297mm;
+      margin: 14px auto;
+      background: #fff;
+      padding: 5mm 6mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .notice-card {
+      height: 90mm;
+      border: 1.6px solid #111;
+      border-radius: 4px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+    }
+
+    .cut-guide {
+      text-align: center;
+      font-size: 8px;
+      color: #555;
+      margin: 1px 0;
+      letter-spacing: 2px;
+    }
+
+    .header {
+      border-bottom: 1.5px solid #1e3a8a;
+      padding-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .logo-cedom {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    body.sem-logo .logo-cedom {
+      display: none;
+    }
+
+    .header-titles h1 {
+      font-size: 11.5px;
+      color: #1e3a8a;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .header-titles h2 {
+      font-size: 9px;
+      color: #222;
+      font-weight: 700;
+    }
+
+    .header-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      background: #1e3a8a;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .aluno-nominal-bar {
+      background: #f1f5f9;
+      border: 1px solid #64748b;
+      padding: 2px 6px;
+      font-size: 8.6px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      border-radius: 2px;
+    }
+
+    .chromebook-alert {
+      background: #fee2e2;
+      border: 1px solid #ef4444;
+      border-left: 4px solid #b91c1c;
+      color: #7f1d1d;
+      font-size: 8.5px;
+      line-height: 1.2;
+      padding: 2.5px 6px;
+      border-radius: 2px;
+    }
+
+    .body-text {
+      font-size: 8.7px;
+      line-height: 1.26;
+      color: #111;
+      text-align: justify;
+    }
+
+    .highlight {
+      font-weight: 800;
+      color: #000;
+    }
+
+    .date-box {
+      background: #fef08a;
+      padding: 0 3px;
+      border-radius: 2px;
+      border-bottom: 1.2px solid #ca8a04;
+    }
+
+    .docs-section {
+      background: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .docs-header {
+      background: #e2e8f0;
+      border-bottom: 1px solid #94a3b8;
+      text-align: center;
+      font-weight: 800;
+      font-size: 8.3px;
+      color: #0f172a;
+      padding: 2.5px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 6px;
+      font-size: 8.2px;
+      line-height: 1.16;
+      color: #111;
+      padding: 3.5px 6px;
+      font-weight: 600;
+    }
+
+    .docs-grid span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .box {
+      display: inline-block;
+      width: 6.5px;
+      height: 6.5px;
+      border: 1.3px solid #000;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.2px;
+      color: #111;
+      border-top: 1px dashed #64748b;
+      padding-top: 2px;
+    }
+
+    .warn-box {
+      font-weight: 800;
+      font-size: 8.3px;
+      color: #991b1b;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       MODO ALTO CONTRASTE PRETO E BRANCO (PARA IMPRESSORA LASER P&B / XEROX)
+       ===================================================================== */
+    body.modo-pb .notice-card {
+      border: 2px solid #000 !important;
+    }
+    body.modo-pb .header {
+      border-bottom: 1.8px solid #000 !important;
+    }
+    body.modo-pb .header-titles h1,
+    body.modo-pb .header-titles h2,
+    body.modo-pb .warn-box {
+      color: #000 !important;
+    }
+    body.modo-pb .header-tag {
+      background: #000 !important;
+      color: #fff !important;
+      border: 1.5px solid #000 !important;
+    }
+    body.modo-pb .chromebook-alert {
+      background: #fff !important;
+      border: 1.5px solid #000 !important;
+      border-left: 5px solid #000 !important;
+      color: #000 !important;
+      font-weight: 700;
+    }
+    body.modo-pb .date-box {
+      background: #fff !important;
+      border: 1.2px solid #000 !important;
+      text-decoration: underline;
+    }
+    body.modo-pb .docs-section {
+      background: #fff !important;
+      border: 1.5px solid #000 !important;
+    }
+    body.modo-pb .docs-header {
+      background: #000 !important;
+      color: #fff !important;
+      border-bottom: 1.5px solid #000 !important;
+    }
+    body.modo-pb .docs-grid {
+      font-weight: 700 !important;
+      color: #000 !important;
+    }
+    body.modo-pb .footer {
+      border-top: 1.2px dashed #000 !important;
+      color: #000 !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .sheet {
+        padding: 0;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Celular: barra sem fixar e com alvos de toque; a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      .toolbar {
+        position: static;
+        padding-left: 12px;
+        padding-right: 12px;
+        max-width: 100%;
+      }
+      .toolbar-group,
+      .toolbar .ctrl {
+        max-width: 100%;
+        min-width: 0;
+      }
+      .toolbar button,
+      .toolbar a.btn-nav,
+      .toolbar select {
+        min-height: 44px;
+        font-size: 16px;
+        max-width: 100%;
+      }
+      #sheetsContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sheet {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V4h12v5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <a href="Renovacao_Turmas_2026.html" class="btn-nav"><svg class="icon"><use href="#i-arrow-left"/></svg> Renovação (6º ao 8º)</a>
+      <a href="Artes_Redes_Sociais_1x1_CEDOM_2026.html" class="btn-nav"><svg class="icon"><use href="#i-image"/></svg> Artes 1:1 (Redes/WhatsApp)</a>
+      <a href="../03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Sistema_BD_CEDOM_2026.html" class="btn-nav"><svg class="icon"><use href="#i-database"/></svg> Banco de Dados</a>
+
+      <div class="ctrl">
+        <label for="selTurma">Turma Concluinte (9º Ano)</label>
+        <select id="selTurma" onchange="renderizarFolhas()">
+          <option value="TODAS">Todas as 7 Turmas (9º A ao 9º G — 1 folha cada)</option>
+          <option value="9º A">Apenas 9º Ano A — 18/11/2026</option>
+          <option value="9º B">Apenas 9º Ano B — 19/11/2026</option>
+          <option value="9º C">Apenas 9º Ano C — 20/11/2026</option>
+          <option value="9º D">Apenas 9º Ano D — 23/11/2026</option>
+          <option value="9º E">Apenas 9º Ano E — 24/11/2026</option>
+          <option value="9º F">Apenas 9º Ano F — 25/11/2026</option>
+          <option value="9º G">Apenas 9º Ano G — 26/11/2026</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selModoImpressao">Modo de Preenchimento</label>
+        <select id="selModoImpressao" onchange="renderizarFolhas()">
+          <option value="PADRAO" selected>Padrão (3 cartões por folha da turma — Igual v5)</option>
+          <option value="NOMINAL">Nominal por Estudante Ativo do BD (Com Nome e Matrícula)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selCor">Modo de Cor / Impressão</label>
+        <select id="selCor" onchange="alternarEstilo()">
+          <option value="color">Colorido (Original v5)</option>
+          <option value="pb" selected>Alto Contraste P&amp;B (Nítido para Impressão P&amp;B / Xerox)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selLogo">Logo CEDOM</label>
+        <select id="selLogo" onchange="alternarEstilo()">
+          <option value="com" selected>Com Logo CEDOM</option>
+          <option value="sem">Sem Logo (Original v5)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-print" onclick="window.print()"><svg class="icon"><use href="#i-printer"/></svg> Imprimir Comunicados TA</button>
+  </div>
+
+  <div id="sheetsContainer"></div>
+
+  <script>
+    const todosAlunos = Array.isArray(window.BD_CEDOM_2026) ? window.BD_CEDOM_2026 : [];
+
+    const cronogramaTA = [
+      { turma: "9º A", label: "9º ANO A", titulo: "9º Ano A", data: "18/11/2026" },
+      { turma: "9º B", label: "9º ANO B", titulo: "9º Ano B", data: "19/11/2026" },
+      { turma: "9º C", label: "9º ANO C", titulo: "9º Ano C", data: "20/11/2026" },
+      { turma: "9º D", label: "9º ANO D", titulo: "9º Ano D", data: "23/11/2026" },
+      { turma: "9º E", label: "9º ANO E", titulo: "9º Ano E", data: "24/11/2026" },
+      { turma: "9º F", label: "9º ANO F", titulo: "9º Ano F", data: "25/11/2026" },
+      { turma: "9º G", label: "9º ANO G", titulo: "9º Ano G", data: "26/11/2026" }
+    ];
+
+    function criarCardTA(info, alunoNominal = null) {
+      const barraAluno = alunoNominal
+        ? `<div class="aluno-nominal-bar">
+             <span>ESTUDANTE: ${alunoNominal.nome}</span>
+             <span>MATRÍCULA: ${alunoNominal.matricula || "—"}</span>
+           </div>`
+        : "";
+
+      return `
+        <div class="notice-card">
+          <div class="header">
+            <div class="header-left">
+              <img src="../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM" class="logo-cedom">
+              <div class="header-titles">
+                <h1>Colégio Estadual Delfino Oclécio Machado</h1>
+                <h2>Comunicado: Transferência Automática (TA) &mdash; ${info.titulo} / 2026</h2>
+              </div>
+            </div>
+            <div class="header-tag">${info.label}</div>
+          </div>
+
+          ${barraAluno}
+
+          <div class="chromebook-alert">
+            ⚠️ <strong>ATENÇÃO:</strong> A TA será entregue <strong>SOMENTE</strong> mediante a devolução do Chromebook (com carregador), para os estudantes que retiraram o equipamento.
+          </div>
+
+          <p class="body-text">
+            Senhores responsáveis, informamos que os alunos concluintes do 9º ano serão encaminhados via <span class="highlight">Transferência Automática (TA)</span> para o <span class="highlight">C.E. Hélio Roriz (1ºEM Regular)</span>. Solicitamos que compareçam à secretaria impreterivelmente em <span class="highlight date-box">${info.data}</span> (das <span class="highlight">07:30 às 17:30</span>) para retirada do formulário de TA.
+          </p>
+
+          <div class="docs-section">
+            <div class="docs-header">
+              Para efetivação de Matrícula no Hélio Roriz se faz necessário a seguinte documentação (cópias):
+            </div>
+            <div class="docs-grid">
+              <span><span class="box"></span> RG e CPF do estudante</span>
+              <span><span class="box"></span> RG e CPF do responsável</span>
+              <span><span class="box"></span> Cartão do SUS</span>
+              <span><span class="box"></span> Título de eleitor do responsável</span>
+              <span><span class="box"></span> Certificado de Vacinação</span>
+              <span><span class="box"></span> Título do estudante (se maior de 18)</span>
+              <span><span class="box"></span> Comprovante de endereço recente</span>
+              <span><span class="box"></span> Folha Resumo NIS Familiar</span>
+              <span><span class="box"></span> Termo de Guarda (se aplicável)</span>
+              <span><span class="box"></span> 3 Telefones de contato atualizados</span>
+            </div>
+          </div>
+
+          <div class="footer">
+            <div>Horário de atendimento: <strong>07:30 às 17:30</strong></div>
+            <div class="warn-box">Comparecimento obrigatório em ${info.data}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function montarFolhaDe3Cards(cardsArray) {
+      let html = `<div class="sheet">`;
+      cardsArray.forEach((c, idx) => {
+        html += c;
+        if (idx < cardsArray.length - 1) {
+          html += `<div class="cut-guide">-------------------------------- ✂ CORTE AQUI --------------------------------</div>`;
+        }
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function renderizarFolhas() {
+      const turmaFiltro = document.getElementById("selTurma").value;
+      const modo = document.getElementById("selModoImpressao").value;
+      const container = document.getElementById("sheetsContainer");
+
+      const listaTurmas = turmaFiltro === "TODAS"
+        ? cronogramaTA
+        : cronogramaTA.filter(x => x.turma === turmaFiltro);
+
+      let htmlFinal = "";
+
+      if (modo === "PADRAO") {
+        listaTurmas.forEach(info => {
+          const cards = [criarCardTA(info), criarCardTA(info), criarCardTA(info)];
+          htmlFinal += montarFolhaDe3Cards(cards);
+        });
+      } else {
+        listaTurmas.forEach(info => {
+          const alunosAtivos = todosAlunos.filter(a => a.turma === info.turma && a.situacao === "Ativo");
+          for (let i = 0; i < alunosAtivos.length; i += 3) {
+            const grupo = alunosAtivos.slice(i, i + 3).map(al => criarCardTA(info, al));
+            while (grupo.length < 3) {
+              grupo.push(criarCardTA(info, null));
+            }
+            htmlFinal += montarFolhaDe3Cards(grupo);
+          }
+        });
+      }
+
+      container.innerHTML = htmlFinal;
+    }
+
+    function alternarEstilo() {
+      const cor = document.getElementById("selCor").value;
+      const logo = document.getElementById("selLogo").value;
+      document.body.classList.toggle("modo-pb", cor === "pb");
+      document.body.classList.toggle("sem-logo", logo === "sem");
+    }
+
+    alternarEstilo();
+    renderizarFolhas();
+  </script>
+</body>
+</html>

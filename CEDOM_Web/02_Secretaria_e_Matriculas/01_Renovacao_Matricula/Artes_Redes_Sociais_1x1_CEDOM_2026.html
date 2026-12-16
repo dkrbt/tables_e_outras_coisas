@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artes 1:1 para Redes Sociais e WhatsApp — Renovação e TA 2026 (CEDOM)</title>
+  <script src="../../nav_cedom.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; }
+    .icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra Superior */
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar h1 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-1x1 {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bbf7d0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .btn-download {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-download:hover {
+      background: #166534;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .btn-nav:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    /* Layout Principal */
+    .workspace {
+      max-width: 1460px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    /* Moldura de pré-visualização da Arte 1080x1080 escalada na tela */
+    .preview-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .preview-scale-box {
+      width: 648px;
+      height: 648px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      position: relative;
+      background: #fff;
+    }
+
+    /* Container real de 1080x1080px (1:1) */
+    #artboard {
+      width: 1080px;
+      height: 1080px;
+      transform: scale(0.6);
+      transform-origin: top left;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    /* Modo captura direta 1080x1080 (via URL ?card=1|2|3&capture=1) */
+    body.capture-mode {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body.capture-mode .toolbar,
+    body.capture-mode .copy-panel,
+    body.capture-mode .preview-caption,
+    body.capture-mode #cedom-global-nav {
+      display: none !important;
+    }
+    body.capture-mode .workspace {
+      margin: 0;
+      padding: 0;
+      display: block;
+      max-width: none;
+    }
+    body.capture-mode .preview-wrapper {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      max-width: none;
+    }
+    body.capture-mode .preview-scale-box {
+      width: 1080px;
+      height: 1080px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.capture-mode #artboard {
+      transform: none !important;
+    }
+
+    /* ==========================================================
+       ESTILOS INTERNOS DO ARTBOARD 1080x1080 (1:1)
+       ========================================================== */
+    .art-bg-geral {
+      background: linear-gradient(145deg, #064e3b 0%, #0f172a 55%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 34px 40px 30px;
+    }
+
+    .art-bg-renovacao {
+      background: linear-gradient(145deg, #065f46 0%, #042f2e 60%, #0f172a 100%);
+      color: #ffffff;
+      padding: 36px 42px 32px;
+    }
+
+    .art-bg-ta {
+      background: linear-gradient(145deg, #1e3a8a 0%, #0f172a 60%, #31102f 100%);
+      color: #ffffff;
+      padding: 36px 42px 32px;
+    }
+
+    /* Cabeçalho Institucional da Arte */
+    .art-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      padding: 16px 26px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border-bottom: 5px solid #16a34a;
+    }
+
+    .art-header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .art-logo {
+      height: 76px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .art-school-name {
+      font-size: 23px;
+      font-weight: 900;
+      color: #064e3b;
+      text-transform: uppercase;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+    }
+
+    .art-school-sub {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 3px;
+    }
+
+    .art-badge-top {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+
+    /* Faixa de Título Principal */
+    .art-hero {
+      text-align: center;
+      margin: 6px 0 4px;
+    }
+
+    .art-hero-title {
+      font-size: 42px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #fef08a;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      line-height: 1.08;
+    }
+
+    .art-hero-subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(254, 240, 138, 0.55);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 7px 24px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    /* Tabelas / Blocos de Datas */
+    .schedule-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .schedule-box {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0f172a;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      border: 2px solid #e2e8f0;
+    }
+
+    .schedule-box-header {
+      background: #15803d;
+      color: #ffffff;
+      padding: 11px 16px;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .schedule-box-header.blue {
+      background: #1d4ed8;
+    }
+
+    .schedule-list {
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7.5px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 5px solid #15803d;
+      font-size: 18.5px;
+      font-weight: 800;
+    }
+
+    .schedule-row.blue {
+      border-left-color: #1d4ed8;
+    }
+
+    .schedule-row:nth-child(even) {
+      background: #e2e8f0;
+    }
+
+    .date-pill {
+      background: #0f172a;
+      color: #fef08a;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 17.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .day-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      margin-left: 6px;
+    }
+
+    .turmas-pill {
+      font-size: 19.5px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .ta-tag {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Rodapé de Documentos e Avisos */
+    .docs-panel {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 14px 22px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      border-left: 7px solid #f59e0b;
+    }
+
+    .docs-col h3 {
+      font-size: 16.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #065f46;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .docs-col.ta-col h3 {
+      color: #1e3a8a;
+    }
+
+    .docs-items {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.38;
+    }
+
+    .chromebook-banner {
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 5px;
+      line-height: 1.25;
+    }
+
+    .art-footer-bar {
+      background: #fef08a;
+      color: #0f172a;
+      text-align: center;
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-size: 19px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Painel Lateral de Legendas para WhatsApp / Instagram */
+    .copy-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .copy-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .copy-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .copy-card-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: #166534;
+    }
+
+    .copy-textarea {
+      width: 100%;
+      min-height: 230px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: ui-monospace, "Consolas", "Segoe UI Emoji", monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      .copy-textarea { font-size: 16px; }
+      .tab-btn, .btn-download, .btn-nav, .btn-copy { min-height: 44px; }
+    }
+
+    /* Telas estreitas: escala proporcional da pré-visualização 1:1 (mantém capture-mode intacto) */
+    @media screen and (max-width: 700px) {
+      body:not(.capture-mode) .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px 40px;
+      }
+      body:not(.capture-mode) .preview-wrapper {
+        width: 100%;
+      }
+      body:not(.capture-mode) .copy-card-header {
+        flex-wrap: wrap;
+      }
+      body:not(.capture-mode) .preview-scale-box {
+        width: var(--preview-lado, 100%);
+        height: var(--preview-lado, auto);
+      }
+      body:not(.capture-mode) #artboard {
+        transform: scale(var(--preview-escala, 0.6));
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1.2-4.2A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <h1><svg class="icon" style="color:var(--accent)"><use href="#i-image"/></svg> Gerador de Recados 1:1 (Feed / WhatsApp / Status) <span class="badge-1x1">1080 × 1080 px</span></h1>
+    </div>
+
+    <div class="toolbar-controls">
+      <button class="tab-btn active" id="tab-1" onclick="selecionarCard(1)">1. Cronograma Completo (6º ao 9º)</button>
+      <button class="tab-btn" id="tab-2" onclick="selecionarCard(2)">2. Apenas Renovação (6º ao 8º)</button>
+      <button class="tab-btn" id="tab-3" onclick="selecionarCard(3)">3. Apenas TA 9º Ano (Hélio Roriz)</button>
+
+      <a id="btnDownloadPng" class="btn-download" href="Card_1x1_Cronograma_Geral_Renovacao_e_TA_2026.png" download="Card_1x1_Cronograma_Geral_Renovacao_e_TA_2026.png">
+        <svg class="icon"><use href="#i-download"/></svg> Baixar PNG 1:1 (1080×1080)
+      </a>
+      <a class="btn-nav" href="Renovacao_Turmas_2026.html"><svg class="icon"><use href="#i-arrow-left"/></svg> Impressão A4</a>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Pré-visualização 1:1 -->
+    <div class="preview-wrapper">
+      <div class="preview-scale-box">
+        <div id="artboard" class="art-bg-geral"></div>
+      </div>
+      <div class="preview-caption" style="font-size: 12.5px; color: var(--muted); text-align: center;">
+        Proporção quadrada exata <strong>1:1 (1080 × 1080 px)</strong> — Ideal para Instagram, Grupos de WhatsApp e Status.
+      </div>
+    </div>
+
+    <!-- Legendas prontas para copiar -->
+    <div class="copy-panel">
+      <div class="copy-card">
+        <div class="copy-card-header">
+          <h2><svg class="icon" style="color:var(--accent)"><use href="#i-msg"/></svg> Opção 1: Texto Completo para WhatsApp / Instagram (Renovação + TA 9º Ano)</h2>
+          <button class="btn-copy" onclick="copiarTexto('txtCompleto', this)"><svg class="icon"><use href="#i-copy"/></svg> Copiar Recado</button>
+        </div>
+        <textarea id="txtCompleto" class="copy-textarea" readonly>📢 *COMUNICADO OFICIAL — RENOVAÇÃO DE MATRÍCULA E TA (2026/2027)*
+🏫 *Colégio Estadual Delfino Oclécio Machado (CEDOM)*
+
+Senhores Pais e Responsáveis, fiquem atentos ao cronograma de *Renovação de Matrícula (6º ao 8º ano)* e de *Transferência Automática — TA para o C.E. Hélio Roriz (9º ano)*!
+
+⏰ *Horário de atendimento na Secretaria:* 07h30 às 17h30
+
+📅 *CRONOGRAMA POR TURMA (NOVEMBRO/2026):*
+• *09/11 (Seg):* 6º A e 7º A
+• *10/11 (Ter):* 6º B e 7º B
+• *11/11 (Qua):* 6º C e 7º C
+• *12/11 (Qui):* 6º D e 7º D
+• *13/11 (Sex):* 6º E e 7º E
+• *16/11 (Seg):* 6º F e 7º F
+• *17/11 (Ter):* 6º G e 7º G
+• *18/11 (Qua):* 8º A (Renovação) e 9º A (TA)
+• *19/11 (Qui):* 8º B (Renovação) e 9º B (TA)
+• *20/11 (Sex):* 8º C (Renovação) e 9º C (TA)
+• *23/11 (Seg):* 8º D (Renovação) e 9º D (TA)
+• *24/11 (Ter):* 8º E (Renovação) e 9º E (TA)
+• *25/11 (Qua):* 8º F (Renovação) e 9º F (TA)
+• *26/11 (Qui):* 8º G (Renovação) e 9º G (TA)
+
+📄 *DOCUMENTOS PARA RENOVAÇÃO (6º AO 8º ANO):*
+✅ Documento de identificação com foto
+✅ Cópia de comprovante de residência atualizado
+✅ Números de telefone atualizados e e-mail do responsável
+
+🎓 *DOCUMENTOS PARA TA DO 9º ANO (C.E. HÉLIO RORIZ — 1º EM):*
+⚠️ *Atenção 9º Ano:* A TA será entregue *SOMENTE* mediante a devolução do *Chromebook com carregador* (para os alunos que retiraram o equipamento).
+✅ Cópias de: RG e CPF do estudante e do responsável, Cartão do SUS, Certificado de Vacinação, Título de Eleitor do responsável, Comprovante de endereço recente, Folha Resumo NIS Familiar, Termo de Guarda (se aplicável) e 3 telefones de contato.
+
+⚠️ *IMPORTANTE:* Apenas os pais ou responsáveis legais podem realizar a renovação ou retirada da TA.</textarea>
+      </div>
+
+      <div class="copy-card">
+        <div class="copy-card-header">
+          <h2><svg class="icon" style="color:var(--accent)"><use href="#i-msg"/></svg> Opção 2: Recado Curto / Direto para Grupos de Pais</h2>
+          <button class="btn-copy" onclick="copiarTexto('txtCurto', this)"><svg class="icon"><use href="#i-copy"/></svg> Copiar Recado Curto</button>
+        </div>
+        <textarea id="txtCurto" class="copy-textarea" style="min-height: 165px;" readonly>📢 *ATENÇÃO RESPONSÁVEIS — RENOVAÇÃO DE MATRÍCULA E TA (CEDOM)*
+
+Confira na imagem o dia exato da turma do(a) seu(sua) filho(a) para comparecer à secretaria da escola, das *07h30 às 17h30*:
+
+📌 *09/11 a 17/11:* Turmas de *6º e 7º Ano* (Renovação)
+📌 *18/11 a 26/11:* Turmas de *8º Ano* (Renovação) e *9º Ano* (Retirada da TA para o C.E. Hélio Roriz + Devolução obrigatória do Chromebook com carregador).
+
+⚠️ *Apenas os responsáveis legais podem assinar a renovação/TA.* Não deixe para a última hora!</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const arquivosDownload = {
+      1: "Card_1x1_Cronograma_Geral_Renovacao_e_TA_2026.png",
+      2: "Card_1x1_Renovacao_6ao8Ano_2026.png",
+      3: "Card_1x1_TA_9Ano_Helio_Roriz_2026.png"
+    };
+
+    function cabecalhoPadrao(badgeTexto) {
+      return `
+        <div class="art-header">
+          <div class="art-header-left">
+            <img src="../../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="art-logo">
+            <div>
+              <div class="art-school-name">Colégio Estadual Delfino Oclécio Machado</div>
+              <div class="art-school-sub">CEDOM • Unidade Escolar 52103099 • Secretaria Escolar</div>
+            </div>
+          </div>
+          <div class="art-badge-top">${badgeTexto}</div>
+        </div>
+      `;
+    }
+
+    function renderCard1() {
+      const board = document.getElementById("artboard");
+      board.className = "art-bg-geral";
+      board.innerHTML = `
+        ${cabecalhoPadrao("COMUNICADO OFICIAL")}
+
+        <div class="art-hero">
+          <div class="art-hero-title">CRONOGRAMA DE RENOVAÇÃO &amp; TA</div>
+          <div class="art-hero-subtitle">⏰ Atendimento na Secretaria: 07h30 às 17h30 • Novembro/2026</div>
+        </div>
+
+        <div class="schedule-columns">
+          <div class="schedule-box">
+            <div class="schedule-box-header">📝 6º e 7º ANO — RENOVAÇÃO</div>
+            <div class="schedule-list">
+              <div class="schedule-row"><div><span class="date-pill">09/11</span><span class="day-label">Seg</span></div><div class="turmas-pill">6º A &nbsp;e&nbsp; 7º A</div></div>
+              <div class="schedule-row"><div><span class="date-pill">10/11</span><span class="day-label">Ter</span></div><div class="turmas-pill">6º B &nbsp;e&nbsp; 7º B</div></div>
+              <div class="schedule-row"><div><span class="date-pill">11/11</span><span class="day-label">Qua</span></div><div class="turmas-pill">6º C &nbsp;e&nbsp; 7º C</div></div>
+              <div class="schedule-row"><div><span class="date-pill">12/11</span><span class="day-label">Qui</span></div><div class="turmas-pill">6º D &nbsp;e&nbsp; 7º D</div></div>
+              <div class="schedule-row"><div><span class="date-pill">13/11</span><span class="day-label">Sex</span></div><div class="turmas-pill">6º E &nbsp;e&nbsp; 7º E</div></div>
+              <div class="schedule-row"><div><span class="date-pill">16/11</span><span class="day-label">Seg</span></div><div class="turmas-pill">6º F &nbsp;e&nbsp; 7º F</div></div>
+              <div class="schedule-row"><div><span class="date-pill">17/11</span><span class="day-label">Ter</span></div><div class="turmas-pill">6º G &nbsp;e&nbsp; 7º G</div></div>
+            </div>
+          </div>
+
+          <div class="schedule-box">
+            <div class="schedule-box-header blue">🎓 8º ANO (RENOV.) &amp; 9º ANO (TA)</div>
+            <div class="schedule-list">
+              <div class="schedule-row blue"><div><span class="date-pill">18/11</span><span class="day-label">Qua</span></div><div class="turmas-pill">8º A &nbsp;e&nbsp; 9º A <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">19/11</span><span class="day-label">Qui</span></div><div class="turmas-pill">8º B &nbsp;e&nbsp; 9º B <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">20/11</span><span class="day-label">Sex</span></div><div class="turmas-pill">8º C &nbsp;e&nbsp; 9º C <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">23/11</span><span class="day-label">Seg</span></div><div class="turmas-pill">8º D &nbsp;e&nbsp; 9º D <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">24/11</span><span class="day-label">Ter</span></div><div class="turmas-pill">8º E &nbsp;e&nbsp; 9º E <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">25/11</span><span class="day-label">Qua</span></div><div class="turmas-pill">8º F &nbsp;e&nbsp; 9º F <span class="ta-tag">TA</span></div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">26/11</span><span class="day-label">Qui</span></div><div class="turmas-pill">8º G &nbsp;e&nbsp; 9º G <span class="ta-tag">TA</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="docs-panel">
+          <div class="docs-col">
+            <h3>📋 Documentos — Renovação (6º ao 8º Ano)</h3>
+            <div class="docs-items">
+              • Documento de identificação com foto<br>
+              • Cópia do comprovante de residência atualizado<br>
+              • Números de telefone atualizados e E-mail do responsável
+            </div>
+          </div>
+          <div class="docs-col ta-col">
+            <h3>🎓 9º Ano — TA (C.E. Hélio Roriz • 1º EM)</h3>
+            <div class="docs-items">
+              • Cópias: RG/CPF (aluno e resp.), SUS, Vacinação, Título Eleitor, Endereço, NIS e 3 telefones.
+            </div>
+            <div class="chromebook-banner">
+              💻 ATENÇÃO 9º ANO: Entrega da TA somente mediante devolução do Chromebook + carregador!
+            </div>
+          </div>
+        </div>
+
+        <div class="art-footer-bar">
+          ⚠️ ATENÇÃO: APENAS PAIS OU RESPONSÁVEIS LEGAIS PODEM REALIZAR A RENOVAÇÃO / RETIRAR A TA
+        </div>
+      `;
+    }
+
+    function renderCard2() {
+      const board = document.getElementById("artboard");
+      board.className = "art-bg-renovacao";
+      board.innerHTML = `
+        ${cabecalhoPadrao("6º AO 8º ANO")}
+
+        <div class="art-hero">
+          <div class="art-hero-title" style="font-size: 46px;">RENOVAÇÃO DE MATRÍCULA</div>
+          <div class="art-hero-subtitle">⏰ Horário de Atendimento: 07h30 às 17h30 • Secretaria CEDOM</div>
+        </div>
+
+        <div class="schedule-columns">
+          <div class="schedule-box">
+            <div class="schedule-box-header">📅 TURMAS DE 6º E 7º ANO</div>
+            <div class="schedule-list">
+              <div class="schedule-row"><div><span class="date-pill">09/11/2026</span><span class="day-label">Seg</span></div><div class="turmas-pill">6º A &nbsp;e&nbsp; 7º A</div></div>
+              <div class="schedule-row"><div><span class="date-pill">10/11/2026</span><span class="day-label">Ter</span></div><div class="turmas-pill">6º B &nbsp;e&nbsp; 7º B</div></div>
+              <div class="schedule-row"><div><span class="date-pill">11/11/2026</span><span class="day-label">Qua</span></div><div class="turmas-pill">6º C &nbsp;e&nbsp; 7º C</div></div>
+              <div class="schedule-row"><div><span class="date-pill">12/11/2026</span><span class="day-label">Qui</span></div><div class="turmas-pill">6º D &nbsp;e&nbsp; 7º D</div></div>
+              <div class="schedule-row"><div><span class="date-pill">13/11/2026</span><span class="day-label">Sex</span></div><div class="turmas-pill">6º E &nbsp;e&nbsp; 7º E</div></div>
+              <div class="schedule-row"><div><span class="date-pill">16/11/2026</span><span class="day-label">Seg</span></div><div class="turmas-pill">6º F &nbsp;e&nbsp; 7º F</div></div>
+              <div class="schedule-row"><div><span class="date-pill">17/11/2026</span><span class="day-label">Ter</span></div><div class="turmas-pill">6º G &nbsp;e&nbsp; 7º G</div></div>
+            </div>
+          </div>
+
+          <div class="schedule-box">
+            <div class="schedule-box-header">📅 TURMAS DE 8º ANO</div>
+            <div class="schedule-list">
+              <div class="schedule-row"><div><span class="date-pill">18/11/2026</span><span class="day-label">Qua</span></div><div class="turmas-pill">Turma 8º A</div></div>
+              <div class="schedule-row"><div><span class="date-pill">19/11/2026</span><span class="day-label">Qui</span></div><div class="turmas-pill">Turma 8º B</div></div>
+              <div class="schedule-row"><div><span class="date-pill">20/11/2026</span><span class="day-label">Sex</span></div><div class="turmas-pill">Turma 8º C</div></div>
+              <div class="schedule-row"><div><span class="date-pill">23/11/2026</span><span class="day-label">Seg</span></div><div class="turmas-pill">Turma 8º D</div></div>
+              <div class="schedule-row"><div><span class="date-pill">24/11/2026</span><span class="day-label">Ter</span></div><div class="turmas-pill">Turma 8º E</div></div>
+              <div class="schedule-row"><div><span class="date-pill">25/11/2026</span><span class="day-label">Qua</span></div><div class="turmas-pill">Turma 8º F</div></div>
+              <div class="schedule-row"><div><span class="date-pill">26/11/2026</span><span class="day-label">Qui</span></div><div class="turmas-pill">Turma 8º G</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="docs-panel" style="grid-template-columns: 1fr; padding: 18px 26px;">
+          <div class="docs-col">
+            <h3 style="font-size: 20px; margin-bottom: 10px;">📄 DOCUMENTOS NECESSÁRIOS PARA A RENOVAÇÃO:</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: 18.5px; font-weight: 800; color: #0f172a;">
+              <div>✅ Documento de identificação com foto</div>
+              <div>✅ Cópia de Comprovante de Residência</div>
+              <div>✅ Números de Telefone Atualizados</div>
+              <div>✅ E-mail atualizado do Responsável</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="art-footer-bar">
+          ⚠️ APENAS OS RESPONSÁVEIS PODEM FAZER A RENOVAÇÃO DE MATRÍCULA
+        </div>
+      `;
+    }
+
+    function renderCard3() {
+      const board = document.getElementById("artboard");
+      board.className = "art-bg-ta";
+      board.innerHTML = `
+        ${cabecalhoPadrao("CONCLUINTES 9º ANO")}
+
+        <div class="art-hero">
+          <div class="art-hero-title" style="font-size: 40px;">TRANSFERÊNCIA AUTOMÁTICA (TA) — 9º ANO</div>
+          <div class="art-hero-subtitle">🎓 Encaminhamento para o C.E. Hélio Roriz (1º EM Regular) • 07h30 às 17h30</div>
+        </div>
+
+        <div style="background: #fef2f2; border: 3px solid #ef4444; border-left: 12px solid #dc2626; border-radius: 16px; padding: 14px 22px; color: #7f1d1d; font-size: 19.5px; font-weight: 900; box-shadow: 0 6px 18px rgba(0,0,0,0.3);">
+          ⚠️ ATENÇÃO: A Transferência Automática (TA) será entregue <u>SOMENTE</u> mediante a devolução do <strong>Chromebook (com carregador)</strong>, para os estudantes que retiraram o equipamento.
+        </div>
+
+        <div class="schedule-columns">
+          <div class="schedule-box">
+            <div class="schedule-box-header blue">📅 DATAS DE RETIRADA DA TA (9º ANO)</div>
+            <div class="schedule-list">
+              <div class="schedule-row blue"><div><span class="date-pill">18/11/2026</span><span class="day-label">Quarta</span></div><div class="turmas-pill">9º ANO A</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">19/11/2026</span><span class="day-label">Quinta</span></div><div class="turmas-pill">9º ANO B</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">20/11/2026</span><span class="day-label">Sexta</span></div><div class="turmas-pill">9º ANO C</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">23/11/2026</span><span class="day-label">Segunda</span></div><div class="turmas-pill">9º ANO D</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">24/11/2026</span><span class="day-label">Terça</span></div><div class="turmas-pill">9º ANO E</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">25/11/2026</span><span class="day-label">Quarta</span></div><div class="turmas-pill">9º ANO F</div></div>
+              <div class="schedule-row blue"><div><span class="date-pill">26/11/2026</span><span class="day-label">Quinta</span></div><div class="turmas-pill">9º ANO G</div></div>
+            </div>
+          </div>
+
+          <div class="schedule-box" style="display: flex; flex-direction: column;">
+            <div class="schedule-box-header" style="background: #0f172a;">📋 DOCUMENTOS P/ MATRÍCULA NO HÉLIO RORIZ</div>
+            <div style="padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; font-size: 16.5px; font-weight: 800; color: #0f172a; line-height: 1.48;">
+              <div>☑️ Cópia do RG e CPF do estudante</div>
+              <div>☑️ Cópia do RG e CPF do responsável</div>
+              <div>☑️ Cópia do Título de Eleitor do responsável</div>
+              <div>☑️ Cópia do Cartão do SUS</div>
+              <div>☑️ Cópia do Certificado de Vacinação</div>
+              <div>☑️ Comprovante de endereço recente (cópia)</div>
+              <div>☑️ Folha Resumo NIS Familiar</div>
+              <div>☑️ Termo de Guarda (se aplicável)</div>
+              <div>☑️ 3 Telefones de contato atualizados</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="art-footer-bar">
+          ⚠️ COMPARECIMENTO OBRIGATÓRIO DO RESPONSÁVEL LEGAL NA DATA DA TURMA (07h30 ÀS 17h30)
+        </div>
+      `;
+    }
+
+    function selecionarCard(num) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("tab-" + num);
+      if (btn) btn.classList.add("active");
+
+      const link = document.getElementById("btnDownloadPng");
+      if (link && arquivosDownload[num]) {
+        link.href = arquivosDownload[num];
+        link.download = arquivosDownload[num];
+      }
+
+      if (num === 1) renderCard1();
+      if (num === 2) renderCard2();
+      if (num === 3) renderCard3();
+    }
+
+    function copiarTexto(id, btn) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value).then(() => {
+        const original = btn.innerHTML;
+        btn.innerHTML = `<svg class="icon"><use href="#i-check"/></svg> Copiado!`;
+        setTimeout(() => {
+          btn.innerHTML = original;
+        }, 2000);
+      });
+    }
+
+    // Ajusta a escala da pré-visualização 1:1 para caber na largura útil em telas estreitas
+    function ajustarEscalaPreview() {
+      if (document.body.classList.contains("capture-mode")) return;
+      const wrapper = document.querySelector(".preview-wrapper");
+      if (!wrapper) return;
+      const estilo = getComputedStyle(wrapper);
+      const padH = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+      const larguraUtil = Math.max(0, wrapper.clientWidth - padH);
+      const lado = Math.min(648, Math.floor(larguraUtil));
+      if (lado <= 0) return;
+      wrapper.style.setProperty("--preview-lado", lado + "px");
+      wrapper.style.setProperty("--preview-escala", String(lado / 1080));
+    }
+
+    // Inicialização + suporte a ?card=1|2|3&capture=1
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("capture") === "1") {
+      document.body.classList.add("capture-mode");
+    }
+    const cardInicial = Number(params.get("card")) || 1;
+    selecionarCard(cardInicial);
+    ajustarEscalaPreview();
+    window.addEventListener("load", ajustarEscalaPreview);
+    window.addEventListener("resize", ajustarEscalaPreview);
+  </script>
+</body>
+</html>

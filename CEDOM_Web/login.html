@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrar — Sistemas CEDOM</title>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --line: #e7e5e4;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 26px;
+    }
+    .selo {
+      display: inline-block;
+      background: var(--accent-soft);
+      border: 1px solid #bbf7d0;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+    p.sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 500; color: #44403c; margin-bottom: 5px; }
+    input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .msg.erro { display: block; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
+    .msg.ok { display: block; color: var(--accent); background: var(--accent-soft); border: 1px solid #bbf7d0; }
+    .dica { font-size: 11.5px; color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      input { font-size: 16px; min-height: 44px; }
+      button { font-size: 16px; min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="selo">Acesso restrito · CEDOM</span>
+
+    <section id="telaLogin">
+      <h1>Entrar no sistema</h1>
+      <p class="sub">Colégio Estadual Delfino Oclécio Machado. Use o login e a senha pessoais que a direção entregou a você.</p>
+      <form id="formLogin" autocomplete="on">
+        <div>
+          <label for="login">Login</label>
+          <input id="login" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div>
+          <label for="senha">Senha</label>
+          <input id="senha" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div id="msgLogin" class="msg" role="alert"></div>
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="telaSenha" hidden>
+      <h1>Crie a sua senha</h1>
+      <p class="sub" id="subSenha">Antes de continuar, troque a senha temporária por uma senha só sua.</p>
+      <form id="formSenha">
+        <input type="text" name="username" id="loginOculto" autocomplete="username" hidden>
+        <div>
+          <label for="atual">Senha atual (a temporária)</label>
+          <input id="atual" type="password" autocomplete="current-password" required>
+        </div>
+        <div>
+          <label for="nova">Nova senha</label>
+          <input id="nova" type="password" autocomplete="new-password" minlength="10" required>
+          <div class="dica">Pelo menos 10 caracteres, sem o seu login.</div>
+        </div>
+        <div>
+          <label for="confirma">Repita a nova senha</label>
+          <input id="confirma" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <div id="msgSenha" class="msg" role="alert"></div>
+        <button type="submit">Salvar senha e entrar</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Se a sessão caiu dentro do portal (iframe), a tela de login ocupa a janela toda
+    if (window.top !== window.self) {
+      window.top.location.href = window.location.href;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+
+    function destinoSeguro() {
+      const v = params.get("volta") || "/index.html";
+      return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/login.html") ? v : "/index.html";
+    }
+
+    function mostrar(id, texto, tipo) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = "msg " + tipo;
+    }
+
+    async function enviar(url, corpo) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(corpo)
+      });
+      const dados = await r.json().catch(() => ({}));
+      return { ok: r.ok, status: r.status, dados };
+    }
+
+    function abrirTrocaDeSenha(login, mensagem) {
+      document.getElementById("telaLogin").hidden = true;
+      document.getElementById("telaSenha").hidden = false;
+      document.getElementById("loginOculto").value = login || "";
+      if (mensagem) document.getElementById("subSenha").textContent = mensagem;
+      document.getElementById("atual").focus();
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = ev.submitter;
+      btn.disabled = true;
+      try {
+        const login = document.getElementById("login").value.trim();
+        const r = await enviar("/api/auth/login", { login, senha: document.getElementById("senha").value });
+        if (!r.ok) {
+          mostrar("msgLogin", r.dados.erro || "Não foi possível entrar.", "erro");
+          document.getElementById("senha").value = "";
+          document.getElementById("senha").focus();
+          return;
+        }
+        if (r.dados.trocar_senha) {
+          abrirTrocaDeSenha(r.dados.login);
+          document.getElementById("atual").value = document.getElementById("senha").value;
+          document.getElementById("nova").focus();
+          return;
+        }
+        window.location.replace(destinoSeguro());
+      } catch (e) {
+        mostrar("msgLogin", "Sem conexão com o servidor.", "erro");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("formSenha").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const nova = document.getElementById("nova").value;
+      if (nova !== document.getElementById("confirma").value) {
+        mostrar("msgSenha", "As duas senhas novas não são iguais.", "erro");
+        return;
+      }
+      const btn = ev.submitter;
+      btn.disabled = true;
+      try {
+        const r = await enviar("/api/auth/senha", { atual: document.getElementById("atual").value, nova });
+        if (!r.ok) {
+          if (r.status === 401) {
+            window.location.replace("/login.html");
+            return;
+          }
+          mostrar("msgSenha", r.dados.erro || "Não foi possível trocar a senha.", "erro");
+          return;
+        }
+        mostrar("msgSenha", "Senha salva. Entrando...", "ok");
+        window.location.replace(destinoSeguro());
+      } catch (e) {
+        mostrar("msgSenha", "Sem conexão com o servidor.", "erro");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Chegou aqui por "?trocar=1" (já tem sessão, mas a senha ainda é temporária)
+    // ou por "?minha_senha=1" (quer trocar a senha pelo menu)
+    if (params.get("expirou") === "1") {
+      mostrar("msgLogin", "Sua sessão expirou depois de 15 minutos sem uso. Entre de novo para continuar.", "erro");
+    }
+
+    if (params.get("trocar") === "1" || params.get("minha_senha") === "1") {
+      fetch("/api/auth/eu", { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((eu) => {
+          if (!eu) return;
+          abrirTrocaDeSenha(eu.login, params.get("minha_senha") === "1"
+            ? "Olá, " + eu.nome + ". Escolha uma nova senha."
+            : null);
+        })
+        .catch(() => {});
+    } else {
+      document.getElementById("login").focus();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banco de Dados Escolar Local 2026 — CEDOM</title>
+  <script src="../../../nav_cedom.js"></script>
+  <script src="dados_bd_cedom.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .top-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-cedom {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-seduc {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .school-titles h1 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .school-titles p {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: calc(100vh - 73px);
+      align-items: stretch;
+    }
+
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-right: 1px solid var(--line);
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 12px 10px 4px;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 4px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-weight: 500;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      text-decoration: none;
+      gap: 8px;
+    }
+
+    .tab-btn > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #f5f5f4;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      background: #f5f5f4;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active .nav-badge {
+      background: #dcfce7;
+      color: var(--accent);
+      border-color: #bbf7d0;
+    }
+
+    .nav-badge.red {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-toggle-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-toggle-sidebar:hover {
+      background: #f5f5f4;
+      border-color: var(--line-strong);
+    }
+
+    .container {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 24px;
+    }
+
+    @media (max-width: 980px) {
+      .app-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+    }
+
+    .kpi-card.blue { border-left-color: #2563eb; }
+    .kpi-card.amber { border-left-color: #d97706; }
+    .kpi-card.purple { border-left-color: #7c3aed; }
+    .kpi-card.teal { border-left-color: #0d9488; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .filters-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group.grow {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-group input,
+    .filter-group select {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .actions-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-weight: 500;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-secondary:hover { background: #f5f5f4; border-color: var(--line-strong); }
+    .btn-green { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-green:hover { background: #166534; }
+    .btn-blue { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-blue:hover { background: #f5f5f4; border-color: var(--line-strong); }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .table-header-info {
+      padding: 10px 16px;
+      background: #fafaf9;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #fafaf9;
+      color: var(--muted);
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover {
+      background: #e7e5e4;
+    }
+
+    td {
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .badge-ativo { background: #f0fdf4; color: #15803d; }
+    .badge-transf { background: #fef2f2; color: #b91c1c; }
+    .badge-reman { background: #fffbeb; color: #92400e; }
+    .badge-aee { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .badge-mat { background: #eff6ff; color: #1d4ed8; }
+    .badge-vesp { background: #fff7ed; color: #9a3412; }
+    .badge-efetivo { background: #f0fdf4; color: #15803d; }
+    .badge-temp { background: #fffbeb; color: #92400e; }
+
+    .turma-chip {
+      display: inline-block;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin: 1px 2px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .link-ficha {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link-ficha:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .tel-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tel-link:hover {
+      text-decoration: underline;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-header {
+      background: var(--surface);
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ficha-item {
+      background: #fafaf9;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+
+    .ficha-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .ficha-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .ficha-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ficha-item input,
+    .ficha-item select {
+      width: 100%;
+      margin-top: 3px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .ficha-item input:focus,
+    .ficha-item select:focus {
+      border-color: var(--accent);
+    }
+
+    .ficha-aviso {
+      grid-column: 1 / -1;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .ficha-aviso.erro { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
+    .ficha-aviso.ok { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
+
+    .modal-footer {
+      background: #fafaf9;
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .sidebar, .btn-toggle-sidebar, .filters-box, .kpi-grid, .no-print {
+        display: none !important;
+      }
+      .app-layout {
+        display: block;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .table-scroll {
+        max-height: none;
+        overflow: visible;
+      }
+      thead th {
+        background: #e2e8f0 !important;
+        color: #000 !important;
+        border: 1px solid #000;
+      }
+      td {
+        border: 1px solid #000;
+      }
+    }
+
+    /* As visões (Alunos, AEE, Turmas...) viraram sublinks do menu principal (nav_cedom.js), abertos pela âncora #id.
+       O menu lateral continua no DOM porque o JS usa as abas para marcar a visão ativa, mas não aparece na tela. */
+    @media screen {
+      .sidebar, .btn-toggle-sidebar { display: none !important; }
+    }
+
+    /* Celular: cabeçalho compacto e ficha em uma coluna */
+    @media screen and (max-width: 980px) {
+      .top-header { padding: 10px 12px; gap: 10px; }
+      .brand-left { gap: 10px; min-width: 0; flex: 1; }
+      .school-titles { min-width: 0; }
+      .container { padding: 16px 12px; }
+      .modal-backdrop { z-index: 10001; } /* acima da barra global (#cedom-global-nav usa 9999) */
+    }
+    @media screen and (max-width: 640px) {
+      .logo-seduc, .school-titles p { display: none; }
+      .logo-cedom { height: 36px; }
+      .school-titles h1 { font-size: 14px; }
+      .modal-backdrop { padding: 8px; }
+      .modal-card { max-height: 92vh; max-height: 92dvh; }
+      .modal-header, .modal-body, .modal-footer { padding-left: 14px; padding-right: 14px; }
+      .modal-body { overflow-x: auto; }
+      .ficha-grid { grid-template-columns: 1fr; }
+      .modal-footer { flex-wrap: wrap; }
+    }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+      select,
+      textarea,
+      .filter-group input,
+      .filter-group select,
+      .ficha-item input,
+      .ficha-item select {
+        font-size: 16px;
+      }
+
+      button,
+      .btn,
+      .tab-btn,
+      .btn-toggle-sidebar {
+        min-height: 44px;
+      }
+
+      tbody td button,
+      tbody td .btn {
+        min-height: 36px;
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></symbol>
+    <symbol id="i-check-square" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </svg>
+
+  <header class="top-header">
+    <div class="brand-left">
+      <button class="btn-toggle-sidebar no-print" onclick="document.getElementById('sidebarMenu').classList.toggle('collapsed')" title="Mostrar/Ocultar Menu Lateral"><svg class="icon"><use href="#i-menu"/></svg> Menu</button>
+      <img src="../../../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="logo-cedom">
+      <div class="school-titles">
+        <h1>Colégio Estadual Delfino Oclécio Machado — CEDOM</h1>
+        <p>Banco de Dados Unificado: Estudantes, Contatos, Renovação, AEE e Modulação de Servidores — 2026 (Código: 52103099)</p>
+      </div>
+    </div>
+    <img src="../../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="Logo SEDUC Goiás" class="logo-seduc">
+  </header>
+
+  <div class="app-layout">
+    <!-- Menu Lateral (Abas e Sistemas) -->
+    <aside class="sidebar" id="sidebarMenu">
+      <a href="../../../index.html" class="tab-btn" style="margin-bottom:4px;">
+        <span><svg class="icon"><use href="#i-home"/></svg> Portal Central (Início)</span>
+      </a>
+      <div class="sidebar-section-title">Banco de Dados Local</div>
+      <button class="tab-btn active" id="tabBtnAlunos" onclick="mudarAba('alunos')">
+        <span><svg class="icon"><use href="#i-users"/></svg> 1. Alunos e Contatos</span>
+        <span class="nav-badge">1.267</span>
+      </button>
+      <button class="tab-btn" id="tabBtnAee" onclick="mudarAba('aee')">
+        <span><svg class="icon"><use href="#i-heart"/></svg> 2. Alunos AEE</span>
+        <span class="nav-badge">33</span>
+      </button>
+      <button class="tab-btn" id="tabBtnTurmas" onclick="mudarAba('turmas')">
+        <span><svg class="icon"><use href="#i-grid"/></svg> 3. Resumo das Turmas</span>
+        <span class="nav-badge">28</span>
+      </button>
+      <button class="tab-btn" id="tabBtnServidores" onclick="mudarAba('servidores')">
+        <span><svg class="icon"><use href="#i-briefcase"/></svg> 4. Servidores / Modulação</span>
+        <span class="nav-badge">54</span>
+      </button>
+      <button class="tab-btn" id="tabBtnGradeDocente" onclick="mudarAba('gradedocente')">
+        <span><svg class="icon"><use href="#i-book"/></svg> 5. Professores por Turma</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Patrimônio & Equipamentos</div>
+      <a href="../../../7_Dados_Equipamentos/1_ChromeBooks/Painel_Chromebooks_CEDOM.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-laptop"/></svg> Chromebooks 9º Ano</span>
+        <span class="nav-badge red" title="14 Pendentes de Devolução">14 Pend.</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Geradores & Impressão A4</div>
+      <a href="Gerador_Folha_Ponto_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-clock"/></svg> Folha de Ponto (A4)</span>
+      </a>
+      <a href="Gerador_Diario_Escolar_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-book"/></svg> Diário Escolar (A4)</span>
+      </a>
+      <a href="Gerador_Folha_Assinatura_Provas_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-check-square"/></svg> Folha de Assinaturas</span>
+      </a>
+      <a href="../../01_Renovacao_Matricula/Comunicados_TA_9Ano_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-file"/></svg> Comunicados TA 9º Ano</span>
+      </a>
+      <a href="../../01_Renovacao_Matricula/Renovacao_Turmas_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-file"/></svg> Renovação 6º ao 8º Ano</span>
+      </a>
+      <a href="../../../01_AEE_Educacao_Especial/02_Horarios_e_Modulacao/Relatorio_Proposta_Horario_AEE_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-file"/></svg> Relatório Horário AEE</span>
+      </a>
+    </aside>
+
+    <main class="container">
+      <!-- Indicadores Gerais -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total de Estudantes</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub">28 Turmas (6ºA ao 9ºG)</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Estudantes Ativos</div>
+          <div class="kpi-value" id="kpiAtivos">0</div>
+          <div class="kpi-sub" id="kpiTurnosSub">Matutino e Vespertino</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Transferidos / Remanejados</div>
+          <div class="kpi-value" id="kpiMovimentados">0</div>
+          <div class="kpi-sub" id="kpiMovSub">Histórico preservado</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Público-Alvo AEE (CEDOM)</div>
+          <div class="kpi-value" id="kpiAee">0</div>
+          <div class="kpi-sub">Cruzado com Controle Nominal</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Servidores Modulados</div>
+          <div class="kpi-value" id="kpiServidores">0</div>
+          <div class="kpi-sub" id="kpiServSub">Efetivos e Temporários</div>
+        </div>
+      </section>
+
+    <!-- ABA 1 & 2: Filtros e Listagem de Alunos -->
+    <section id="secAlunos">
+      <div class="filters-box">
+        <div class="filter-group grow">
+          <label for="fBusca">Busca Rápida (Nome, Matrícula, CPF, Mãe, Telefone, E-mail ou Ponto ID)</label>
+          <input type="text" id="fBusca" placeholder="Digite qualquer dado para pesquisar instantaneamente..." oninput="aplicarFiltros()">
+        </div>
+
+        <div class="filter-group">
+          <label for="fTurno">Turno Regular</label>
+          <select id="fTurno" onchange="atualizarSelectTurmas(); aplicarFiltros()">
+            <option value="">Todos os Turnos</option>
+            <option value="Matutino">Matutino (8º e 9º Anos)</option>
+            <option value="Vespertino">Vespertino (6º e 7º Anos)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fSerie">Série/Ano</label>
+          <select id="fSerie" onchange="atualizarSelectTurmas(); aplicarFiltros()">
+            <option value="">Todas</option>
+            <option value="6º">6º Ano</option>
+            <option value="7º">7º Ano</option>
+            <option value="8º">8º Ano</option>
+            <option value="9º">9º Ano</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fTurma">Turma</label>
+          <select id="fTurma" onchange="aplicarFiltros()">
+            <option value="">Todas as 28 Turmas</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fSituacao">Situação</label>
+          <select id="fSituacao" onchange="aplicarFiltros()">
+            <option value="">Todas</option>
+            <option value="Ativo">Somente Ativos</option>
+            <option value="Transferido">Transferidos (T)</option>
+            <option value="Remanejado">Remanejados (R)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fAee">Filtro AEE</label>
+          <select id="fAee" onchange="aplicarFiltros()">
+            <option value="">Todos</option>
+            <option value="SIM">Somente Alunos AEE</option>
+            <option value="AEEA">Turma AEEA (Mat)</option>
+            <option value="AEEB">Turma AEEB (Mat)</option>
+            <option value="AEED">Turma AEED (Mat)</option>
+            <option value="AEEF">Turma AEEF (Vesp)</option>
+            <option value="AEEG">Turma AEEG (Vesp)</option>
+            <option value="AEEH">Turma AEEH (Vesp)</option>
+            <option value="AEEI">Turma AEEI (Vesp)</option>
+            <option value="AEEJ">Turma AEEJ (Vesp)</option>
+          </select>
+        </div>
+
+        <div class="actions-group">
+          <button class="btn btn-secondary" onclick="limparFiltros()">Limpar</button>
+          <button class="btn btn-green" onclick="exportarCSVFiltrado()">Exportar Excel (CSV)</button>
+          <button class="btn btn-blue" onclick="window.print()">Imprimir Lista</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-info">
+          <span id="contadorResultados">Exibindo 0 estudantes</span>
+          <span class="no-print" style="color: #64748b; font-size: 12px;">Clique no nome do estudante para abrir a Ficha Cadastral Completa</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Matrícula</th>
+                <th>Nome do Estudante</th>
+                <th>Situação</th>
+                <th>AEE</th>
+                <th>CPF</th>
+                <th>Nascimento</th>
+                <th>Nome da Mãe / Responsável</th>
+                <th>Tel. Responsável / Celular</th>
+                <th>Renovação</th>
+                <th>Ponto ID</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaAlunosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: Resumo por Turma -->
+    <section id="secTurmas" class="hidden">
+      <div class="table-card">
+        <div class="table-header-info">
+          <span>Quadro Geral das 28 Turmas do CEDOM (Matutino e Vespertino — 2026)</span>
+          <button class="btn btn-blue no-print" onclick="window.print()">Imprimir Quadro de Turmas</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Turno</th>
+                <th>Série</th>
+                <th>Data de Renovação</th>
+                <th>Total Listados</th>
+                <th>Ativos</th>
+                <th>Transferidos (T)</th>
+                <th>Remanejados (R)</th>
+                <th>Alunos AEE</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaTurmasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: Quadro de Servidores e Modulação -->
+    <section id="secServidores" class="hidden">
+      <div class="filters-box">
+        <div class="filter-group grow">
+          <label for="fBuscaServ">Buscar Servidor (Nome, CPF, Vínculo, Formação, Disciplina ou Turma)</label>
+          <input type="text" id="fBuscaServ" placeholder="Ex: Matemática, Ivaneide, 8º C, Pedagogia..." oninput="aplicarFiltrosServidores()">
+        </div>
+
+        <div class="filter-group">
+          <label for="fCatServ">Área / Categoria</label>
+          <select id="fCatServ" onchange="aplicarFiltrosServidores()">
+            <option value="">Todas as Categorias</option>
+            <option value="Regência">Professores Regentes</option>
+            <option value="Educação Especial / Apoio">Professores de Apoio / Inclusão</option>
+            <option value="Coordenação Pedagógica">Coordenação Pedagógica</option>
+            <option value="Gestão Escolar">Direção / Gestão Escolar</option>
+            <option value="Secretaria">Secretaria Geral / Apoio Técnico</option>
+            <option value="Administrativo / Apoio">Apoio Administrativo / Agentes</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fSitServ">Vínculo Funcional</label>
+          <select id="fSitServ" onchange="aplicarFiltrosServidores()">
+            <option value="">Todos</option>
+            <option value="Cargo Efetivo">Cargo Efetivo</option>
+            <option value="Contrato Temporário">Contrato Temporário</option>
+          </select>
+        </div>
+
+        <div class="actions-group">
+          <button class="btn btn-secondary" onclick="limparFiltrosServidores()">Limpar</button>
+          <button class="btn btn-blue" onclick="window.print()">Imprimir Modulação</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-info">
+          <span id="contadorServidores">Exibindo 54 servidores</span>
+          <span class="no-print" style="color: #64748b; font-size: 12px;">Clique no nome do servidor para abrir a Ficha Completa de Modulação</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome do Servidor</th>
+                <th>CPF</th>
+                <th>Vínculo</th>
+                <th>Situação Funcional</th>
+                <th>Função / Categoria</th>
+                <th>Formação Superior</th>
+                <th>Disciplinas / Atuação no CEDOM</th>
+                <th>Turmas no CEDOM</th>
+                <th>C.H.</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaServidoresBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: Grade de Professores por Turma -->
+    <section id="secGradeDocente" class="hidden">
+      <div class="filters-box">
+        <div class="filter-group">
+          <label for="selTurmaDocente">Selecione a Turma para ver seu Corpo Docente</label>
+          <select id="selTurmaDocente" onchange="renderizarGradeDocenteTurma()"></select>
+        </div>
+        <div class="actions-group" style="margin-left:auto;">
+          <button class="btn btn-blue" onclick="window.print()">Imprimir Professores da Turma</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-info">
+          <span id="tituloGradeDocente">Corpo Docente Modulado na Turma</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Componente Curricular / Função</th>
+                <th>Código Disc.</th>
+                <th>Aulas Semanais</th>
+                <th>Professor(a) / Profissional Modulado</th>
+                <th>Situação Funcional</th>
+                <th>Formação</th>
+                <th>CPF</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaGradeDocenteBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- Modal Ficha Cadastral (Estudante ou Servidor) -->
+  <div class="modal-backdrop" id="modalFicha" onclick="fecharModalSeFora(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="mNome">Ficha Cadastral</h3>
+        <button class="btn btn-secondary" onclick="fecharModal()"><svg class="icon"><use href="#i-x"/></svg> Fechar</button>
+      </div>
+      <div class="modal-body" id="modalBodyContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
+        <button class="btn btn-blue" id="btnEditarFicha" style="display:none" onclick="editarFichaAluno()">Editar ficha</button>
+        <button class="btn btn-green" id="btnSalvarFicha" style="display:none" onclick="salvarFichaAluno()">Salvar alterações</button>
+        <button class="btn btn-blue" id="btnImprimirModal" onclick="imprimirFichaIndividual()">Imprimir Ficha Timbrada</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dados = Array.isArray(window.BD_CEDOM_2026) ? window.BD_CEDOM_2026 : [];
+    const servidores = Array.isArray(window.BD_SERVIDORES_CEDOM_2026) ? window.BD_SERVIDORES_CEDOM_2026 : [];
+    let filtradosAtuais = [...dados];
+    let servidoresFiltrados = [...servidores];
+    let alunoSelecionado = null;
+
+    function removerAcentos(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function formatarLinkWhatsApp(tel) {
+      if (!tel) return "";
+      const digitos = String(tel).replace(/\D/g, "");
+      if (digitos.length < 8) return tel;
+      const numBr = digitos.startsWith("55") ? digitos : "55" + digitos;
+      return `<a class="tel-link" href="https://wa.me/${numBr}" target="_blank" title="Abrir no WhatsApp"><svg class="icon" style="width:13px;height:13px"><use href="#i-phone"/></svg> ${tel}</a>`;
+    }
+
+    function inicializarPainel() {
+      const ativos = dados.filter(a => a.situacao === "Ativo");
+      const transf = dados.filter(a => a.situacao === "Transferido");
+      const reman = dados.filter(a => a.situacao === "Remanejado");
+      const aee = dados.filter(a => a.atendimento_aee);
+      const matAtivos = ativos.filter(a => a.turno === "Matutino").length;
+      const vespAtivos = ativos.filter(a => a.turno === "Vespertino").length;
+
+      const efetivos = servidores.filter(s => s.situacao_funcional === "Cargo Efetivo").length;
+      const temporarios = servidores.length - efetivos;
+
+      document.getElementById("kpiTotal").textContent = dados.length.toLocaleString("pt-BR");
+      document.getElementById("kpiAtivos").textContent = ativos.length.toLocaleString("pt-BR");
+      document.getElementById("kpiTurnosSub").textContent = `${matAtivos} Matutino | ${vespAtivos} Vespertino`;
+      document.getElementById("kpiMovimentados").textContent = (transf.length + reman.length).toLocaleString("pt-BR");
+      document.getElementById("kpiMovSub").textContent = `${transf.length} Transferidos | ${reman.length} Remanejados`;
+      document.getElementById("kpiAee").textContent = aee.length.toLocaleString("pt-BR");
+      document.getElementById("kpiServidores").textContent = servidores.length.toLocaleString("pt-BR");
+      document.getElementById("kpiServSub").textContent = `${efetivos} Efetivos | ${temporarios} Temporários`;
+
+      atualizarSelectTurmas();
+      popularSelectTurmaDocente();
+      renderizarResumoTurmas();
+      aplicarFiltros();
+      aplicarFiltrosServidores();
+      renderizarGradeDocenteTurma();
+    }
+
+    function atualizarSelectTurmas() {
+      const fTurno = document.getElementById("fTurno").value;
+      const fSerie = document.getElementById("fSerie").value;
+      const selTurma = document.getElementById("fTurma");
+      const valorAnterior = selTurma.value;
+
+      const turmasUnicas = [...new Set(
+        dados
+          .filter(a => (!fTurno || a.turno === fTurno) && (!fSerie || a.serie === fSerie))
+          .map(a => a.turma)
+      )].sort();
+
+      selTurma.innerHTML = `<option value="">Todas (${turmasUnicas.length} Turmas)</option>`;
+      turmasUnicas.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        selTurma.appendChild(opt);
+      });
+
+      if (turmasUnicas.includes(valorAnterior)) {
+        selTurma.value = valorAnterior;
+      }
+    }
+
+    function popularSelectTurmaDocente() {
+      const sel = document.getElementById("selTurmaDocente");
+      const turmasUnicas = [...new Set(dados.map(a => a.turma))].sort();
+      sel.innerHTML = `<option value="TODAS">Todas as 28 Turmas (6ºA ao 9ºG)</option>`;
+      turmasUnicas.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = `Turma ${t}`;
+        sel.appendChild(opt);
+      });
+      if (turmasUnicas.includes("8º C")) sel.value = "8º C";
+    }
+
+    function aplicarFiltros() {
+      const termo = removerAcentos(document.getElementById("fBusca").value.trim());
+      const turno = document.getElementById("fTurno").value;
+      const serie = document.getElementById("fSerie").value;
+      const turma = document.getElementById("fTurma").value;
+      const situacao = document.getElementById("fSituacao").value;
+      const aeeFiltro = document.getElementById("fAee").value;
+
+      filtradosAtuais = dados.filter(a => {
+        if (turno && a.turno !== turno) return false;
+        if (serie && a.serie !== serie) return false;
+        if (turma && a.turma !== turma) return false;
+        if (situacao && a.situacao !== situacao) return false;
+
+        if (aeeFiltro === "SIM" && !a.atendimento_aee) return false;
+        if (aeeFiltro && aeeFiltro !== "SIM" && a.turma_aee !== aeeFiltro) return false;
+
+        if (termo) {
+          const alvo = removerAcentos(
+            `${a.nome} ${a.matricula} ${a.cpf} ${a.nome_mae} ${a.tel_responsavel} ${a.tel_celular} ${a.tel_residencial} ${a.email} ${a.ponto_id} ${a.turma} ${a.turma_aee}`
+          );
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      renderizarTabelaAlunos();
+    }
+
+    function renderizarTabelaAlunos() {
+      const tbody = document.getElementById("tabelaAlunosBody");
+      document.getElementById("contadorResultados").textContent =
+        `Exibindo ${filtradosAtuais.length} de ${dados.length} estudantes cadastrados`;
+
+      let html = "";
+      filtradosAtuais.forEach(a => {
+        const badgeSit =
+          a.situacao === "Ativo"
+            ? `<span class="badge badge-ativo">Ativo</span>`
+            : a.situacao === "Transferido"
+            ? `<span class="badge badge-transf">Transferido</span>`
+            : `<span class="badge badge-reman">${a.situacao}</span>`;
+
+        const badgeTurno =
+          a.turno === "Matutino"
+            ? `<span class="badge badge-mat">${a.turma}</span>`
+            : `<span class="badge badge-vesp">${a.turma}</span>`;
+
+        const badgeAee = a.atendimento_aee
+          ? `<span class="badge badge-aee">${a.turma_aee} (${a.turno_aee.substring(0, 3)})</span>`
+          : `<span style="color:#94a3b8;">—</span>`;
+
+        const telPrincipal = a.tel_responsavel || a.tel_celular || a.tel_residencial || "";
+
+        html += `
+          <tr>
+            <td>${badgeTurno}</td>
+            <td style="font-family: monospace; font-weight: 600;">${a.matricula || "—"}</td>
+            <td><a class="link-ficha" onclick="abrirFicha(${a.id})">${a.nome}</a></td>
+            <td>${badgeSit}</td>
+            <td>${badgeAee}</td>
+            <td style="white-space: nowrap;">${a.cpf || "—"}</td>
+            <td>${a.data_nascimento || "—"}</td>
+            <td>${a.nome_mae || "—"}</td>
+            <td>${formatarLinkWhatsApp(telPrincipal) || "—"}</td>
+            <td><strong>${a.data_renovacao || "—"}</strong></td>
+            <td style="font-family: monospace;">${a.ponto_id || "—"}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html || `<tr><td colspan="11" style="text-align:center; padding: 24px;">Nenhum estudante encontrado com os filtros selecionados.</td></tr>`;
+    }
+
+    function renderizarResumoTurmas() {
+      const turmasUnicas = [...new Set(dados.map(a => a.turma))].sort();
+      const tbody = document.getElementById("tabelaTurmasBody");
+      let html = "";
+
+      turmasUnicas.forEach(t => {
+        const lista = dados.filter(a => a.turma === t);
+        const primeiro = lista[0] || {};
+        const ativos = lista.filter(a => a.situacao === "Ativo").length;
+        const transf = lista.filter(a => a.situacao === "Transferido").length;
+        const reman = lista.filter(a => a.situacao === "Remanejado").length;
+        const aee = lista.filter(a => a.atendimento_aee).length;
+
+        html += `
+          <tr>
+            <td><strong>${t}</strong></td>
+            <td>${primeiro.turno || ""}</td>
+            <td>${primeiro.serie || ""} Ano</td>
+            <td><strong>${primeiro.data_renovacao || "—"}</strong></td>
+            <td><strong>${lista.length}</strong></td>
+            <td><span class="badge badge-ativo">${ativos}</span></td>
+            <td><span class="badge badge-transf">${transf}</span></td>
+            <td><span class="badge badge-reman">${reman}</span></td>
+            <td>${aee > 0 ? `<span class="badge badge-aee">${aee} aluno(s)</span>` : "0"}</td>
+            <td class="no-print">
+              <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="verTurma('${t}')">Alunos</button>
+              <button class="btn btn-green" style="padding:4px 8px; font-size:11.5px;" onclick="verProfessoresDaTurma('${t}')">Professores</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function aplicarFiltrosServidores() {
+      const termo = removerAcentos(document.getElementById("fBuscaServ").value.trim());
+      const cat = document.getElementById("fCatServ").value;
+      const sit = document.getElementById("fSitServ").value;
+
+      servidoresFiltrados = servidores.filter(s => {
+        if (cat && !String(s.categoria).includes(cat)) return false;
+        if (sit && s.situacao_funcional !== sit) return false;
+        if (termo) {
+          const turmasStr = (s.turmas_cedom || []).map(tc => `${tc.turma} ${tc.disciplina}`).join(" ");
+          const alvo = removerAcentos(`${s.nome} ${s.cpf} ${s.vinculo} ${s.cargo} ${s.formacao} ${s.funcao} ${(s.disciplinas || []).join(" ")} ${turmasStr}`);
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tabelaServidoresBody");
+      document.getElementById("contadorServidores").textContent =
+        `Exibindo ${servidoresFiltrados.length} de ${servidores.length} servidores modulados no CEDOM`;
+
+      let html = "";
+      servidoresFiltrados.forEach(s => {
+        const badgeSit = s.situacao_funcional === "Cargo Efetivo"
+          ? `<span class="badge badge-efetivo">Efetivo</span>`
+          : `<span class="badge badge-temp">Temporário</span>`;
+
+        const turmasUnicas = [...new Set((s.turmas_cedom || []).map(tc => tc.turma))];
+        const turmasChips = turmasUnicas.length > 0
+          ? turmasUnicas.map(t => `<span class="turma-chip">${t}</span>`).join("")
+          : `<span style="color:#64748b;">Unidade Escolar</span>`;
+
+        html += `
+          <tr>
+            <td><a class="link-ficha" onclick="abrirFichaServidor(${s.id})">${s.nome}</a></td>
+            <td style="white-space:nowrap; font-family:monospace;">${s.cpf}</td>
+            <td style="font-family:monospace;">${s.vinculo}</td>
+            <td>${badgeSit}</td>
+            <td><strong>${s.categoria}</strong><br><span style="font-size:11px; color:#64748b;">${s.funcao}</span></td>
+            <td>${s.formacao || s.escolaridade || "—"}</td>
+            <td>${(s.disciplinas || []).join(", ")}</td>
+            <td>${turmasChips}</td>
+            <td><strong>${s.ch_semanal}h</strong></td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html || `<tr><td colspan="9" style="text-align:center; padding: 24px;">Nenhum servidor encontrado.</td></tr>`;
+    }
+
+    function limparFiltrosServidores() {
+      document.getElementById("fBuscaServ").value = "";
+      document.getElementById("fCatServ").value = "";
+      document.getElementById("fSitServ").value = "";
+      aplicarFiltrosServidores();
+    }
+
+    function renderizarGradeDocenteTurma() {
+      const turmaSel = document.getElementById("selTurmaDocente").value;
+      const tbody = document.getElementById("tabelaGradeDocenteBody");
+      document.getElementById("tituloGradeDocente").textContent =
+        turmaSel === "TODAS"
+          ? "Corpo Docente Modulado em Todas as 28 Turmas do CEDOM (2026)"
+          : `Corpo Docente Modulado na Turma ${turmaSel} — CEDOM (2026)`;
+
+      const linhas = [];
+      servidores.forEach(s => {
+        (s.turmas_cedom || []).forEach(tc => {
+          if (turmaSel === "TODAS" || tc.turma === turmaSel) {
+            linhas.push({
+              turma: tc.turma,
+              disciplina: tc.disciplina,
+              cod_disc: tc.cod_disc,
+              aulas: tc.aulas,
+              professor: s.nome,
+              prof_id: s.id,
+              situacao: s.situacao_funcional,
+              formacao: s.formacao || s.escolaridade,
+              cpf: s.cpf
+            });
+          }
+        });
+      });
+
+      linhas.sort((a, b) => a.turma.localeCompare(b.turma) || a.disciplina.localeCompare(b.disciplina));
+
+      let html = "";
+      linhas.forEach(l => {
+        const badgeSit = l.situacao === "Cargo Efetivo"
+          ? `<span class="badge badge-efetivo">Efetivo</span>`
+          : `<span class="badge badge-temp">Temporário</span>`;
+
+        html += `
+          <tr>
+            <td><strong>${l.turma}</strong></td>
+            <td><strong>${l.disciplina}</strong></td>
+            <td style="font-family:monospace;">${l.cod_disc}</td>
+            <td><strong>${l.aulas}h/a</strong></td>
+            <td><a class="link-ficha" onclick="abrirFichaServidor(${l.prof_id})">${l.professor}</a></td>
+            <td>${badgeSit}</td>
+            <td>${l.formacao || "—"}</td>
+            <td style="font-family:monospace;">${l.cpf}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html || `<tr><td colspan="8" style="text-align:center; padding:20px;">Nenhuma alocação encontrada.</td></tr>`;
+    }
+
+    function mudarAba(aba) {
+      ["Alunos", "Aee", "Turmas", "Servidores", "GradeDocente"].forEach(n => {
+        const btn = document.getElementById("tabBtn" + n);
+        if (btn) btn.classList.remove("active");
+      });
+
+      document.getElementById("secAlunos").classList.add("hidden");
+      document.getElementById("secTurmas").classList.add("hidden");
+      document.getElementById("secServidores").classList.add("hidden");
+      document.getElementById("secGradeDocente").classList.add("hidden");
+
+      if (aba === "turmas") {
+        document.getElementById("tabBtnTurmas").classList.add("active");
+        document.getElementById("secTurmas").classList.remove("hidden");
+        return;
+      }
+      if (aba === "servidores") {
+        document.getElementById("tabBtnServidores").classList.add("active");
+        document.getElementById("secServidores").classList.remove("hidden");
+        return;
+      }
+      if (aba === "gradedocente") {
+        document.getElementById("tabBtnGradeDocente").classList.add("active");
+        document.getElementById("secGradeDocente").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("secAlunos").classList.remove("hidden");
+      if (aba === "aee") {
+        document.getElementById("tabBtnAee").classList.add("active");
+        document.getElementById("fAee").value = "SIM";
+      } else {
+        document.getElementById("tabBtnAlunos").classList.add("active");
+        if (document.getElementById("fAee").value === "SIM") {
+          document.getElementById("fAee").value = "";
+        }
+      }
+      aplicarFiltros();
+    }
+
+    function verTurma(turma) {
+      limparFiltros();
+      document.getElementById("fTurma").value = turma;
+      mudarAba("alunos");
+    }
+
+    function verProfessoresDaTurma(turma) {
+      document.getElementById("selTurmaDocente").value = turma;
+      renderizarGradeDocenteTurma();
+      mudarAba("gradedocente");
+    }
+
+    function limparFiltros() {
+      document.getElementById("fBusca").value = "";
+      document.getElementById("fTurno").value = "";
+      document.getElementById("fSerie").value = "";
+      atualizarSelectTurmas();
+      document.getElementById("fTurma").value = "";
+      document.getElementById("fSituacao").value = "";
+      document.getElementById("fAee").value = "";
+      aplicarFiltros();
+    }
+
+    function abrirFicha(id) {
+      const a = dados.find(x => x.id === id);
+      if (!a) return;
+      alunoSelecionado = a;
+      document.getElementById("btnImprimirModal").style.display = "inline-flex";
+
+      document.getElementById("mNome").textContent = `${a.nome} (${a.turma})`;
+      document.getElementById("modalBodyContent").innerHTML = `
+        <div class="ficha-grid">
+          <div class="ficha-item full">
+            <div class="ficha-label">Nome Completo do Estudante</div>
+            <div class="ficha-val">${a.nome}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Matrícula SEDUC</div>
+            <div class="ficha-val">${a.matricula || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Situação Matrícula</div>
+            <div class="ficha-val">${a.situacao}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Turma e Turno Regular</div>
+            <div class="ficha-val">${a.turma} — ${a.turno}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">${a.serie === "9º" ? "Data de Transferência Automática (TA)" : "Data de Renovação 2026"}</div>
+            <div class="ficha-val">${a.data_renovacao || "—"} ${a.serie === "9º" ? "<br><span style='font-size:11.5px; color:#b91c1c;'>TA p/ C.E. Hélio Roriz (1º EM) + Devolução Chromebook</span>" : "<br><span style='font-size:11.5px; color:#15803d;'>Renovação no CEDOM (07:30 às 17:30)</span>"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">CPF do Estudante</div>
+            <div class="ficha-val">${a.cpf || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Data de Nascimento</div>
+            <div class="ficha-val">${a.data_nascimento || "—"}</div>
+          </div>
+          <div class="ficha-item full">
+            <div class="ficha-label">Nome da Mãe / Responsável Legal</div>
+            <div class="ficha-val">${a.nome_mae || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Telefone Responsável</div>
+            <div class="ficha-val">${formatarLinkWhatsApp(a.tel_responsavel) || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Telefone Celular / Residencial</div>
+            <div class="ficha-val">${formatarLinkWhatsApp(a.tel_celular || a.tel_residencial) || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">E-mail Educacional</div>
+            <div class="ficha-val" style="font-size:12.5px;">${a.email || "—"}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Ponto ID / Atendimento AEE</div>
+            <div class="ficha-val">Ponto: ${a.ponto_id || "—"} | AEE: ${a.atendimento_aee ? `SIM (${a.turma_aee} - ${a.turno_aee})` : "Não"}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalFicha").classList.add("open");
+    }
+
+    function abrirFichaServidor(id) {
+      const s = servidores.find(x => x.id === id);
+      if (!s) return;
+      alunoSelecionado = null;
+      document.getElementById("btnImprimirModal").style.display = "none";
+
+      const turmasLinhas = (s.turmas_cedom || []).map(tc =>
+        `<tr><td><strong>${tc.turma}</strong></td><td>${tc.disciplina}</td><td>${tc.cod_disc}</td><td>${tc.aulas}h/a</td><td>${tc.turno}</td></tr>`
+      ).join("");
+
+      document.getElementById("mNome").textContent = `Servidor(a): ${s.nome}`;
+      document.getElementById("modalBodyContent").innerHTML = `
+        <div class="ficha-grid">
+          <div class="ficha-item full">
+            <div class="ficha-label">Nome do(a) Servidor(a)</div>
+            <div class="ficha-val">${s.nome}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">CPF / Código INEP</div>
+            <div class="ficha-val">${s.cpf} ${s.inep ? `| INEP: ${s.inep}` : ""}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Vínculo / Situação Funcional</div>
+            <div class="ficha-val">${s.vinculo} — ${s.situacao_funcional}</div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Cargo / Função</div>
+            <div class="ficha-val">${s.cargo}<br><span style="font-size:12px; color:#475569;">${s.funcao}</span></div>
+          </div>
+          <div class="ficha-item">
+            <div class="ficha-label">Formação / Início no Cargo</div>
+            <div class="ficha-val">${s.formacao || s.escolaridade || "—"} (Início: ${s.inicio_cargo})</div>
+          </div>
+          <div class="ficha-item full">
+            <div class="ficha-label">Carga Horária Semanal / Mensal</div>
+            <div class="ficha-val">${s.ch_semanal}h Semanais (${s.ch_mensal}h Mensais) — Turno: ${s.turno}</div>
+          </div>
+        </div>
+        ${turmasLinhas ? `
+          <h4 style="margin: 14px 0 6px 0; font-size: 13px; text-transform: uppercase;">Turmas Moduladas no CEDOM (${s.turmas_cedom.length} Alocações)</h4>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="position:static; background:#334155; color:#fff; padding:6px;">Turma</th>
+                <th style="position:static; background:#334155; color:#fff; padding:6px;">Componente / Função</th>
+                <th style="position:static; background:#334155; color:#fff; padding:6px;">Cód.</th>
+                <th style="position:static; background:#334155; color:#fff; padding:6px;">C.H.</th>
+                <th style="position:static; background:#334155; color:#fff; padding:6px;">Turno</th>
+              </tr>
+            </thead>
+            <tbody>${turmasLinhas}</tbody>
+          </table>
+        ` : ""}
+      `;
+
+      document.getElementById("modalFicha").classList.add("open");
+    }
+
+    function fecharModal() {
+      document.getElementById("modalFicha").classList.remove("open");
+    }
+
+    function fecharModalSeFora(e) {
+      if (e.target.id === "modalFicha") fecharModal();
+    }
+
+    function imprimirFichaIndividual() {
+      if (!alunoSelecionado) return;
+      const a = alunoSelecionado;
+      const win = window.open("", "_blank");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8">
+          <title>Ficha Cadastral - ${a.nome}</title>
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; padding: 20px; color: #000; }
+            .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+            .header img { height: 60px; }
+            h2 { text-align: center; text-transform: uppercase; margin-bottom: 16px; border: 1.5px solid #000; padding: 6px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #000; padding: 8px 10px; text-align: left; }
+            th { background: #eee; width: 32%; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <img src="../../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM">
+            <div style="text-align:center;">
+              <strong style="font-size: 15pt;">COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO — CEDOM</strong><br>
+              <span>Código: 52103099 | Coordenação Regional de Educação de Luziânia – SEDUC-GO</span>
+            </div>
+            <img src="../../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="SEDUC">
+          </div>
+          <h2>Ficha Cadastral do Estudante — Ano Letivo 2026</h2>
+          <table>
+            <tr><th>Nome do Estudante</th><td><strong>${a.nome}</strong></td></tr>
+            <tr><th>Matrícula SEDUC</th><td>${a.matricula || "—"}</td></tr>
+            <tr><th>Turma / Turno Regular</th><td>${a.turma} (${a.turno})</td></tr>
+            <tr><th>Situação Atual</th><td>${a.situacao}</td></tr>
+            <tr><th>CPF do Estudante</th><td>${a.cpf || "—"}</td></tr>
+            <tr><th>Data de Nascimento</th><td>${a.data_nascimento || "—"}</td></tr>
+            <tr><th>Nome da Mãe / Responsável</th><td>${a.nome_mae || "—"}</td></tr>
+            <tr><th>Telefone Responsável</th><td>${a.tel_responsavel || "—"}</td></tr>
+            <tr><th>Telefone Celular / Residencial</th><td>${a.tel_celular || "—"} / ${a.tel_residencial || "—"}</td></tr>
+            <tr><th>E-mail Educacional</th><td>${a.email || "—"}</td></tr>
+            <tr><th>Ponto ID</th><td>${a.ponto_id || "—"}</td></tr>
+            <tr><th>Data de Renovação 2026</th><td>${a.data_renovacao || "—"}</td></tr>
+            <tr><th>Atendimento Educacional Especializado (AEE)</th><td>${a.atendimento_aee ? `SIM — Turma ${a.turma_aee} (Turno ${a.turno_aee})` : "Não consta"}</td></tr>
+          </table>
+          <script>window.onload = () => { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function exportarCSVFiltrado() {
+      const headers = [
+        "ID", "Matricula", "Nome", "Situacao", "Turno", "Serie", "Turma",
+        "CPF", "Data_Nascimento", "Nome_Mae", "Tel_Residencial", "Tel_Responsavel",
+        "Tel_Celular", "Email", "Ponto_ID", "Data_Renovacao", "AEE", "Turma_AEE", "Turno_AEE"
+      ];
+      const linhas = [headers.join(";")];
+      filtradosAtuais.forEach(a => {
+        const vals = [
+          a.id, a.matricula, a.nome, a.situacao, a.turno, a.serie, a.turma,
+          a.cpf, a.data_nascimento, a.nome_mae, a.tel_residencial, a.tel_responsavel,
+          a.tel_celular, a.email, a.ponto_id, a.data_renovacao,
+          a.atendimento_aee ? "SIM" : "NAO", a.turma_aee, a.turno_aee
+        ].map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+        linhas.push(vals.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `CEDOM_Exportacao_${filtradosAtuais.length}_Alunos.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    inicializarPainel();
+
+    // Visões abertas pela âncora (#aee, #turmas...), que é o que os sublinks do menu principal usam
+    (function () {
+      const ABAS = { alunos: "tabBtnAlunos", aee: "tabBtnAee", turmas: "tabBtnTurmas", servidores: "tabBtnServidores", professores: "tabBtnGradeDocente" };
+      function abrirPelaAncora() {
+        const btn = document.getElementById(ABAS[location.hash.slice(1)]);
+        if (btn) btn.click();
+      }
+      Object.entries(ABAS).forEach(([ancora, id]) => {
+        // replaceState não dispara hashchange, então não volta para abrirPelaAncora
+        document.getElementById(id).addEventListener("click", () => history.replaceState(null, "", "#" + ancora));
+      });
+      window.addEventListener("hashchange", abrirPelaAncora);
+      abrirPelaAncora();
+    })();
+  </script>
+
+  <script>
+    // ========================================================================
+    // EDIÇÃO DA FICHA DO ESTUDANTE (só quando aberto pelo servidor com banco)
+    // Os valores entram nos campos por .value (nunca por innerHTML).
+    // ========================================================================
+    const CAMPOS_EDITAVEIS = [
+      { k: "nome", rotulo: "Nome completo do estudante", full: true },
+      { k: "matricula", rotulo: "Matrícula SEDUC" },
+      { k: "situacao", rotulo: "Situação matrícula", lista: true },
+      { k: "serie", rotulo: "Série", lista: true },
+      { k: "turma", rotulo: "Turma", lista: true },
+      { k: "turno", rotulo: "Turno", lista: true },
+      { k: "data_renovacao", rotulo: "Data de renovação / TA" },
+      { k: "cpf", rotulo: "CPF (000.000.000-00)" },
+      { k: "data_nascimento", rotulo: "Data de nascimento" },
+      { k: "nome_mae", rotulo: "Nome da mãe / responsável legal", full: true },
+      { k: "tel_responsavel", rotulo: "Telefone responsável" },
+      { k: "tel_celular", rotulo: "Telefone celular" },
+      { k: "tel_residencial", rotulo: "Telefone residencial" },
+      { k: "email", rotulo: "E-mail educacional" },
+      { k: "ponto_id", rotulo: "Ponto ID" },
+      { k: "atendimento_aee", rotulo: "Atendimento AEE", bool: true },
+      { k: "turma_aee", rotulo: "Turma AEE", lista: true },
+      { k: "turno_aee", rotulo: "Turno AEE", lista: true }
+    ];
+
+    function podeEditarNoServidor() {
+      // Só secretaria e direção editam; o servidor confere o papel de novo ao salvar
+      return window.BD_CEDOM_ONLINE === true && /^https?:$/.test(window.location.protocol) &&
+        typeof window.cedomPode === "function" && window.cedomPode("editar");
+    }
+
+    function prepararBotoesFicha(ehAluno) {
+      document.getElementById("btnEditarFicha").style.display = ehAluno && podeEditarNoServidor() ? "inline-flex" : "none";
+      document.getElementById("btnSalvarFicha").style.display = "none";
+    }
+
+    const abrirFichaSomenteLeitura = abrirFicha;
+    abrirFicha = function (id) {
+      abrirFichaSomenteLeitura(id);
+      prepararBotoesFicha(true);
+    };
+    const abrirFichaServidorOriginal = abrirFichaServidor;
+    abrirFichaServidor = function (id) {
+      abrirFichaServidorOriginal(id);
+      prepararBotoesFicha(false);
+    };
+
+    function valoresExistentes(campo) {
+      return [...new Set(dados.map(a => a[campo]).filter(v => v !== undefined && v !== null && v !== ""))].sort();
+    }
+
+    function editarFichaAluno() {
+      const a = alunoSelecionado;
+      if (!a) return;
+      const corpo = document.getElementById("modalBodyContent");
+      corpo.textContent = "";
+      const grade = document.createElement("div");
+      grade.className = "ficha-grid";
+      grade.id = "formFicha";
+
+      CAMPOS_EDITAVEIS.forEach(c => {
+        const item = document.createElement("label");
+        item.className = "ficha-item" + (c.full ? " full" : "");
+        const rot = document.createElement("div");
+        rot.className = "ficha-label";
+        rot.textContent = c.rotulo;
+        item.appendChild(rot);
+
+        let campo;
+        if (c.bool) {
+          campo = document.createElement("select");
+          [["false", "Não"], ["true", "Sim"]].forEach(([v, t]) => campo.add(new Option(t, v)));
+          campo.value = a[c.k] ? "true" : "false";
+        } else {
+          campo = document.createElement("input");
+          campo.type = "text";
+          campo.maxLength = 200;
+          campo.value = a[c.k] === undefined || a[c.k] === null ? "" : String(a[c.k]);
+          if (c.lista) {
+            const dl = document.createElement("datalist");
+            dl.id = "lista_" + c.k;
+            valoresExistentes(c.k).forEach(v => dl.appendChild(new Option(String(v))));
+            item.appendChild(dl);
+            campo.setAttribute("list", dl.id);
+          }
+        }
+        campo.dataset.campo = c.k;
+        item.appendChild(campo);
+        grade.appendChild(item);
+      });
+
+      const aviso = document.createElement("div");
+      aviso.id = "avisoFicha";
+      aviso.className = "ficha-aviso";
+      aviso.style.display = "none";
+      grade.appendChild(aviso);
+      corpo.appendChild(grade);
+
+      document.getElementById("btnEditarFicha").style.display = "none";
+      document.getElementById("btnImprimirModal").style.display = "none";
+      document.getElementById("btnSalvarFicha").style.display = "inline-flex";
+    }
+
+    function mostrarAvisoFicha(texto, tipo) {
+      const aviso = document.getElementById("avisoFicha");
+      if (!aviso) return;
+      aviso.textContent = texto;
+      aviso.className = "ficha-aviso " + tipo;
+      aviso.style.display = "block";
+    }
+
+    async function salvarFichaAluno() {
+      const a = alunoSelecionado;
+      if (!a) return;
+      const campos = {};
+      document.querySelectorAll("#formFicha [data-campo]").forEach(el => {
+        const k = el.dataset.campo;
+        const v = el.tagName === "SELECT" && (el.value === "true" || el.value === "false") ? el.value === "true" : el.value.trim();
+        const atual = a[k] === undefined || a[k] === null ? "" : a[k];
+        if (v !== atual) campos[k] = v;
+      });
+      if (!Object.keys(campos).length) {
+        abrirFicha(a.id);
+        return;
+      }
+
+      const btn = document.getElementById("btnSalvarFicha");
+      btn.disabled = true;
+      try {
+        const versoes = window.BD_VERSOES_ALUNOS || {};
+        const resp = await fetch("/api/alunos/" + encodeURIComponent(a.id), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ campos, versao: versoes[String(a.id)] })
+        });
+        const r = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          mostrarAvisoFicha(r.erro || ("Não foi possível salvar (erro " + resp.status + ")."), "erro");
+          return;
+        }
+        Object.assign(a, r.aluno);
+        versoes[String(a.id)] = r.versao;
+        window.BD_VERSOES_ALUNOS = versoes;
+        aplicarFiltros();
+        abrirFicha(a.id);
+      } catch (e) {
+        mostrarAvisoFicha("Sem conexão com o servidor. Nada foi salvo.", "erro");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

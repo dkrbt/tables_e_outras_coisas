@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório Técnico-Pedagógico AEE 2026 — CEDOM</title>
+  <script src="../../nav_cedom.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      color: #111827;
+      background: var(--bg);
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar h1 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toolbar button {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toolbar button:hover {
+      background: #166534;
+    }
+
+    .document {
+      width: 210mm;
+      margin: 16px auto;
+      background: #fff;
+      padding: 14mm 15mm;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    /* Cabeçalho Timbrado CEDOM + SEDUC */
+    .header-timbrado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #15803d;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 15px;
+    }
+
+    .header-logo-cedom {
+      height: 68px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-center .escola-nome {
+      font-size: 12.5pt;
+      font-weight: 900;
+      color: #064e3b;
+      text-transform: uppercase;
+    }
+
+    .header-center .escola-sub {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .header-logo-seduc {
+      height: 56px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-size: 13pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: #f3f4f6;
+      border: 1.5px solid #111827;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+    }
+
+    .meta-box {
+      border: 1px solid #9ca3af;
+      background: #f9fafb;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 9.5pt;
+    }
+
+    .meta-box p {
+      margin: 2px 0;
+    }
+
+    h2 {
+      font-size: 11.2pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #111827;
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 3px;
+      margin: 14px 0 8px 0;
+    }
+
+    h3 {
+      font-size: 10.2pt;
+      font-weight: 800;
+      margin: 10px 0 5px 0;
+      color: #1f2937;
+    }
+
+    p {
+      margin-bottom: 7px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 5px 0 9px 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 9pt;
+    }
+
+    th, td {
+      border: 1.2px solid #111827;
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #e5e7eb;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    tr.subtotal td {
+      background-color: #f3f4f6;
+      font-weight: 700;
+    }
+
+    tr.total td {
+      background-color: #d1d5db;
+      font-weight: 900;
+    }
+
+    @media screen {
+      tbody tr:hover td {
+        background-color: #e7e5e4;
+      }
+    }
+
+    .callout {
+      border-left: 4px solid #111827;
+      background: #f3f4f6;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 9.4pt;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .assinatura-box {
+      margin-top: 24px;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      font-size: 9.5pt;
+    }
+
+    .assinatura-linha {
+      width: 42%;
+      border-top: 1.5px solid #000;
+      padding-top: 5px;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .document {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Celular: barra sem fixar e com alvos de toque; a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      body {
+        overflow-x: auto;
+      }
+      .toolbar {
+        position: static;
+        padding-left: 12px;
+        padding-right: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: 100vw;
+      }
+      .toolbar button {
+        min-height: 44px;
+        font-size: 16px;
+        max-width: 100%;
+      }
+      .document {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h1>Relatório Técnico AEE 2026 — Timbrado CEDOM &amp; SEDUC-GO</h1>
+    <button onclick="window.print()">Imprimir / Salvar em PDF</button>
+  </div>
+
+  <div class="document">
+    <div class="header-timbrado">
+      <img src="../../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="header-logo-cedom">
+      <div class="header-center">
+        <div class="escola-nome">Colégio Estadual Delfino Oclécio Machado — CEDOM</div>
+        <div class="escola-sub">Código INEP/SEDUC: 52103099 | Coordenação Regional de Educação de Luziânia – GO</div>
+        <div class="escola-sub">Atendimento Educacional Especializado (AEE) — Educação Especial</div>
+      </div>
+      <img src="../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="Logo SEDUC Goiás" class="header-logo-seduc">
+    </div>
+
+    <div class="doc-title">
+      Relatório Técnico-Pedagógico: Proposta de Organização da Carga Horária do Atendimento Educacional Especializado (AEE) — Ano Letivo 2026
+    </div>
+
+    <div class="meta-box">
+      <p><strong>Unidade Escolar:</strong> Colégio Estadual Delfino Oclécio Machado (CEDOM) / Polo Compartilhado C.E. Hélio Roriz</p>
+      <p><strong>Destinatário:</strong> Secretaria Geral e Equipe Gestora</p>
+      <p><strong>Horário Oficial dos Turnos:</strong> Matutino (<code>07:00 às 12:00</code>) | Vespertino (<code>13:00 às 18:00</code>)</p>
+      <p><strong>Assunto:</strong> Cumprimento de 40h Semanais (35 Horas-Aula + Hora-Atividade) com Término às 16:00 e Enquadramento Legal Docente do AEE</p>
+    </div>
+
+    <h2>1. Objetivo e Diagnóstico da Demanda (Controle Nominal 2026)</h2>
+    <p>
+      Este relatório apresenta à <strong>Secretaria Geral</strong> a estruturação técnica, pedagógica e legal do quadro de horários do <strong>Atendimento Educacional Especializado (AEE)</strong> para 2026, contemplando as <strong>10 turmas (<code>AEEA</code> a <code>AEEJ</code>)</strong> e os <strong>57 estudantes ativos</strong> (sendo <strong>33 ativos do próprio CEDOM — 57,9% da demanda total</strong> e 24 do C.E. Hélio Roriz):
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Turno</th>
+          <th>Horário do Turno</th>
+          <th>Turma</th>
+          <th>Alunos Ativos</th>
+          <th>Origem: CEDOM</th>
+          <th>Origem: Hélio Roriz</th>
+          <th>Turmas Regulares</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><strong>Matutino</strong></td>
+          <td class="center">07:00 às 12:00</td>
+          <td class="center"><strong>AEEA</strong></td>
+          <td class="center">8</td>
+          <td class="center">3</td>
+          <td class="center">5</td>
+          <td>7ºA, 7ºB, 1ªB, 2ªB</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Matutino</strong></td>
+          <td class="center">07:00 às 12:00</td>
+          <td class="center"><strong>AEEB</strong></td>
+          <td class="center">3</td>
+          <td class="center">3</td>
+          <td class="center">0</td>
+          <td>7ºA, 7ºF</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Matutino</strong></td>
+          <td class="center">07:00 às 12:00</td>
+          <td class="center"><strong>AEEC</strong></td>
+          <td class="center">2</td>
+          <td class="center">0</td>
+          <td class="center">2</td>
+          <td>2ªA, 2ªE</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Matutino</strong></td>
+          <td class="center">07:00 às 12:00</td>
+          <td class="center"><strong>AEED</strong></td>
+          <td class="center">4</td>
+          <td class="center">2</td>
+          <td class="center">2</td>
+          <td>7ºE, 1ªC, 2ªA</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Matutino</strong></td>
+          <td class="center">07:00 às 12:00</td>
+          <td class="center"><strong>AEEE</strong></td>
+          <td class="center">5</td>
+          <td class="center">0</td>
+          <td class="center">5</td>
+          <td>1ªA, 1ªD, 2ªE, 2ªF</td>
+        </tr>
+        <tr class="subtotal">
+          <td class="center" colspan="2">Subtotal Matutino (07:00–12:00)</td>
+          <td class="center">5 turmas</td>
+          <td class="center">22 (38,6%)</td>
+          <td class="center">8</td>
+          <td class="center">14</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Vespertino</strong></td>
+          <td class="center">13:00 às 18:00</td>
+          <td class="center"><strong>AEEF</strong></td>
+          <td class="center">10</td>
+          <td class="center">8</td>
+          <td class="center">2</td>
+          <td>8ºA a 8ºE, 9ºD, 9ºF, 3ªB, 3ªE</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Vespertino</strong></td>
+          <td class="center">13:00 às 18:00</td>
+          <td class="center"><strong>AEEG</strong></td>
+          <td class="center">5 (+1 transf.)</td>
+          <td class="center">5 (+1 transf.)</td>
+          <td class="center">0</td>
+          <td>8ºA, 8ºC, 9ºA, 9ºB</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Vespertino</strong></td>
+          <td class="center">13:00 às 18:00</td>
+          <td class="center"><strong>AEEH</strong></td>
+          <td class="center">8</td>
+          <td class="center">3</td>
+          <td class="center">5</td>
+          <td>8ºD, 9ºB, 2ªA, 2ªB, 3ªB, 3ªG</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Vespertino</strong></td>
+          <td class="center">13:00 às 18:00</td>
+          <td class="center"><strong>AEEI</strong></td>
+          <td class="center">7</td>
+          <td class="center">6</td>
+          <td class="center">1</td>
+          <td>9ºA, 9ºB, 9ºC, 9ºG, 1ªA</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Vespertino</strong></td>
+          <td class="center">13:00 às 18:00</td>
+          <td class="center"><strong>AEEJ</strong></td>
+          <td class="center">5</td>
+          <td class="center">3</td>
+          <td class="center">2</td>
+          <td>9ºB, 9ºF, 3ªA, 3ªG</td>
+        </tr>
+        <tr class="subtotal">
+          <td class="center" colspan="2">Subtotal Vespertino (13:00–18:00)</td>
+          <td class="center">5 turmas</td>
+          <td class="center">35 (61,4%)</td>
+          <td class="center">25 (+1 transf.)</td>
+          <td class="center">10</td>
+          <td>—</td>
+        </tr>
+        <tr class="total">
+          <td class="center" colspan="2">TOTAL GERAL</td>
+          <td class="center">10 turmas</td>
+          <td class="center">57 ativos</td>
+          <td class="center">33 ativos (57,9%)</td>
+          <td class="center">24 (42,1%)</td>
+          <td>7º ao 9º EF / 1ª a 3ª EM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Fundamentação Legal: O Professor de AEE Não Cumpre Jornada Administrativa</h2>
+    <ul>
+      <li><strong>Natureza Estritamente Docente (LDB — Lei nº 9.394/1996, arts. 59, III, e 67; Resolução CNE/CEB nº 04/2009, arts. 12 e 13):</strong> O profissional de AEE exerce <strong>regência especializada</strong> vinculada a turmas (<code>AEEA</code> a <code>AEEJ</code>), não se enquadrando em função burocrática ou técnico-administrativa.</li>
+      <li><strong>Contagem em Horas-Aula de 50 Minutos (Lei Estadual nº 13.909/2001 — Estatuto do Magistério de Goiás):</strong> A jornada docente na SEDUC-GO é medida em <strong>horas-aula (50 min)</strong> e não em horas-relógio administrativas (60 min). Assim, o turno <strong>Matutino (<code>07:00 às 12:00</code> = 5h)</strong> equivale a <strong>5 a 6 horas-aula</strong>, e o período <strong>Vespertino (<code>13:00 às 16:00</code> = 3h)</strong> equivale a <strong>3,6 horas-aula (3 a 4 horas-aula)</strong>, totalizando <strong>8 horas diárias (9 horas-aula/dia)</strong>.</li>
+      <li><strong>Direito a 1/3 de Hora-Atividade (Lei Federal nº 11.738/2008, art. 2º, § 4º — STF Tema 958):</strong> Garante ao docente a reserva de 1/3 da carga para planejamento, elaboração de PDI/PAEE, adaptação de materiais e relatórios da Busca Ativa Escolar.</li>
+    </ul>
+
+    <div class="page-break"></div>
+
+    <h2>3. Propostas de Quadro de Horários (Cumprindo 40h e Saindo às 16:00)</h2>
+
+    <h3>Opção 1: Jornada de 40h saindo às 16:00 de Segunda a Quinta + Hora-Atividade na Sexta (35h/a + 5h/a)</h3>
+    <div class="callout">
+      Trabalhando de segunda a quinta das <strong>07:00 às 12:00 (5h)</strong> e das <strong>13:00 às 16:00 (3h)</strong>, cumprem-se <strong>8h/dia (9 horas-aula/dia = 35 a 36h/a presenciais em 4 dias)</strong>, completando as <strong>40h semanais</strong> com as <strong>5h/a (8h) de Hora-Atividade</strong> na sexta-feira.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Dia da Semana</th>
+          <th>Turno Matutino (07:00 às 12:00)</th>
+          <th>Almoço</th>
+          <th>Turno Vespertino (13:00 às 16:00)</th>
+          <th>Total Diário</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><strong>Segunda-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> (5h/a) — Turma <code>AEEA</code> (8 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> (4h/a) — Turma <code>AEEF</code> (10 alunos)</td>
+          <td class="center"><strong>9 horas-aula</strong> (8h)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Terça-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> (5h/a) — <code>AEEB</code> (07:00–09:30) + <code>AEEC</code> (09:30–12:00)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> (4h/a) — <code>AEEG</code> (13:00–14:30) + <code>AEEJ</code> (14:30–16:00)</td>
+          <td class="center"><strong>9 horas-aula</strong> (8h)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Quarta-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> (5h/a) — Turma <code>AEED</code> (4 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> (4h/a) — Turma <code>AEEH</code> (8 alunos)</td>
+          <td class="center"><strong>9 horas-aula</strong> (8h)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Quinta-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> (5h/a) — Turma <code>AEEE</code> (5 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> (3h/a + 1h/a PDI) — Turma <code>AEEI</code> (7 alunos)</td>
+          <td class="center"><strong>8 a 9h/a</strong> (8h)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Sexta-feira</strong></td>
+          <td colspan="3" class="center"><strong>Hora-Atividade Docente / Livre de Regência Presencial</strong> (Elaboração de PDI, materiais adaptados e Busca Ativa)</td>
+          <td class="center"><strong>5h/a</strong> (8h Ativ.)</td>
+        </tr>
+        <tr class="total">
+          <td class="center">TOTAL SEMANAL</td>
+          <td class="center">20h/a Manhã (22 alunos)</td>
+          <td class="center">—</td>
+          <td class="center">15h/a Tarde (35 alunos)</td>
+          <td class="center">35h/a + 5h/a = 40h</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Opção 2: Jornada de 40h Presenciais de Segunda a Sexta saindo todos os dias às 16:00 (8h/dia × 5 dias)</h3>
+    <div class="callout">
+      Atendendo 1 turma por manhã (<code>07:00 às 12:00</code> = 5h) e 1 turma por tarde (<code>13:00 às 16:00</code> = 3h) de segunda a sexta-feira, cumprem-se exatamente <strong>8 horas diárias × 5 dias = 40 horas semanais</strong>, encerrando todos os dias às <strong>16:00</strong>.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Dia da Semana</th>
+          <th>Turno Matutino (07:00 às 12:00 — 5h)</th>
+          <th>Almoço</th>
+          <th>Turno Vespertino (13:00 às 16:00 — 3h)</th>
+          <th>Total Diário</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><strong>Segunda-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> — Turma <code>AEEA</code> (8 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> — Turma <code>AEEF</code> (10 alunos)</td>
+          <td class="center"><strong>8 horas</strong> (9h/a)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Terça-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> — Turma <code>AEEB</code> (3 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> — Turma <code>AEEG</code> (5 alunos ativos)</td>
+          <td class="center"><strong>8 horas</strong> (9h/a)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Quarta-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> — Turma <code>AEEC</code> (2 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> — Turma <code>AEEH</code> (8 alunos)</td>
+          <td class="center"><strong>8 horas</strong> (9h/a)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Quinta-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> — Turma <code>AEED</code> (4 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> — Turma <code>AEEI</code> (7 alunos)</td>
+          <td class="center"><strong>8 horas</strong> (9h/a)</td>
+        </tr>
+        <tr>
+          <td class="center"><strong>Sexta-feira</strong></td>
+          <td><strong>07:00 às 12:00</strong> — Turma <code>AEEE</code> (5 alunos)</td>
+          <td class="center">12:00–13:00</td>
+          <td><strong>13:00 às 16:00</strong> — Turma <code>AEEJ</code> (5 alunos)</td>
+          <td class="center"><strong>8 horas</strong> (9h/a)</td>
+        </tr>
+        <tr class="total">
+          <td class="center">TOTAL SEMANAL</td>
+          <td class="center">25 horas (07:00–12:00)</td>
+          <td class="center">—</td>
+          <td class="center">15 horas (13:00–16:00)</td>
+          <td class="center">40 Horas Semanais</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="assinatura-box">
+      <div class="assinatura-linha">
+        Professor(a) de AEE — Educação Especial<br>
+        <span style="font-weight: 400; font-size: 8.5pt;">Responsável Técnico</span>
+      </div>
+      <div class="assinatura-linha">
+        Secretaria Geral / Equipe Gestora<br>
+        <span style="font-weight: 400; font-size: 8.5pt;">Colégio Estadual Delfino Oclécio Machado (CEDOM)</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

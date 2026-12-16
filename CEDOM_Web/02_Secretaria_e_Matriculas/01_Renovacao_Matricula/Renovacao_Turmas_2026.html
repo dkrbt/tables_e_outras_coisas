@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comunicados de Renovação de Matrícula 2026 - C.E. Delfino Oclécio Machado</title>
+  <script src="../../nav_cedom.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm 8mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      background-color: var(--bg);
+      color: #000000;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra de controle visível apenas na tela */
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; }
+    .icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar h1 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .toolbar select,
+    .toolbar button,
+    .toolbar .btn {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toolbar select {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .toolbar .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .toolbar .btn:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    .toolbar button.btn-print {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      font-weight: 600;
+    }
+
+    .toolbar button.btn-print:hover {
+      background: #166534;
+    }
+    /* Folha A4 */
+    .page {
+      width: 210mm;
+      height: 296mm;
+      padding: 7mm 8mm;
+      margin: 16px auto;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      column-gap: 5mm;
+      row-gap: 6mm;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Cartão individual com alto contraste P&B (sem tons de cinza intermediários) */
+    .card {
+      border: 2.2px solid #000000;
+      padding: 3.5mm 4mm 3mm 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: #ffffff;
+      color: #000000;
+      overflow: hidden;
+    }
+
+    .school-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2mm;
+      text-align: center;
+      font-size: 8.8pt;
+      font-weight: 900;
+      letter-spacing: 0.15px;
+      text-transform: uppercase;
+      color: #000000;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 1mm;
+      margin-bottom: 1.2mm;
+    }
+
+    .card-logo {
+      height: 6.5mm;
+      width: auto;
+      display: none;
+    }
+
+    body.mostrar-logo .card-logo {
+      display: inline-block;
+    }
+
+    .horario-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.5mm;
+    }
+
+    /* Selo de horário em P&B de alto contraste */
+    .horario-badge {
+      background-color: #000000;
+      color: #ffffff;
+      border: 1.8px solid #000000;
+      font-size: 8.5pt;
+      font-weight: 800;
+      padding: 1.3mm 5mm;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    .turma-row {
+      text-align: center;
+      line-height: 1.05;
+      margin-top: -0.5mm;
+      color: #000000;
+    }
+
+    .turma-bold {
+      font-size: 27.5pt;
+      font-weight: 900;
+      color: #000000;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 2.6px;
+    }
+
+    .turma-e {
+      font-size: 24pt;
+      font-weight: 700;
+      color: #000000;
+      margin: 0 2px;
+    }
+
+    .dia-para {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #000000;
+      text-transform: uppercase;
+      margin-left: 4px;
+    }
+
+    .renovacao-title {
+      text-align: center;
+      font-size: 28pt;
+      font-weight: 800;
+      color: #000000;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin: 1.5mm 0;
+    }
+
+    .data-renovacao {
+      text-align: center;
+      font-size: 27.5pt;
+      font-weight: 900;
+      font-style: italic;
+      color: #000000;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2.8px;
+      line-height: 1.1;
+      margin-bottom: 2.5mm;
+    }
+
+    .footer-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2mm;
+      margin-top: auto;
+      padding-top: 1.5mm;
+      border-top: 1.2px dashed #000000;
+    }
+
+    .docs-block {
+      font-size: 8pt;
+      line-height: 1.32;
+      color: #000000;
+    }
+
+    .docs-title {
+      font-weight: 900;
+      text-transform: uppercase;
+      text-decoration: underline;
+      margin-bottom: 0.6mm;
+    }
+
+    .docs-list {
+      padding-left: 3.5mm;
+      font-weight: 800;
+    }
+
+    /* Selo de responsáveis em P&B de alto contraste */
+    .resp-badge {
+      background-color: #000000;
+      color: #ffffff;
+      border: 1.8px solid #000000;
+      font-size: 7.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 2.6mm 2.5mm;
+      line-height: 1.3;
+      min-width: 39.5mm;
+      flex-shrink: 0;
+      letter-spacing: 0.2px;
+    }
+
+    /* Modo Borda P&B (Fundo Branco + Borda Dupla Preta — ideal para fotocopiadora/economia de toner) */
+    body.modo-vazado .horario-badge,
+    body.modo-vazado .resp-badge {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 2.2px solid #000000 !important;
+      box-shadow: inset 0 0 0 1px #000000;
+      font-weight: 900 !important;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .page {
+        width: 100%;
+        height: 282mm;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Celular: barra sem fixar e com alvos de toque; a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      .toolbar {
+        position: static;
+        padding-left: 12px;
+        padding-right: 12px;
+        max-width: 100%;
+      }
+      .toolbar-controls {
+        max-width: 100%;
+        min-width: 0;
+      }
+      .toolbar select,
+      .toolbar button,
+      .toolbar .btn {
+        min-height: 44px;
+        font-size: 16px;
+        max-width: 100%;
+      }
+      #pagesContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .page {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol></defs></svg>
+
+  <div class="toolbar">
+    <h1>Renovação 2026 — Alto Contraste P&amp;B (CEDOM)</h1>
+    <div class="toolbar-controls">
+      <a class="btn" href="Artes_Redes_Sociais_1x1_CEDOM_2026.html"><svg class="icon"><use href="#i-image"/></svg>Artes 1:1 (Redes/WhatsApp)</a>
+      <a class="btn" href="Comunicados_TA_9Ano_CEDOM_2026.html"><svg class="icon"><use href="#i-cap"/></svg>TA 9º Ano (Hélio Roriz)</a>
+      <a class="btn" href="../03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Sistema_BD_CEDOM_2026.html"><svg class="icon"><use href="#i-database"/></svg>BD</a>
+
+      <label for="formato8Ano">8º Ano:</label>
+      <select id="formato8Ano" onchange="filtrarPaginas()">
+        <option value="so8">Apenas 8ºA ao 8ºG (9º faz TA)</option>
+        <option value="8e9" selected>8ºA e 9ºA juntos</option>
+      </select>
+
+      <label for="logoToggle">Logo CEDOM:</label>
+      <select id="logoToggle" onchange="alternarLogo()">
+        <option value="com">Com Logo CEDOM</option>
+        <option value="sem">Sem Logo (Igual PDF)</option>
+      </select>
+
+      <label for="contrastStyle">Estilo dos Selos P&amp;B:</label>
+      <select id="contrastStyle" onchange="alternarContraste()">
+        <option value="solido">Tarja Preta Sólida (#000 + Texto Branco Forte)</option>
+        <option value="vazado">Fundo Branco + Borda Preta Dupla (Econômico / Xerox)</option>
+      </select>
+
+      <label for="pageFilter">Páginas:</label>
+      <select id="pageFilter" onchange="filtrarPaginas()">
+        <option value="all">Todas as 14 páginas (6 por folha A4)</option>
+        <option value="compact">Modo Compacto (14 modelos em 3 folhas)</option>
+      </select>
+
+      <button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+  </div>
+
+  <div id="pagesContainer"></div>
+
+  <script>
+    const cronograma = [
+      { t1: "6ºA", t2: "7ºA", data: "09/11/2026" },
+      { t1: "6ºB", t2: "7ºB", data: "10/11/2026" },
+      { t1: "6ºC", t2: "7ºC", data: "11/11/2026" },
+      { t1: "6ºD", t2: "7ºD", data: "12/11/2026" },
+      { t1: "6ºE", t2: "7ºE", data: "13/11/2026" },
+      { t1: "6ºF", t2: "7ºF", data: "16/11/2026" },
+      { t1: "6ºG", t2: "7ºG", data: "17/11/2026" },
+      { t1: "8ºA", t2: "9ºA", data: "18/11/2026" },
+      { t1: "8ºB", t2: "9ºB", data: "19/11/2026" },
+      { t1: "8ºC", t2: "9ºC", data: "20/11/2026" },
+      { t1: "8ºD", t2: "9ºD", data: "23/11/2026" },
+      { t1: "8ºE", t2: "9ºE", data: "24/11/2026" },
+      { t1: "8ºF", t2: "9ºF", data: "25/11/2026" },
+      { t1: "8ºG", t2: "9ºG", data: "26/11/2026" }
+    ];
+
+    const selectEl = document.getElementById("pageFilter");
+    cronograma.forEach((item, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `Apenas ${item.t1} e ${item.t2} — ${item.data}`;
+      selectEl.appendChild(opt);
+    });
+
+    function criarCardHTML(item) {
+      const formato8 = document.getElementById("formato8Ano") ? document.getElementById("formato8Ano").value : "8e9";
+      const exibirSoT1 = formato8 === "so8" && item.t1.startsWith("8º");
+      const linhaTurmasHTML = exibirSoT1
+        ? `<span class="turma-bold">${item.t1}</span><span class="dia-para">DIA PARA</span>`
+        : `<span class="turma-bold">${item.t1}</span><span class="turma-e"> e </span><span class="turma-bold">${item.t2}</span><span class="dia-para">DIA PARA</span>`;
+
+      return `
+        <div class="card">
+          <div class="school-header">
+            <img src="../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM" class="card-logo">
+            <span>52103099 - COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO</span>
+          </div>
+          <div class="horario-row">
+            <div class="horario-badge">Horário: 07:30 – 17:30</div>
+          </div>
+          <div class="turma-row">
+            ${linhaTurmasHTML}
+          </div>
+          <div class="renovacao-title">RENOVAÇÃO</div>
+          <div class="data-renovacao">${item.data}</div>
+          <div class="footer-area">
+            <div class="docs-block">
+              <div class="docs-title">Documentos:</div>
+              <div class="docs-list">
+                <div>• Documento de identificação com foto</div>
+                <div>• Cópias de Comprovante de residência</div>
+                <div>• Números de Telefone Atualizado</div>
+                <div>• Email do Responsável</div>
+              </div>
+            </div>
+            <div class="resp-badge">
+              APENAS RESPONSÁVEIS<br>PODE FAZER A RENOVAÇÃO
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarPaginas(modo = "all") {
+      const container = document.getElementById("pagesContainer");
+      container.innerHTML = "";
+
+      if (modo === "compact") {
+        for (let i = 0; i < cronograma.length; i += 6) {
+          const page = document.createElement("div");
+          page.className = "page";
+          const slice = cronograma.slice(i, i + 6);
+          slice.forEach(item => {
+            page.innerHTML += criarCardHTML(item);
+          });
+          container.appendChild(page);
+        }
+        return;
+      }
+
+      const lista = modo === "all" ? cronograma : [cronograma[Number(modo)]];
+
+      lista.forEach(item => {
+        const page = document.createElement("div");
+        page.className = "page";
+        let cardsHTML = "";
+        for (let c = 0; c < 6; c++) {
+          cardsHTML += criarCardHTML(item);
+        }
+        page.innerHTML = cardsHTML;
+        container.appendChild(page);
+      });
+    }
+
+    function filtrarPaginas() {
+      const val = document.getElementById("pageFilter").value;
+      renderizarPaginas(val);
+    }
+
+    function alternarContraste() {
+      const estilo = document.getElementById("contrastStyle").value;
+      if (estilo === "vazado") {
+        document.body.classList.add("modo-vazado");
+      } else {
+        document.body.classList.remove("modo-vazado");
+      }
+    }
+
+    function alternarLogo() {
+      const modoLogo = document.getElementById("logoToggle").value;
+      if (modoLogo === "com") {
+        document.body.classList.add("mostrar-logo");
+      } else {
+        document.body.classList.remove("mostrar-logo");
+      }
+    }
+
+    document.body.classList.add("mostrar-logo");
+    renderizarPaginas("all");
+  </script>
+</body>
+</html>

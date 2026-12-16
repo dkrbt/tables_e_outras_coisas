@@ -1,0 +1,582 @@
+"""Testes da API CEDOM. Rodar: python3 -m unittest test_servidor.py (dentro de CEDOM_API)."""
+import http.client
+import json
+import os
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+
+import servidor as srv
+
+SEGREDO = "s" * 40
+HOST = "cedom.exemplo.test"
+
+ALUNOS = [
+    {"id": 1, "nome": "ANA TESTE", "turma": "6º A", "cpf": "000.000.000-00", "atendimento_aee": False},
+    {"id": 2, "nome": "BRUNO TESTE", "turma": "7º B", "cpf": "", "atendimento_aee": True},
+]
+CONGREGADO = {
+    "versao": 1,
+    "tre_registros": [{"id": "10", "nome": "PROF A", "dias": ["2026-12-01"]}],
+    "tre_cfg": {"prazoPadrao": 30, "maxDia": 3, "aviso": 1, "ano": 2026},
+    "tre_excluidos": ["99"],
+    "folha_ponto_dias_especiais": [{"ano": 2026, "mes": 12, "dia": 24, "tipo": "RECESSO"}],
+    "folha_ponto_excluidos": [],
+    "chromebooks_overrides": {},
+    "cardapio_placar": None,
+    "historico_maquinas": {},
+}
+
+
+def criar_site(pasta):
+    caminho = os.path.join(pasta, srv.CAMINHO_BD_JS.lstrip("/"))
+    os.makedirs(os.path.dirname(caminho))
+    with open(caminho, "w", encoding="utf-8") as f:
+        f.write("﻿window.BD_CEDOM_2026 = " + json.dumps(ALUNOS, ensure_ascii=False) + ";\n")
+        f.write("window.BD_SERVIDORES_CEDOM_2026 = [{\"id\": 7, \"nome\": \"SERV\"}];\n")
+        f.write("window.BD_CHROMEBOOKS_ALUNOS = [];\nwindow.BD_CHROMEBOOKS_INVENTARIO = [];")
+    with open(os.path.join(pasta, "dados_congregados_cedom.json"), "w", encoding="utf-8") as f:
+        json.dump(CONGREGADO, f)
+
+
+SENHA = "senha-de-teste-123"
+
+
+def criar_com_senha(bd, login, nome, papel, senha=SENHA, trocar=False):
+    con = srv.conectar(bd)
+    srv.criar_usuario(con, login, nome, papel)
+    con.execute("UPDATE usuarios SET senha_hash = ?, trocar_senha = ? WHERE login = ?",
+                (srv.hash_senha(senha), int(trocar), login))
+    con.close()
+
+
+class Base(unittest.TestCase):
+    papel = "secretaria"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        site = os.path.join(self.tmp.name, "site")
+        criar_site(site)
+        self.bd = os.path.join(self.tmp.name, "cedom.db")
+        con = srv.conectar(self.bd)
+        srv.criar_tabelas(con)
+        srv.importar(con, site)
+        con.close()
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.criar_handler(self.bd, SEGREDO))
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        criar_com_senha(self.bd, "usuario", "Usuário Teste", self.papel)
+        self.token = self.entrar("usuario")
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.tmp.cleanup()
+
+    def pedir(self, metodo, caminho, corpo=None, cabecalhos=None, segredo=SEGREDO, origem=f"https://{HOST}", token=True):
+        c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
+        h = {"Host": HOST}
+        if segredo:
+            h["X-Cedom-Proxy"] = segredo
+        if origem:
+            h["Origin"] = origem
+        tk = self.token if token is True else token
+        if tk:
+            h["Cookie"] = f"outro=1; {srv.COOKIE}={tk}"
+        dados = None
+        if corpo is not None:
+            dados = json.dumps(corpo).encode()
+            h["Content-Type"] = "application/json"
+        h.update(cabecalhos or {})
+        c.request(metodo, caminho, body=dados, headers=h)
+        r = c.getresponse()
+        texto = r.read().decode()
+        self.ultima = r
+        c.close()
+        return r.status, texto
+
+    def entrar(self, login, senha=SENHA):
+        st, t = self.pedir("POST", "/api/auth/login", {"login": login, "senha": senha}, token=None)
+        self.assertEqual(st, 200, t)
+        cookie = self.ultima.getheader("Set-Cookie")
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("Secure", cookie)
+        self.assertIn("SameSite=Strict", cookie)
+        return cookie.split(";")[0].split("=", 1)[1]
+
+    def sync(self, payload):
+        st, t = self.pedir("POST", "/api/dados-congregados", payload)
+        self.assertEqual(st, 200, t)
+        return json.loads(t)
+
+
+class TestSeguranca(Base):
+    def test_sem_segredo_do_caddy_e_proibido(self):
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS, segredo=None)
+        self.assertEqual(st, 403)
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS, segredo="errado" * 8)
+        self.assertEqual(st, 403)
+
+    def test_outra_origem_bloqueada(self):
+        st, _ = self.pedir("POST", "/api/dados-congregados", {"modo": "merge"}, origem="https://malicioso.test")
+        self.assertEqual(st, 403)
+        st, _ = self.pedir("POST", "/api/dados-congregados", {"modo": "merge"}, origem=None)
+        self.assertEqual(st, 403)
+
+    def test_exige_json(self):
+        st, _ = self.pedir("POST", "/api/dados-congregados", {"modo": "merge"}, {"Content-Type": "text/plain"})
+        self.assertEqual(st, 415)
+
+    def test_corpo_grande_recusado(self):
+        grande = {"campos": {"nome": "X" * 70000}, "versao": 1}
+        st, _ = self.pedir("PUT", "/api/alunos/1", grande)
+        self.assertEqual(st, 413)
+
+    def test_sync_remove_tags(self):
+        est = self.sync({"modo": "save", "tre_registros": [{"id": "11", "nome": "<img src=x onerror=alert(1)>", "dias": []}]})
+        nomes = [r["nome"] for r in est["tre_registros"]]
+        self.assertIn("img src=x onerror=alert(1)", nomes)
+        self.assertFalse(any("<" in n for n in nomes))
+
+    def test_rota_desconhecida(self):
+        st, _ = self.pedir("GET", "/api/../cedom.db")
+        self.assertEqual(st, 404)
+
+
+class TestSync(Base):
+    def test_merge_completa_sem_sobrescrever(self):
+        est = self.sync({"modo": "merge", "tre_registros": [{"id": "10", "nome": "VELHO", "dias": []}, {"id": "12", "nome": "NOVO", "dias": []}]})
+        por_id = {r["id"]: r for r in est["tre_registros"]}
+        self.assertEqual(por_id["10"]["nome"], "PROF A")
+        self.assertEqual(por_id["12"]["nome"], "NOVO")
+
+    def test_merge_nao_ressuscita_excluido(self):
+        est = self.sync({"modo": "merge", "tre_registros": [{"id": "99", "nome": "APAGADO", "dias": []}]})
+        self.assertNotIn("99", [r["id"] for r in est["tre_registros"]])
+
+    def test_save_substitui_e_exclui(self):
+        est = self.sync({"modo": "save", "tre_registros": [{"id": "10", "nome": "EDITADO", "dias": []}]})
+        self.assertEqual(est["tre_registros"][0]["nome"], "EDITADO")
+        est = self.sync({"modo": "save", "tre_registros": [], "tre_excluido_id": "10"})
+        self.assertEqual(est["tre_registros"], [])
+        est = self.sync({"modo": "merge", "tre_registros": [{"id": "10", "nome": "CACHE ANTIGO", "dias": []}]})
+        self.assertEqual(est["tre_registros"], [])
+
+    def test_ponto_excluir_e_recadastrar(self):
+        dia = {"ano": 2026, "mes": 12, "dia": 24, "tipo": "RECESSO"}
+        est = self.sync({"modo": "save", "folha_ponto_dias_especiais": [], "folha_ponto_excluido_key": "2026-12-24"})
+        self.assertEqual(est["folha_ponto_dias_especiais"], [])
+        est = self.sync({"modo": "merge", "folha_ponto_dias_especiais": [dia]})
+        self.assertEqual(est["folha_ponto_dias_especiais"], [])
+        est = self.sync({"modo": "save", "folha_ponto_dias_especiais": [dict(dia, tipo="FERIADO")]})
+        self.assertEqual(est["folha_ponto_dias_especiais"][0]["tipo"], "FERIADO")
+        self.assertNotIn("2026-12-24", est["folha_ponto_excluidos"])
+
+    def test_dois_computadores_ficam_iguais(self):
+        self.sync({"modo": "save", "chromebooks_overrides": {"SN1": {"status": "Devolvido"}}})
+        est = self.sync({"modo": "merge", "chromebooks_overrides": {}})
+        self.assertEqual(est["chromebooks_overrides"]["SN1"]["status"], "Devolvido")
+
+    def test_cardapio(self):
+        self.sync({"modo": "save", "cardapio_placar": {"days": [1]}})
+        est = self.sync({"modo": "merge", "cardapio_placar": {"days": [2]}})
+        self.assertEqual(est["cardapio_placar"]["days"], [1])
+
+    def test_congregado_js(self):
+        self.sync({"modo": "save", "tre_cfg": {"ano": 2027}})
+        st, t = self.pedir("GET", srv.CAMINHO_CONGREGADO_JS)
+        self.assertEqual(st, 200)
+        self.assertIn('"ano": 2027', t)
+
+
+class TestAlunos(Base):
+    def test_bd_js_vem_do_banco(self):
+        st, t = self.pedir("GET", srv.CAMINHO_BD_JS)
+        self.assertEqual(st, 200)
+        globais = srv.ler_globais_js(t)
+        self.assertEqual([a["nome"] for a in globais["BD_CEDOM_2026"]], ["ANA TESTE", "BRUNO TESTE"])
+        self.assertEqual(globais["BD_SERVIDORES_CEDOM_2026"][0]["nome"], "SERV")
+        self.assertEqual(globais["BD_VERSOES_ALUNOS"], {"1": 1, "2": 1})
+
+    def test_editar_e_auditar(self):
+        st, t = self.pedir("PUT", "/api/alunos/1", {"campos": {"nome": "ANA EDITADA", "atendimento_aee": True}, "versao": 1})
+        self.assertEqual(st, 200, t)
+        self.assertEqual(json.loads(t)["versao"], 2)
+        _, js = self.pedir("GET", srv.CAMINHO_BD_JS)
+        aluno = srv.ler_globais_js(js)["BD_CEDOM_2026"][0]
+        self.assertEqual((aluno["nome"], aluno["atendimento_aee"]), ("ANA EDITADA", True))
+        con = srv.conectar(self.bd)
+        usuario, antes, depois = con.execute(
+            "SELECT usuario, antes, depois FROM auditoria WHERE acao='editar_aluno'").fetchone()
+        con.close()
+        self.assertEqual(usuario, "usuario")
+        self.assertEqual(json.loads(antes)["nome"], "ANA TESTE")
+        self.assertEqual(json.loads(depois)["nome"], "ANA EDITADA")
+
+    def test_conflito_de_versao(self):
+        self.pedir("PUT", "/api/alunos/1", {"campos": {"nome": "PRIMEIRA"}, "versao": 1})
+        st, _ = self.pedir("PUT", "/api/alunos/1", {"campos": {"nome": "SEGUNDA"}, "versao": 1})
+        self.assertEqual(st, 409)
+
+    def test_validacoes(self):
+        casos = [
+            {"campos": {"id": 5}},
+            {"campos": {"nome": ""}},
+            {"campos": {"nome": "<script>"}},
+            {"campos": {"cpf": "123"}},
+            {"campos": {"atendimento_aee": "sim"}},
+        ]
+        for corpo in casos:
+            st, _ = self.pedir("PUT", "/api/alunos/1", corpo)
+            self.assertEqual(st, 400, corpo)
+
+    def test_aluno_inexistente(self):
+        st, _ = self.pedir("PUT", "/api/alunos/999", {"campos": {"nome": "X"}})
+        self.assertEqual(st, 404)
+
+
+DESTINATARIO = "age1" + "q" * 58
+
+
+class TestLogin(Base):
+    def test_sem_sessao(self):
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS, token=None)
+        self.assertEqual(st, 401)
+        st, _ = self.pedir("POST", "/api/dados-congregados", {"modo": "merge"}, token="inventado")
+        self.assertEqual(st, 401)
+
+    def test_verificar_para_o_caddy(self):
+        st, _ = self.pedir("GET", "/api/auth/verificar")
+        self.assertEqual(st, 204)
+        st, _ = self.pedir("GET", "/api/auth/verificar", token=None,
+                           cabecalhos={"Accept": "text/html", "X-Forwarded-Uri": "/index.html"})
+        self.assertEqual(st, 302)
+        self.assertEqual(self.ultima.getheader("Location"), "/login.html?volta=%2Findex.html")
+        st, _ = self.pedir("GET", "/api/auth/verificar", token=None,
+                           cabecalhos={"Accept": "text/html", "X-Forwarded-Uri": "//malicioso.test/x"})
+        self.assertEqual(self.ultima.getheader("Location"), "/login.html?volta=%2F")
+        st, _ = self.pedir("GET", "/api/auth/verificar", token=None, cabecalhos={"Accept": "*/*"})
+        self.assertEqual(st, 401)
+
+    def test_senha_errada_e_login_inexistente_dao_a_mesma_resposta(self):
+        st1, t1 = self.pedir("POST", "/api/auth/login", {"login": "usuario", "senha": "errada-123456"}, token=None)
+        st2, t2 = self.pedir("POST", "/api/auth/login", {"login": "ninguem", "senha": "errada-123456"}, token=None)
+        self.assertEqual((st1, t1), (st2, t2))
+        self.assertEqual(st1, 401)
+
+    def test_bloqueio_apos_erros(self):
+        for _ in range(srv.FALHAS_MAX):
+            self.pedir("POST", "/api/auth/login", {"login": "usuario", "senha": "errada-123456"}, token=None)
+        st, _ = self.pedir("POST", "/api/auth/login", {"login": "usuario", "senha": SENHA}, token=None)
+        self.assertEqual(st, 429)
+
+    def test_login_ignora_maiusculas(self):
+        self.assertTrue(self.entrar("USUARIO"))
+
+    def test_sair_invalida_sessao(self):
+        st, _ = self.pedir("POST", "/api/auth/sair", {})
+        self.assertEqual(st, 204)
+        st, _ = self.pedir("GET", "/api/auth/eu")
+        self.assertEqual(st, 401)
+
+    def test_sessao_ociosa_expira(self):
+        con = srv.conectar(self.bd)
+        con.execute("UPDATE sessoes SET ultimo_uso = ultimo_uso - ?", (srv.SESSAO_OCIOSA + 10,))
+        con.close()
+        st, _ = self.pedir("GET", "/api/auth/eu")
+        self.assertEqual(st, 401)
+
+    def test_usuario_desativado_perde_acesso(self):
+        con = srv.conectar(self.bd)
+        con.execute("UPDATE usuarios SET ativo = 0")
+        con.close()
+        st, _ = self.pedir("GET", "/api/auth/eu")
+        self.assertEqual(st, 401)
+
+    def test_troca_obrigatoria_de_senha(self):
+        criar_com_senha(self.bd, "novo", "Novo", "secretaria", trocar=True)
+        tk = self.entrar("novo")
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS, token=tk)
+        self.assertEqual(st, 403)
+        st, _ = self.pedir("GET", "/api/auth/verificar", token=tk, cabecalhos={"Accept": "text/html"})
+        self.assertEqual(self.ultima.getheader("Location"), "/login.html?trocar=1")
+        outra = self.entrar("novo")
+        st, t = self.pedir("POST", "/api/auth/senha", {"atual": SENHA, "nova": "curta"}, token=tk)
+        self.assertEqual(st, 400, t)
+        st, t = self.pedir("POST", "/api/auth/senha", {"atual": SENHA, "nova": "minha-senha-nova-2026"}, token=tk)
+        self.assertEqual(st, 200, t)
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS, token=tk)
+        self.assertEqual(st, 200)
+        st, _ = self.pedir("GET", "/api/auth/eu", token=outra)  # a outra sessão caiu
+        self.assertEqual(st, 401)
+        self.assertTrue(self.entrar("novo", "minha-senha-nova-2026"))
+
+
+class TestLeitura(Base):
+    papel = "leitura"
+
+    def test_le_mas_nao_grava(self):
+        st, _ = self.pedir("GET", srv.CAMINHO_BD_JS)
+        self.assertEqual(st, 200)
+        est = self.sync({"modo": "merge", "tre_registros": [{"id": "77", "nome": "DO NAVEGADOR", "dias": []}]})
+        self.assertNotIn("77", [r["id"] for r in est["tre_registros"]])
+        st, _ = self.pedir("POST", "/api/dados-congregados", {"modo": "save", "tre_registros": []})
+        self.assertEqual(st, 403)
+        st, _ = self.pedir("PUT", "/api/alunos/1", {"campos": {"nome": "X"}})
+        self.assertEqual(st, 403)
+        con = srv.conectar(self.bd)
+        tre = json.loads(con.execute("SELECT valor FROM estado WHERE secao='tre_registros'").fetchone()[0])
+        con.close()
+        self.assertEqual([r["id"] for r in tre], ["10"])
+
+    def test_sem_administracao(self):
+        for metodo, caminho in (("GET", "/api/usuarios"), ("GET", "/api/auditoria")):
+            st, _ = self.pedir(metodo, caminho)
+            self.assertEqual(st, 403)
+
+
+class TestSecretaria(Base):
+    def test_sem_administracao(self):
+        st, _ = self.pedir("GET", "/api/usuarios")
+        self.assertEqual(st, 403)
+        st, _ = self.pedir("POST", "/api/usuarios", {"login": "x", "nome": "X", "papel": "direcao"})
+        self.assertEqual(st, 403)
+
+    def test_eu(self):
+        st, t = self.pedir("GET", "/api/auth/eu")
+        eu = json.loads(t)
+        self.assertEqual((eu["papel"], eu["permissoes"]), ("secretaria", ["editar", "ver_notas"]))
+        self.assertNotIn("_token_hash", eu)
+
+
+class TestDirecao(Base):
+    papel = "direcao"
+
+    def test_gerencia_usuarios(self):
+        st, t = self.pedir("POST", "/api/usuarios", {"login": "Maria", "nome": "Maria", "papel": "leitura"})
+        self.assertEqual(st, 201, t)
+        temp = json.loads(t)["senha_temporaria"]
+        self.assertGreaterEqual(len(temp), 12)
+        self.assertTrue(self.entrar("maria", temp))
+        st, t = self.pedir("POST", "/api/usuarios", {"login": "maria", "nome": "Outra", "papel": "leitura"})
+        self.assertEqual(st, 409)
+        st, t = self.pedir("PUT", "/api/usuarios/maria", {"papel": "secretaria", "resetar_senha": True})
+        self.assertEqual(st, 200, t)
+        st, t = self.pedir("GET", "/api/usuarios")
+        maria = [x for x in json.loads(t)["usuarios"] if x["login"] == "maria"][0]
+        self.assertEqual((maria["papel"], maria["trocar_senha"]), ("secretaria", True))
+        self.assertNotIn("senha_hash", t)
+        st, t = self.pedir("GET", "/api/auditoria")
+        acoes = [e["acao"] for e in json.loads(t)["eventos"]]
+        self.assertIn("criar_usuario", acoes)
+        self.assertIn("alterar_usuario", acoes)
+
+    def test_nao_se_tranca_para_fora(self):
+        st, _ = self.pedir("PUT", "/api/usuarios/usuario", {"ativo": False})
+        self.assertEqual(st, 400)
+        st, _ = self.pedir("PUT", "/api/usuarios/usuario", {"papel": "leitura"})
+        self.assertEqual(st, 400)
+
+    def test_papel_invalido(self):
+        st, _ = self.pedir("POST", "/api/usuarios", {"login": "y", "nome": "Y", "papel": "admin"})
+        self.assertEqual(st, 400)
+
+
+class TestSenha(unittest.TestCase):
+    def test_hash_e_conferencia(self):
+        h = srv.hash_senha("abc")
+        self.assertTrue(h.startswith("scrypt$"))
+        self.assertTrue(srv.conferir_senha("abc", h))
+        self.assertFalse(srv.conferir_senha("abd", h))
+        self.assertNotEqual(srv.hash_senha("abc"), h)  # sal diferente
+        self.assertFalse(srv.conferir_senha("abc", "lixo"))
+
+
+class TestBackup(Base):
+    def setUp(self):
+        super().setUp()
+        # "age" falso: grava um cabeçalho + o arquivo, para conferir o que seria cifrado
+        self.chamadas = []
+
+        def falso(origem, destino, destinatario):
+            self.chamadas.append(destinatario)
+            with open(origem, "rb") as o, open(destino, "wb") as d:
+                d.write(b"CIFRADO\n" + o.read())
+
+        self.original = srv.criptografar
+        srv.criptografar = falso
+
+    def tearDown(self):
+        srv.criptografar = self.original
+        super().tearDown()
+
+    def test_backup_diario_unico_e_so_cifrado(self):
+        pasta = os.path.join(self.tmp.name, "backups")
+        feito = srv.fazer_backup(self.bd, pasta, DESTINATARIO)
+        self.assertTrue(feito.endswith(".db.age"))
+        self.assertIsNone(srv.fazer_backup(self.bd, pasta, DESTINATARIO))
+        self.assertEqual(os.listdir(pasta), [os.path.basename(feito)])  # nenhuma cópia em claro sobrou
+        self.assertEqual(self.chamadas, [DESTINATARIO])
+        with open(feito, "rb") as f:
+            self.assertEqual(f.readline(), b"CIFRADO\n")
+            claro = os.path.join(self.tmp.name, "restaurado.db")
+            with open(claro, "wb") as g:
+                g.write(f.read())
+        copia = srv.conectar(claro)
+        self.assertEqual(copia.execute("SELECT COUNT(*) FROM registros WHERE tabela='alunos'").fetchone()[0], 2)
+        copia.close()
+
+    def test_falha_na_cifra_nao_deixa_copia_em_claro(self):
+        def quebra(origem, destino, destinatario):
+            raise RuntimeError("age falhou")
+
+        srv.criptografar = quebra
+        pasta = os.path.join(self.tmp.name, "backups")
+        with self.assertRaises(RuntimeError):
+            srv.fazer_backup(self.bd, pasta, DESTINATARIO)
+        self.assertEqual(os.listdir(pasta), [])
+
+    def test_chave_invalida(self):
+        with self.assertRaises(ValueError):
+            srv.fazer_backup(self.bd, os.path.join(self.tmp.name, "b"), "AGE-SECRET-KEY-1XYZ")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestDashboard(Base):
+    """Rotas /api/dashboard/*: notas por aluno só para secretaria/direção (decisão de 15/12/2026)."""
+
+    def setUp(self):
+        super().setUp()
+        import test_avaliacoes as ta
+        con = srv.conectar(self.bd)
+        dados = ta.dados_dashboard()
+        dados["anualData"][0]["allStudents"].append(ta.aluno("Ana Teste"))
+        srv.avaliacoes.importar_dados(con, dados, 2026, "teste.html")
+        con.close()
+
+    def test_dados_nominais_para_secretaria(self):
+        st, t = self.pedir("GET", "/api/dashboard/dados")
+        self.assertEqual(st, 200, t)
+        d = json.loads(t)
+        self.assertTrue(d["meta"]["nominal"])
+        ana = [a for a in d["anualData"][0]["allStudents"] if a["name"] == "Ana Teste"][0]
+        self.assertEqual(ana["alunoId"], "1")
+        self.assertNotIn("cpf", t)
+        self.assertEqual(self.ultima.getheader("Cache-Control"), "no-store, private")
+
+    def test_leitura_ve_so_agregados(self):
+        criar_com_senha(self.bd, "leitor", "Leitor", "leitura")
+        tk = self.entrar("leitor")
+        st, t = self.pedir("GET", "/api/dashboard/dados", token=tk)
+        self.assertEqual(st, 200, t)
+        self.assertNotIn("Ana", t)
+        self.assertFalse(json.loads(t)["meta"]["nominal"])
+        for rota in ("/api/dashboard/pauta", "/api/dashboard/anotacoes", "/api/dashboard/divergencias"):
+            self.assertEqual(self.pedir("GET", rota, token=tk)[0], 403, rota)
+        st, _ = self.pedir("POST", "/api/dashboard/pauta", {"turma": "6A", "nome": "X", "registro": {"data": "2026-12-01"}}, token=tk)
+        self.assertEqual(st, 403)
+
+    def test_sem_sessao_e_sem_segredo(self):
+        self.assertEqual(self.pedir("GET", "/api/dashboard/dados", token=None)[0], 401)
+        self.assertEqual(self.pedir("GET", "/api/dashboard/dados", segredo=None)[0], 403)
+
+    def test_pauta_crud_e_csrf(self):
+        reg = {"data": "2026-12-01", "periodo": "4º Bimestre", "situacoes": ["Frequência"], "encaminhamento": "Busca ativa",
+               "responsavel": "Coord", "prazo": "", "obs": "ok"}
+        st, _ = self.pedir("POST", "/api/dashboard/pauta", {"turma": "6A", "nome": "Ana Souza", "registro": reg}, origem="https://mal.test")
+        self.assertEqual(st, 403)
+        st, t = self.pedir("POST", "/api/dashboard/pauta", {"turma": "6A", "nome": "Ana Souza", "registro": reg})
+        self.assertEqual(st, 201, t)
+        rid = json.loads(t)["registro"]["id"]
+        st, t = self.pedir("GET", "/api/dashboard/pauta")
+        self.assertEqual(json.loads(t)["pauta"]["6A"]["Ana Souza"][0]["id"], rid)
+        self.assertEqual(self.pedir("DELETE", f"/api/dashboard/pauta/{rid}", origem="https://mal.test")[0], 403)
+        st, t = self.pedir("DELETE", f"/api/dashboard/pauta/{rid}")
+        self.assertEqual(st, 200, t)
+        self.assertEqual(json.loads(self.pedir("GET", "/api/dashboard/pauta")[1])["pauta"], {})
+        self.assertEqual(self.pedir("DELETE", f"/api/dashboard/pauta/{rid}")[0], 404)
+        st, _ = self.pedir("POST", "/api/dashboard/pauta", {"turma": "6A", "nome": "Ana", "registro": {**reg, "obs": "<script>"}})
+        self.assertEqual(st, 400)
+
+    def test_migrar_e_anotacoes(self):
+        pauta = {"6A": {"Ana Souza": [{"id": 1, "data": "2026-11-01", "periodo": "3º", "situacoes": [], "encaminhamento": "", "obs": "a"}]}}
+        st, t = self.pedir("POST", "/api/dashboard/pauta/migrar", {"pauta": pauta})
+        self.assertEqual((st, json.loads(t)), (200, {"inseridos": 1, "ignorados": 0}))
+        st, t = self.pedir("PUT", "/api/dashboard/anotacoes", {"chave": "B3:6A", "texto": "plano", "versao": None})
+        self.assertEqual((st, json.loads(t)["versao"]), (200, 1))
+        self.assertEqual(self.pedir("PUT", "/api/dashboard/anotacoes", {"chave": "B3:6A", "texto": "x", "versao": None})[0], 409)
+        st, t = self.pedir("GET", "/api/dashboard/anotacoes")
+        self.assertEqual(json.loads(t)["anotacoes"]["B3:6A"]["texto"], "plano")
+
+    def test_divergencias_e_vinculo_manual(self):
+        st, t = self.pedir("GET", "/api/dashboard/divergencias")
+        self.assertEqual(st, 200, t)
+        d = json.loads(t)
+        sem_par = [x for x in d["divergencias"] if x["tipo"] == "SEM_PAR"]
+        self.assertTrue(sem_par)
+        sid = sem_par[0]["aluno_sige_id"]
+        st, t = self.pedir("PUT", f"/api/dashboard/vinculos/{sid}", {"aluno_id": "2"})
+        self.assertEqual(st, 200, t)
+        d2 = json.loads(self.pedir("GET", "/api/dashboard/divergencias")[1])
+        self.assertNotIn(sid, [x["aluno_sige_id"] for x in d2["divergencias"] if x["tipo"] == "SEM_PAR"])
+        self.assertEqual(self.pedir("PUT", f"/api/dashboard/vinculos/{sid}", {"aluno_id": "<x>"})[0], 400)
+
+    def test_sem_importacao(self):
+        con = srv.conectar(self.bd)
+        for t in ("avaliacoes_notas", "avaliacoes_alunos", "avaliacoes_turmas", "avaliacoes_divergencias", "avaliacoes_importacoes"):
+            con.execute(f"DELETE FROM {t}")
+        con.close()
+        self.assertEqual(self.pedir("GET", "/api/dashboard/dados")[0], 404)
+
+
+class TestTempoDeSessao(Base):
+    """Expiração por inatividade (15 min) e cookie que acaba ao fechar o navegador (pedido de 15/12/2026)."""
+
+    def recuar(self, segundos):
+        con = srv.conectar(self.bd)
+        con.execute("UPDATE sessoes SET ultimo_uso = ultimo_uso - ?", (segundos,))
+        con.close()
+
+    def test_quinze_minutos(self):
+        self.assertEqual(srv.SESSAO_OCIOSA, 15 * 60)
+
+    def test_cookie_de_sessao_do_navegador(self):
+        self.pedir("POST", "/api/auth/login", {"login": "usuario", "senha": SENHA}, token=None)
+        cookie = self.ultima.getheader("Set-Cookie")
+        self.assertNotIn("Max-Age", cookie)
+        self.assertNotIn("Expires", cookie)
+
+    def test_tempo_nao_renova(self):
+        self.recuar(5 * 60)
+        st, t = self.pedir("GET", "/api/auth/tempo")
+        self.assertEqual(st, 200, t)
+        r1 = json.loads(t)["restante"]
+        self.assertTrue(9 * 60 <= r1 <= 10 * 60 + 1, r1)
+        r2 = json.loads(self.pedir("GET", "/api/auth/tempo")[1])["restante"]
+        self.assertLessEqual(r2, r1)
+        self.assertEqual(json.loads(t)["ociosa"], 15 * 60)
+
+    def test_renovar_volta_ao_inicio(self):
+        self.recuar(10 * 60)
+        st, t = self.pedir("POST", "/api/auth/renovar", {})
+        self.assertEqual(st, 200, t)
+        self.assertGreaterEqual(json.loads(t)["restante"], 15 * 60 - 2)
+        self.assertEqual(self.pedir("POST", "/api/auth/renovar", {}, origem="https://mal.test")[0], 403)
+
+    def test_tempo_sem_sessao_ou_expirada(self):
+        self.assertEqual(self.pedir("GET", "/api/auth/tempo", token=None)[0], 401)
+        self.recuar(15 * 60 + 5)
+        self.assertEqual(self.pedir("GET", "/api/auth/tempo")[0], 401)
+        self.assertEqual(self.pedir("POST", "/api/auth/renovar", {})[0], 401)
+
+
+class TestSaude(Base):
+    def test_saude_exige_login(self):
+        st, t = self.pedir("GET", "/api/saude", token=None)
+        self.assertEqual(st, 401)
+        self.assertNotIn("alunos", t)
+        st, t = self.pedir("GET", "/api/saude")
+        self.assertEqual((st, json.loads(t)["alunos"]), (200, 2))

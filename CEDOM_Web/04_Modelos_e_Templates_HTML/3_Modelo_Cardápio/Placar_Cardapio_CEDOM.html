@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placar Eletrônico e Editor de Cardápio - CEDOM</title>
+    <!-- Fontes arredondadas estilo Frankfurter / Bubble para uso online + fallback local -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@700&family=Nunito:wght@900&display=swap" rel="stylesheet">
+    <!-- Barra de Navegação Global CEDOM -->
+    <script src="../../nav_cedom.js"></script>
+    <!-- Base64 da imagem limpa para permitir exportação PNG 1920x1080 mesmo abrindo via file:// -->
+    <script src="fundo_cardapio_data.js"></script>
+    <style>
+        :root {
+            --bg-dark: #fafaf9;
+            --panel-bg: #ffffff;
+            --panel-border: #e7e5e4;
+            --text-main: #1c1917;
+            --text-muted: #78716c;
+            --accent: #15803d;
+            --accent-hover: #166534;
+            --day-color: #0B6D2E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .icon {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* BARRA SUPERIOR DE CONTROLE */
+        .top-toolbar {
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 11.5px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* SELETOR DE DIAS DA SEMANA */
+        .day-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            background: #fafaf9;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+        }
+
+        .day-btn {
+            border: 1px solid transparent;
+            background: transparent;
+            color: #44403c;
+            font-weight: 500;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .day-btn:hover {
+            background: #f5f5f4;
+            color: var(--text-main);
+        }
+
+        .day-btn.active {
+            background: #ffffff;
+            color: var(--text-main);
+            font-weight: 600;
+            border-color: var(--btn-color, var(--accent));
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        /* BOTÕES DE AÇÃO */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--panel-border);
+            background: #ffffff;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 12.5px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s, border-color 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #f5f5f4;
+            border-color: #d6d3d1;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-tv {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .btn-tv:hover {
+            background: #dcfce7;
+        }
+
+        .btn-amber {
+            background: #ffffff;
+            border-color: var(--panel-border);
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .btn-amber:hover {
+            background: #f5f5f4;
+            border-color: #d6d3d1;
+        }
+
+        /* LAYOUT PRINCIPAL: PALCO + BARRA LATERAL */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            position: relative;
+        }
+
+        /* ÁREA DO PALCO 16:9 */
+        .stage-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--bg-dark);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .stage-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1360px;
+            aspect-ratio: 16 / 9;
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        #cardapioCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* ZONAS INTERATIVAS DE CLIQUE SOBRE O CANVAS PARA EDIÇÃO DIRETA */
+        .interactive-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .click-zone {
+            position: absolute;
+            left: 12%;
+            width: 76%;
+            border-radius: 16px;
+            border: 2px dashed transparent;
+            pointer-events: auto;
+            cursor: text;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .click-zone:hover {
+            border-color: rgba(28, 25, 23, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .click-zone .zone-hint {
+            opacity: 0;
+            position: absolute;
+            top: -26px;
+            right: 12px;
+            background: rgba(28, 25, 23, 0.88);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 6px;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .click-zone:hover .zone-hint {
+            opacity: 1;
+        }
+
+        #zoneTitle {
+            top: 12.5%;
+            height: 20.5%;
+        }
+
+        #zoneDay {
+            top: 39.5%;
+            height: 18%;
+        }
+
+        #zoneDish {
+            top: 63.5%;
+            height: 28.5%;
+        }
+
+        /* DICA ABAIXO DO PALCO */
+        .stage-footer-bar {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1360px;
+            font-size: 12px;
+            color: var(--text-muted);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid var(--panel-border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* PAINEL LATERAL DE EDIÇÃO */
+        .side-editor {
+            width: 360px;
+            background: var(--panel-bg);
+            border-left: 1px solid var(--panel-border);
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: margin-right 0.25s ease;
+        }
+
+        .side-editor.collapsed {
+            display: none;
+        }
+
+        .panel-card {
+            background: #fafaf9;
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .panel-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            color: var(--text-main);
+            padding: 7px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 68px;
+            line-height: 1.35;
+            font-weight: 500;
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-input {
+            width: 40px;
+            height: 32px;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            background: #ffffff;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .preset-swatches {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .swatch-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1.5px solid rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: transform 0.12s;
+        }
+
+        .swatch-btn:hover {
+            transform: scale(1.12);
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* MODAL DE EDIÇÃO DA SEMANA INTEIRA */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 25, 23, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 14px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .week-row {
+            display: grid;
+            grid-template-columns: 155px 1fr 54px;
+            gap: 10px;
+            align-items: center;
+            background: #fafaf9;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+        }
+
+        .week-day-badge {
+            font-weight: 600;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .modal-footer {
+            padding: 12px 20px;
+            background: #fafaf9;
+            border-top: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* MODO PLACAR ELETRÔNICO / TELA CHEIA */
+        body.tv-mode #cedom-global-nav,
+        body.tv-mode .top-toolbar,
+        body.tv-mode .side-editor,
+        body.tv-mode .stage-footer-bar,
+        body.tv-mode .interactive-overlay {
+            display: none !important;
+        }
+
+        body.tv-mode {
+            padding-top: 0 !important;
+            background: #000 !important;
+            overflow: hidden !important;
+        }
+
+        body.tv-mode .stage-container {
+            padding: 0 !important;
+            background: #000 !important;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        body.tv-mode .stage-wrapper {
+            max-width: 100vw;
+            max-height: 100vh;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        body.tv-mode #cardapioCanvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            cursor: none;
+        }
+
+        /* BARRA FLUTUANTE DISCRETA EM TELA CHEIA AO MOVER O MOUSE OU TOCAR NA TELA */
+        .tv-floating-controls {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: calc(100vw - 16px);
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 999px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.3s ease;
+        }
+
+        body.tv-mode.show-tv-ui .tv-floating-controls {
+            display: flex;
+        }
+
+        body.tv-mode.show-tv-ui #cardapioCanvas {
+            cursor: default;
+        }
+
+        /* IMPRESSÃO A4 PAISAGEM */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0;
+            }
+            body {
+                background: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #cedom-global-nav,
+            .top-toolbar,
+            .side-editor,
+            .stage-footer-bar,
+            .tv-floating-controls,
+            .interactive-overlay,
+            .modal-backdrop {
+                display: none !important;
+            }
+            .stage-container {
+                padding: 0 !important;
+                background: #fff !important;
+                width: 100vw !important;
+                height: 100vh !important;
+            }
+            .stage-wrapper {
+                max-width: 100vw !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            #cardapioCanvas {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain !important;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .side-editor {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid var(--panel-border);
+            }
+            .week-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+        @media screen and (max-width: 768px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+            select,
+            textarea,
+            .form-input,
+            .form-textarea,
+            .form-select {
+                font-size: 16px;
+            }
+
+            button,
+            .btn,
+            .day-btn {
+                min-height: 44px;
+            }
+
+            /* Controles flutuantes do Modo TV adaptados para tela estreita */
+            .tv-floating-controls {
+                bottom: 12px;
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                max-width: calc(100vw - 16px);
+                padding: 10px 12px;
+                border-radius: 16px;
+                gap: 8px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .tv-floating-controls .btn {
+                min-height: 44px;
+            }
+
+            .swatch-btn {
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            input[type="checkbox"],
+            input[type="radio"],
+            .checkbox-row input[type="checkbox"],
+            .checkbox-row input[type="radio"] {
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+        <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+        <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+        <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+
+    <!-- BARRA DE FERRAMENTAS SUPERIOR -->
+    <header class="top-toolbar">
+        <div class="brand-area">
+            <div class="brand-badge"><svg class="icon"><use href="#i-tv"/></svg> CEDOM</div>
+            <div>
+                <div class="brand-title">Placar Eletrônico &amp; Editor de Cardápio</div>
+                <div class="brand-subtitle">Visual original 1920x1080 • Modo TV / Telão e Exportação PNG</div>
+            </div>
+        </div>
+
+        <!-- ABAS DOS 5 DIAS DA SEMANA -->
+        <div class="day-tabs" id="dayTabs">
+            <button class="day-btn active" data-day="0" style="--btn-color: #0B6D2E;" onclick="selectDay(0)">
+                <span class="color-dot" style="background:#0B6D2E;"></span> 1. SEGUNDA
+            </button>
+            <button class="day-btn" data-day="1" style="--btn-color: #EBDC0B;" onclick="selectDay(1)">
+                <span class="color-dot" style="background:#EBDC0B;"></span> 2. TERÇA
+            </button>
+            <button class="day-btn" data-day="2" style="--btn-color: #78D072;" onclick="selectDay(2)">
+                <span class="color-dot" style="background:#78D072;"></span> 3. QUARTA
+            </button>
+            <button class="day-btn" data-day="3" style="--btn-color: #096666;" onclick="selectDay(3)">
+                <span class="color-dot" style="background:#096666;"></span> 4. QUINTA
+            </button>
+            <button class="day-btn" data-day="4" style="--btn-color: #7F8FC2;" onclick="selectDay(4)">
+                <span class="color-dot" style="background:#7F8FC2;"></span> 5. SEXTA
+            </button>
+            <button class="day-btn" id="btnAutoToday" onclick="selectTodayAuto()" title="Seleciona automaticamente o dia da semana de hoje">
+                <svg class="icon"><use href="#i-calendar"/></svg> Hoje
+            </button>
+        </div>
+
+        <!-- AÇÕES RÁPIDAS -->
+        <div class="action-group">
+            <button class="btn btn-amber" onclick="openWeekModal()" title="Editar os pratos de Segunda a Sexta em uma única tela">
+                <svg class="icon"><use href="#i-calendar"/></svg> Cardápio da Semana
+            </button>
+            <button class="btn btn-tv" onclick="enterTvMode()" title="Abrir em Tela Cheia para TV, Monitor ou Projetor">
+                <svg class="icon"><use href="#i-tv"/></svg> Modo Placar / Telão
+            </button>
+            <button class="btn btn-primary" onclick="downloadCurrentPNG()" title="Baixar imagem PNG em alta resolução (1920x1080)">
+                <svg class="icon"><use href="#i-download"/></svg> Baixar PNG
+            </button>
+            <button class="btn" id="btnDownloadZip" onclick="downloadAllFiveAsZip()" title="Baixar automaticamente os 5 arquivos PNG da semana (1.SEGUNDA a 5.SEXTA)">
+                <svg class="icon"><use href="#i-box"/></svg> Baixar 5 Dias
+            </button>
+            <button class="btn" onclick="window.print()" title="Imprimir o cardápio atual em folha A4 Paisagem">
+                <svg class="icon"><use href="#i-print"/></svg> Imprimir
+            </button>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="workspace">
+        <!-- PALCO 1920x1080 -->
+        <section class="stage-container">
+            <div class="stage-wrapper" id="stageWrapper">
+                <canvas id="cardapioCanvas" width="1920" height="1080"></canvas>
+
+                <!-- Zonas clicáveis para edição rápida direto na imagem -->
+                <div class="interactive-overlay">
+                    <div class="click-zone" id="zoneTitle" onclick="focusField('inputTitle')" title="Clique para editar o título">
+                        <span class="zone-hint">Clique para editar o Título</span>
+                    </div>
+                    <div class="click-zone" id="zoneDay" onclick="focusField('inputDayName')" title="Clique para editar o Dia da Semana">
+                        <span class="zone-hint">Clique para editar o Dia da Semana</span>
+                    </div>
+                    <div class="click-zone" id="zoneDish" onclick="focusField('inputDish')" title="Clique para editar o Prato do Dia">
+                        <span class="zone-hint">Clique para editar o Cardápio do Dia</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-footer-bar">
+                <div class="status-pill">
+                    <span>Dica: Clique em qualquer texto na imagem ou use o painel à direita para alterar o cardápio.</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <span class="status-pill" id="autosaveStatus">Salvo automaticamente neste navegador</span>
+                    <button class="btn" style="padding:4px 10px; font-size:11.5px;" onclick="toggleSideEditor()">
+                        <svg class="icon"><use href="#i-settings"/></svg> Mostrar/Ocultar Painel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL LATERAL DE EDIÇÃO DO DIA SELECIONADO -->
+        <aside class="side-editor" id="sideEditor">
+            <!-- CARD 1: TEXTOS DO DIA -->
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><svg class="icon"><use href="#i-edit"/></svg> Editar Textos do Slide</span>
+                    <span id="currentDayIndicator" style="color:var(--accent); font-size:11.5px;">1. SEGUNDA</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputDish">
+                        <span>Prato / Cardápio do Dia</span>
+                        <span style="color:var(--text-muted); font-weight:400;">(Use Enter p/ 2 linhas)</span>
+                    </label>
+                    <textarea id="inputDish" class="form-textarea" rows="3" placeholder="Digite o prato do dia..." oninput="onFieldEdit()"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputDayName">Dia da Semana (Linha Central)</label>
+                    <input type="text" id="inputDayName" class="form-input" placeholder="Ex: SEGUNDA-FEIRA" oninput="onFieldEdit()">
+                </div>
+
+                <div class="form-group">
+                    <label for="inputTitle">Título Superior</label>
+                    <input type="text" id="inputTitle" class="form-input" placeholder="Cardápio" oninput="onFieldEdit()">
+                </div>
+            </div>
+
+            <!-- CARD 2: COR E TIPOGRAFIA -->
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><svg class="icon"><use href="#i-settings"/></svg> Cor e Estilo das Letras</span>
+                    <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="resetCurrentDayStyle()" title="Voltar cor e tamanho padrão deste dia">Padrão do Dia</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Cor do Contorno (Paleta Oficial CEDOM)</label>
+                    <div class="color-row">
+                        <input type="color" id="inputColor" class="color-picker-input" oninput="onFieldEdit()">
+                        <input type="text" id="inputColorHex" class="form-input" style="width:95px; font-family:monospace; text-transform:uppercase;" oninput="onHexInput()">
+                        <div class="preset-swatches">
+                            <button class="swatch-btn" style="background:#0B6D2E;" title="Segunda (#0B6D2E)" onclick="setThemeColor('#0B6D2E')"></button>
+                            <button class="swatch-btn" style="background:#EBDC0B;" title="Terça (#EBDC0B)" onclick="setThemeColor('#EBDC0B')"></button>
+                            <button class="swatch-btn" style="background:#78D072;" title="Quarta (#78D072)" onclick="setThemeColor('#78D072')"></button>
+                            <button class="swatch-btn" style="background:#096666;" title="Quinta (#096666)" onclick="setThemeColor('#096666')"></button>
+                            <button class="swatch-btn" style="background:#7F8FC2;" title="Sexta (#7F8FC2)" onclick="setThemeColor('#7F8FC2')"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputDishScale">
+                        <span>Tamanho da Letra do Prato</span>
+                        <span id="dishScaleVal">90 px</span>
+                    </label>
+                    <div class="range-row">
+                        <input type="range" id="inputDishScale" min="54" max="130" step="2" value="90" oninput="onFieldEdit()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputStrokeWidth">
+                        <span>Espessura da Borda Colorida</span>
+                        <span id="strokeWidthVal">38 px</span>
+                    </label>
+                    <div class="range-row">
+                        <input type="range" id="inputStrokeWidth" min="20" max="54" step="2" value="38" oninput="onFieldEdit()">
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="chkInnerHighlight" checked onchange="onFieldEdit()">
+                    <span>Recorte de brilho interno nas letras (Estilo Original)</span>
+                </label>
+            </div>
+
+            <!-- CARD 3: OPÇÕES DO PLACAR ELETRÔNICO / TV -->
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><svg class="icon"><use href="#i-tv"/></svg> Opções do Placar Eletrônico (TV)</span>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="chkShowClock" onchange="onTvSettingsChange()">
+                    <span>Exibir Relógio Digital e Data no canto superior</span>
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="chkCarousel" onchange="onTvSettingsChange()">
+                    <span>Rotação Automática (Carrossel Semanal na TV)</span>
+                </label>
+
+                <div class="form-group" id="carouselIntervalGroup" style="display:none;">
+                    <label for="selectInterval">Tempo de exibição de cada dia no Telão</label>
+                    <select id="selectInterval" class="form-select" onchange="onTvSettingsChange()">
+                        <option value="6000">A cada 6 segundos</option>
+                        <option value="10000" selected>A cada 10 segundos</option>
+                        <option value="15000">A cada 15 segundos</option>
+                        <option value="30000">A cada 30 segundos</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <button class="btn" style="flex:1; justify-content:center;" onclick="restoreAllDefaults()">
+                        <svg class="icon"><use href="#i-refresh"/></svg> Restaurar Cardápio Original
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- CONTROLES FLUTUANTES DO MODO TV / TELA CHEIA -->
+    <div class="tv-floating-controls">
+        <button class="btn" onclick="prevDay()"><svg class="icon"><use href="#i-arrow-left"/></svg> Dia Anterior</button>
+        <span id="tvFloatingLabel" style="font-weight:700; font-size:13px; padding:0 8px; color:#34d399;">SEGUNDA-FEIRA</span>
+        <button class="btn" onclick="nextDay()">Próximo Dia <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+        <button class="btn" id="btnTvCarouselToggle" onclick="toggleCarouselQuick()">Carrossel: OFF</button>
+        <button class="btn btn-amber" onclick="exitTvMode()"><svg class="icon"><use href="#i-x"/></svg> Sair da Tela Cheia (ESC)</button>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO RÁPIDA DA SEMANA INTEIRA -->
+    <div class="modal-backdrop" id="weekModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2><svg class="icon"><use href="#i-calendar"/></svg> Planejamento Semanal do Cardápio (Segunda a Sexta)</h2>
+                <button class="btn" onclick="closeWeekModal()"><svg class="icon"><use href="#i-x"/></svg> Fechar</button>
+            </div>
+            <div class="modal-body" id="weekModalBody">
+                <!-- Preenchido via JS -->
+            </div>
+            <div class="modal-footer">
+                <div style="display:flex; gap:8px;">
+                    <button class="btn" onclick="restoreAllDefaults()"><svg class="icon"><use href="#i-refresh"/></svg> Restaurar Originais da Escola</button>
+                    <button class="btn" onclick="syncWeekModalToState(); downloadAllFiveAsZip();"><svg class="icon"><use href="#i-box"/></svg> Baixar Todos os 5 PNGs</button>
+                </div>
+                <button class="btn btn-primary" onclick="saveWeekModal()"><svg class="icon"><use href="#i-check"/></svg> Concluir e Atualizar Placar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DADOS ORIGINAIS EXTRAÍDOS FIELMENTE DOS 5 MODELOS PNG DO CEDOM
+        // =========================================================================
+        const DEFAULT_DAYS = [
+            {
+                id: 0,
+                fileName: "1.SEGUNDA-FEIRA.png",
+                shortLabel: "1. SEGUNDA",
+                title: "Cardápio",
+                dayName: "SEGUNDA-FEIRA",
+                dish: "Macarrão com Feijão e Carne\nMoída + Suco",
+                color: "#0B6D2E",
+                dishFontSize: 90,
+                strokeWidth: 38
+            },
+            {
+                id: 1,
+                fileName: "2.TERÇA-FEIRA.png",
+                shortLabel: "2. TERÇA",
+                title: "Cardápio",
+                dayName: "TERÇA-FEIRA",
+                dish: "Arroz Biro Biro + Salada + Suco",
+                color: "#EBDC0B",
+                dishFontSize: 90,
+                strokeWidth: 38
+            },
+            {
+                id: 2,
+                fileName: "3.QUARTA-FEIRA.png",
+                shortLabel: "3. QUARTA",
+                title: "Cardápio",
+                dayName: "QUARTA-FEIRA",
+                dish: "Cuscuz com Carne Desfiada + Suco",
+                color: "#78D072",
+                dishFontSize: 88,
+                strokeWidth: 38
+            },
+            {
+                id: 3,
+                fileName: "4.QUINTA-FEIRA.png",
+                shortLabel: "4. QUINTA",
+                title: "Cardápio",
+                dayName: "QUINTA-FEIRA",
+                dish: "Arroz com Quibebe com Carne Suína\n+ Fruta",
+                color: "#096666",
+                dishFontSize: 88,
+                strokeWidth: 38
+            },
+            {
+                id: 4,
+                fileName: "5.SEXTA-FEIRA.png",
+                shortLabel: "5. SEXTA",
+                title: "Cardápio",
+                dayName: "SEXTA-FEIRA",
+                dish: "Galinhada Colorida",
+                color: "#7F8FC2",
+                dishFontSize: 92,
+                strokeWidth: 38
+            }
+        ];
+
+        const STORAGE_KEY = "cedom_placar_cardapio_v1";
+
+        let state = {
+            currentDayIndex: 0,
+            innerHighlight: true,
+            showClock: false,
+            carouselActive: false,
+            carouselIntervalMs: 10000,
+            days: JSON.parse(JSON.stringify(DEFAULT_DAYS))
+        };
+
+        let bgImage = new Image();
+        let bgLoaded = false;
+        let carouselTimer = null;
+        let clockTimer = null;
+        let tvUiHideTimer = null;
+
+        // Offscreen canvases reutilizados para o recorte interno ("Frankfurter Highlight")
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = 1920;
+        maskCanvas.height = 1080;
+        const maskCtx = maskCanvas.getContext("2d");
+
+        const shiftCanvas = document.createElement("canvas");
+        shiftCanvas.width = 1920;
+        shiftCanvas.height = 1080;
+        const shiftCtx = shiftCanvas.getContext("2d");
+
+        // =========================================================================
+        // INICIALIZAÇÃO
+        // =========================================================================
+        function initApp() {
+            loadSavedState();
+
+            // Carrega o fundo limpo (usa DataURI embutida se disponível para evitar bloqueio CORS em file://)
+            if (window.FUNDO_CARDAPIO_DATA_URI) {
+                bgImage.onload = () => {
+                    bgLoaded = true;
+                    renderCanvas();
+                };
+                bgImage.src = window.FUNDO_CARDAPIO_DATA_URI;
+            } else {
+                bgImage.onload = () => {
+                    bgLoaded = true;
+                    renderCanvas();
+                };
+                bgImage.src = "fundo_cardapio_limpo.png";
+            }
+
+            // Re-renderiza assim que as fontes web arredondadas terminarem de carregar
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    renderCanvas();
+                });
+            }
+
+            syncInputsFromState();
+            updateDayTabsUI();
+            renderCanvas();
+
+            // Atalhos de teclado (Setas para trocar o dia no Placar, F11/ESC para Tela Cheia)
+            window.addEventListener("keydown", (e) => {
+                const tag = document.activeElement ? document.activeElement.tagName : "";
+                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+                if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    nextDay();
+                } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    prevDay();
+                }
+            });
+
+            // Mostra barra flutuante ao mover o mouse ou tocar/clicar na tela no Modo TV
+            function showTvControls() {
+                if (!document.body.classList.contains("tv-mode")) return;
+                document.body.classList.add("show-tv-ui");
+                clearTimeout(tvUiHideTimer);
+                tvUiHideTimer = setTimeout(() => {
+                    document.body.classList.remove("show-tv-ui");
+                }, 2600);
+            }
+
+            window.addEventListener("mousemove", showTvControls);
+            window.addEventListener("touchstart", showTvControls, { passive: true });
+            window.addEventListener("pointerdown", showTvControls);
+            window.addEventListener("click", showTvControls);
+
+            document.addEventListener("fullscreenchange", () => {
+                if (!document.fullscreenElement && document.body.classList.contains("tv-mode")) {
+                    document.body.classList.remove("tv-mode", "show-tv-ui");
+                }
+            });
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.days) && parsed.days.length === 5) {
+                    state.days = parsed.days;
+                    state.innerHighlight = parsed.innerHighlight !== undefined ? parsed.innerHighlight : true;
+                    state.showClock = !!parsed.showClock;
+                    state.carouselIntervalMs = parsed.carouselIntervalMs || 10000;
+                    if (typeof parsed.currentDayIndex === "number" && parsed.currentDayIndex >= 0 && parsed.currentDayIndex < 5) {
+                        state.currentDayIndex = parsed.currentDayIndex;
+                    }
+                }
+            } catch (err) {
+                console.warn("Não foi possível ler estado salvo:", err);
+            }
+        }
+
+        function saveState() {
+            try {
+                const obj = {
+                    currentDayIndex: state.currentDayIndex,
+                    innerHighlight: state.innerHighlight,
+                    showClock: state.showClock,
+                    carouselIntervalMs: state.carouselIntervalMs,
+                    days: state.days
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+                if (window.CedomSync) {
+                    window.CedomSync.salvarNoServidor({ cardapio_placar: obj });
+                }
+                const pill = document.getElementById("autosaveStatus");
+                if (pill) {
+                    pill.textContent = "Alterações salvas automaticamente";
+                }
+            } catch (err) {
+                console.warn("Erro ao salvar no localStorage:", err);
+            }
+        }
+
+        // =========================================================================
+        // RENDERIZADOR CANVAS 1920x1080 COM EFEITO "FRANKFURTER HIGHLIGHT"
+        // =========================================================================
+        function getFontStack(weight, sizePx) {
+            return `${weight} ${sizePx}px "Fredoka", "Baloo 2", "Arial Rounded MT Bold", "Nunito", "Segoe UI Black", sans-serif`;
+        }
+
+        /**
+         * Desenha uma linha ou bloco de linhas com:
+         * 1. Contorno arredondado espesso na cor do dia
+         * 2. Preenchimento branco puro (#FFFFFF)
+         * 3. Brilho/recorte interno ("Frankfurter Highlight") na cor do dia
+         */
+        function drawFrankfurterTextBlock(ctx, lines, centerX, centerY, fontSize, lineHeight, themeColor, strokeWidth, withInnerHighlight) {
+            const fontSpec = getFontStack(700, fontSize);
+            ctx.save();
+            ctx.font = fontSpec;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            ctx.miterLimit = 2;
+
+            const totalHeight = (lines.length - 1) * lineHeight;
+            const startY = centerY - totalHeight / 2;
+
+            // 1. Borda externa colorida espessa
+            ctx.strokeStyle = themeColor;
+            ctx.lineWidth = strokeWidth;
+            for (let i = 0; i < lines.length; i++) {
+                const y = startY + i * lineHeight;
+                ctx.strokeText(lines[i], centerX, y);
+            }
+
+            // 2. Corpo interno branco puro (#FFFFFF)
+            ctx.fillStyle = "#FFFFFF";
+            for (let i = 0; i < lines.length; i++) {
+                const y = startY + i * lineHeight;
+                ctx.fillText(lines[i], centerX, y);
+            }
+
+            // 3. Recorte de brilho interno (Frankfurter Highlight) no interior superior-esquerdo de cada letra
+            if (withInnerHighlight) {
+                const pad = Math.ceil(fontSize * 1.2);
+                const topBound = Math.max(0, Math.floor(startY - pad));
+                const bottomBound = Math.min(1080, Math.ceil(startY + totalHeight + pad));
+                const bandH = Math.max(1, bottomBound - topBound);
+
+                // Limpa apenas a faixa vertical usada pelo bloco de texto
+                maskCtx.clearRect(0, topBound, 1920, bandH);
+                shiftCtx.clearRect(0, topBound, 1920, bandH);
+
+                maskCtx.save();
+                maskCtx.font = fontSpec;
+                maskCtx.textAlign = "center";
+                maskCtx.textBaseline = "middle";
+                maskCtx.lineJoin = "round";
+                maskCtx.lineCap = "round";
+
+                // 3a. Preenche o corpo da letra
+                maskCtx.globalCompositeOperation = "source-over";
+                maskCtx.fillStyle = themeColor;
+                for (let i = 0; i < lines.length; i++) {
+                    maskCtx.fillText(lines[i], centerX, startY + i * lineHeight);
+                }
+
+                // 3b. Erode a borda da letra com um traço vetorial suave para obter o núcleo interno
+                const insetStroke = Math.max(8, Math.round(fontSize * 0.115));
+                maskCtx.globalCompositeOperation = "destination-out";
+                maskCtx.lineWidth = insetStroke;
+                for (let i = 0; i < lines.length; i++) {
+                    maskCtx.strokeText(lines[i], centerX, startY + i * lineHeight);
+                }
+
+                // 3c. Copia o núcleo interno para shiftCanvas e subtrai deslocado para criar o filete interno
+                shiftCtx.globalCompositeOperation = "source-over";
+                shiftCtx.drawImage(maskCanvas, 0, topBound, 1920, bandH, 0, topBound, 1920, bandH);
+
+                const shiftX = Math.max(2.5, fontSize * 0.034);
+                const shiftY = Math.max(2.0, fontSize * 0.026);
+                maskCtx.globalCompositeOperation = "destination-out";
+                maskCtx.drawImage(shiftCanvas, 0, topBound, 1920, bandH, shiftX, topBound + shiftY, 1920, bandH);
+
+                // Também remove o miolo profundo caso a fonte seja muito larga
+                maskCtx.lineWidth = insetStroke + Math.max(6, Math.round(fontSize * 0.07));
+                for (let i = 0; i < lines.length; i++) {
+                    maskCtx.strokeText(lines[i], centerX, startY + i * lineHeight + shiftY * 0.4);
+                }
+                maskCtx.restore();
+
+                // 3d. Aplica o filete interno sobre o corpo branco das letras
+                ctx.drawImage(maskCanvas, 0, topBound, 1920, bandH, 0, topBound, 1920, bandH);
+            }
+
+            ctx.restore();
+        }
+
+        function renderSlideToCanvas(targetCanvas, dayObj, options = {}) {
+            const ctx = targetCanvas.getContext("2d");
+            ctx.clearRect(0, 0, 1920, 1080);
+
+            // 1. Fundo ilustrado original 1920x1080
+            if (bgLoaded) {
+                ctx.drawImage(bgImage, 0, 0, 1920, 1080);
+            } else {
+                ctx.fillStyle = "#f8fafc";
+                ctx.fillRect(0, 0, 1920, 1080);
+            }
+
+            const themeColor = dayObj.color || "#0B6D2E";
+            const strokeW = Number(dayObj.strokeWidth) || 38;
+            const useHighlight = options.innerHighlight !== undefined ? options.innerHighlight : state.innerHighlight;
+
+            // 2. Linha 1: Título ("Cardápio") — centro Y = 252
+            const titleText = (dayObj.title || "Cardápio").trim();
+            if (titleText) {
+                drawFrankfurterTextBlock(
+                    ctx,
+                    [titleText],
+                    960,
+                    252,
+                    168,
+                    185,
+                    themeColor,
+                    strokeW + 4,
+                    useHighlight
+                );
+            }
+
+            // 3. Linha 2: Dia da Semana ("SEGUNDA-FEIRA") — centro Y = 526
+            const dayText = (dayObj.dayName || "").trim();
+            if (dayText) {
+                // Ajusta automaticamente se o texto do dia for muito longo
+                let dayFontSize = 136;
+                if (dayText.length > 14) dayFontSize = 118;
+                drawFrankfurterTextBlock(
+                    ctx,
+                    [dayText],
+                    960,
+                    526,
+                    dayFontSize,
+                    150,
+                    themeColor,
+                    strokeW,
+                    useHighlight
+                );
+            }
+
+            // 4. Linha 3/4: Prato do Dia — centro Y = 832
+            const rawDish = (dayObj.dish || "").trim();
+            if (rawDish) {
+                const manualLines = rawDish.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                let dishFontSize = Number(dayObj.dishFontSize) || 90;
+
+                // Se alguma linha ultrapassar a largura segura (1640px), reduz proporcionalmente
+                ctx.save();
+                ctx.font = getFontStack(700, dishFontSize);
+                let maxLineW = 0;
+                for (const ln of manualLines) {
+                    const w = ctx.measureText(ln).width;
+                    if (w > maxLineW) maxLineW = w;
+                }
+                if (maxLineW > 1620) {
+                    dishFontSize = Math.max(48, Math.floor(dishFontSize * (1620 / maxLineW)));
+                }
+                ctx.restore();
+
+                const dishLineHeight = Math.round(dishFontSize * 1.24);
+                const dishCenterY = manualLines.length === 1 ? 802 : 838;
+
+                drawFrankfurterTextBlock(
+                    ctx,
+                    manualLines,
+                    960,
+                    dishCenterY,
+                    dishFontSize,
+                    dishLineHeight,
+                    themeColor,
+                    Math.max(22, Math.round(strokeW * 0.86)),
+                    useHighlight
+                );
+            }
+
+            // 5. Relógio Digital / Data Opcional no Modo Placar Eletrônico
+            if (options.showClock) {
+                drawClockOverlay(ctx, themeColor);
+            }
+        }
+
+        function drawClockOverlay(ctx, themeColor) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+            ctx.save();
+            const boxX = 42, boxY = 36, boxW = 290, boxH = 82, r = 20;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+            ctx.strokeStyle = themeColor;
+            ctx.lineWidth = 6;
+
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, r);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = getFontStack(700, 34);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`🕒 ${timeStr}`, boxX + boxW / 2, boxY + 30);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "700 18px 'Segoe UI', sans-serif";
+            ctx.fillText(dateStr, boxX + boxW / 2, boxY + 62);
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const canvas = document.getElementById("cardapioCanvas");
+            const currentDay = state.days[state.currentDayIndex];
+            renderSlideToCanvas(canvas, currentDay, {
+                innerHighlight: state.innerHighlight,
+                showClock: state.showClock
+            });
+        }
+
+        // =========================================================================
+        // CONTROLES DE SELEÇÃO E EDIÇÃO DO DIA
+        // =========================================================================
+        function selectDay(index) {
+            if (index < 0 || index >= state.days.length) return;
+            state.currentDayIndex = index;
+            syncInputsFromState();
+            updateDayTabsUI();
+            renderCanvas();
+            saveState();
+        }
+
+        function prevDay() {
+            const nextIdx = (state.currentDayIndex + state.days.length - 1) % state.days.length;
+            selectDay(nextIdx);
+        }
+
+        function nextDay() {
+            const nextIdx = (state.currentDayIndex + 1) % state.days.length;
+            selectDay(nextIdx);
+        }
+
+        function selectTodayAuto() {
+            const jsDay = new Date().getDay(); // 0=Dom, 1=Seg ... 5=Sex, 6=Sab
+            let targetIndex = 0;
+            if (jsDay >= 1 && jsDay <= 5) {
+                targetIndex = jsDay - 1;
+            }
+            selectDay(targetIndex);
+        }
+
+        function updateDayTabsUI() {
+            const buttons = document.querySelectorAll("#dayTabs .day-btn[data-day]");
+            buttons.forEach(btn => {
+                const idx = Number(btn.getAttribute("data-day"));
+                const dayObj = state.days[idx];
+                btn.style.setProperty("--btn-color", dayObj.color);
+                const dot = btn.querySelector(".color-dot");
+                if (dot) dot.style.background = dayObj.color;
+                btn.classList.toggle("active", idx === state.currentDayIndex);
+            });
+
+            const currentDay = state.days[state.currentDayIndex];
+            const indicator = document.getElementById("currentDayIndicator");
+            if (indicator) {
+                indicator.textContent = currentDay.shortLabel;
+                indicator.style.color = currentDay.color;
+            }
+            const tvLabel = document.getElementById("tvFloatingLabel");
+            if (tvLabel) {
+                tvLabel.textContent = currentDay.dayName;
+            }
+        }
+
+        function syncInputsFromState() {
+            const currentDay = state.days[state.currentDayIndex];
+            document.getElementById("inputTitle").value = currentDay.title;
+            document.getElementById("inputDayName").value = currentDay.dayName;
+            document.getElementById("inputDish").value = currentDay.dish;
+            document.getElementById("inputColor").value = currentDay.color;
+            document.getElementById("inputColorHex").value = currentDay.color.toUpperCase();
+            document.getElementById("inputDishScale").value = currentDay.dishFontSize || 90;
+            document.getElementById("dishScaleVal").textContent = (currentDay.dishFontSize || 90) + " px";
+            document.getElementById("inputStrokeWidth").value = currentDay.strokeWidth || 38;
+            document.getElementById("strokeWidthVal").textContent = (currentDay.strokeWidth || 38) + " px";
+            document.getElementById("chkInnerHighlight").checked = state.innerHighlight;
+            document.getElementById("chkShowClock").checked = state.showClock;
+            document.getElementById("chkCarousel").checked = state.carouselActive;
+            document.getElementById("selectInterval").value = String(state.carouselIntervalMs);
+        }
+
+        function onFieldEdit() {
+            const currentDay = state.days[state.currentDayIndex];
+            currentDay.title = document.getElementById("inputTitle").value;
+            currentDay.dayName = document.getElementById("inputDayName").value;
+            currentDay.dish = document.getElementById("inputDish").value;
+            currentDay.color = document.getElementById("inputColor").value;
+            document.getElementById("inputColorHex").value = currentDay.color.toUpperCase();
+
+            currentDay.dishFontSize = Number(document.getElementById("inputDishScale").value);
+            document.getElementById("dishScaleVal").textContent = currentDay.dishFontSize + " px";
+
+            currentDay.strokeWidth = Number(document.getElementById("inputStrokeWidth").value);
+            document.getElementById("strokeWidthVal").textContent = currentDay.strokeWidth + " px";
+
+            state.innerHighlight = document.getElementById("chkInnerHighlight").checked;
+
+            updateDayTabsUI();
+            renderCanvas();
+            saveState();
+        }
+
+        function onHexInput() {
+            const val = document.getElementById("inputColorHex").value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                document.getElementById("inputColor").value = val;
+                onFieldEdit();
+            }
+        }
+
+        function setThemeColor(hex) {
+            document.getElementById("inputColor").value = hex;
+            document.getElementById("inputColorHex").value = hex.toUpperCase();
+            onFieldEdit();
+        }
+
+        function focusField(fieldId) {
+            const side = document.getElementById("sideEditor");
+            if (side.classList.contains("collapsed")) {
+                side.classList.remove("collapsed");
+            }
+            const el = document.getElementById(fieldId);
+            if (el) {
+                el.focus();
+                el.select();
+            }
+        }
+
+        function toggleSideEditor() {
+            document.getElementById("sideEditor").classList.toggle("collapsed");
+        }
+
+        function resetCurrentDayStyle() {
+            const idx = state.currentDayIndex;
+            const def = DEFAULT_DAYS[idx];
+            state.days[idx].color = def.color;
+            state.days[idx].dishFontSize = def.dishFontSize;
+            state.days[idx].strokeWidth = def.strokeWidth;
+            syncInputsFromState();
+            updateDayTabsUI();
+            renderCanvas();
+            saveState();
+        }
+
+        function restoreAllDefaults() {
+            if (!confirm("Deseja restaurar os cardápios e cores originais dos 5 dias (Segunda a Sexta)?")) return;
+            state.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+            state.innerHighlight = true;
+            syncInputsFromState();
+            updateDayTabsUI();
+            renderCanvas();
+            saveState();
+            if (document.getElementById("weekModal").classList.contains("open")) {
+                openWeekModal();
+            }
+        }
+
+        // =========================================================================
+        // MODAL DE EDIÇÃO DA SEMANA COMPLETA
+        // =========================================================================
+        function openWeekModal() {
+            const container = document.getElementById("weekModalBody");
+            container.innerHTML = "";
+
+            state.days.forEach((d, idx) => {
+                const row = document.createElement("div");
+                row.className = "week-row";
+                row.innerHTML = `
+                    <div class="week-day-badge" style="background:${d.color};">
+                        ${d.dayName}
+                    </div>
+                    <textarea class="form-textarea" id="modalDish_${idx}" rows="2" placeholder="Cardápio de ${d.dayName}">${d.dish}</textarea>
+                    <input type="color" class="color-picker-input" id="modalColor_${idx}" value="${d.color}" title="Cor de ${d.dayName}">
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById("weekModal").classList.add("open");
+        }
+
+        function closeWeekModal() {
+            document.getElementById("weekModal").classList.remove("open");
+        }
+
+        function syncWeekModalToState() {
+            state.days.forEach((d, idx) => {
+                const dishEl = document.getElementById(`modalDish_${idx}`);
+                const colorEl = document.getElementById(`modalColor_${idx}`);
+                if (dishEl) d.dish = dishEl.value;
+                if (colorEl) d.color = colorEl.value;
+            });
+            syncInputsFromState();
+            updateDayTabsUI();
+            renderCanvas();
+            saveState();
+        }
+
+        function saveWeekModal() {
+            syncWeekModalToState();
+            closeWeekModal();
+        }
+
+        // =========================================================================
+        // MODO PLACAR ELETRÔNICO / TELÃO (TELA CHEIA + CARROSSEL)
+        // =========================================================================
+        function onTvSettingsChange() {
+            state.showClock = document.getElementById("chkShowClock").checked;
+            state.carouselActive = document.getElementById("chkCarousel").checked;
+            state.carouselIntervalMs = Number(document.getElementById("selectInterval").value) || 10000;
+
+            document.getElementById("carouselIntervalGroup").style.display = state.carouselActive ? "flex" : "none";
+            document.getElementById("btnTvCarouselToggle").textContent = state.carouselActive ? "Carrossel: ON" : "Carrossel: OFF";
+
+            setupTimers();
+            renderCanvas();
+            saveState();
+        }
+
+        function toggleCarouselQuick() {
+            const chk = document.getElementById("chkCarousel");
+            chk.checked = !chk.checked;
+            onTvSettingsChange();
+        }
+
+        function setupTimers() {
+            clearInterval(carouselTimer);
+            clearInterval(clockTimer);
+
+            if (state.carouselActive) {
+                carouselTimer = setInterval(() => {
+                    nextDay();
+                }, state.carouselIntervalMs);
+            }
+
+            if (state.showClock) {
+                clockTimer = setInterval(() => {
+                    renderCanvas();
+                }, 15000);
+            }
+        }
+
+        function enterTvMode() {
+            document.body.classList.add("tv-mode", "show-tv-ui");
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+            clearTimeout(tvUiHideTimer);
+            tvUiHideTimer = setTimeout(() => {
+                document.body.classList.remove("show-tv-ui");
+            }, 3000);
+            renderCanvas();
+        }
+
+        function exitTvMode() {
+            clearTimeout(tvUiHideTimer);
+            document.body.classList.remove("tv-mode", "show-tv-ui");
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+            renderCanvas();
+        }
+
+        // =========================================================================
+        // EXPORTAÇÃO PNG EM ALTA RESOLUÇÃO (1920x1080) + EMPACOTADOR .ZIP SEM BLOQUEIO
+        // =========================================================================
+        function renderDayToUint8Array(dayIndex) {
+            const dayObj = state.days[dayIndex];
+            const exportCanvas = document.createElement("canvas");
+            exportCanvas.width = 1920;
+            exportCanvas.height = 1080;
+
+            renderSlideToCanvas(exportCanvas, dayObj, {
+                innerHighlight: state.innerHighlight,
+                showClock: false
+            });
+
+            const dataUrl = exportCanvas.toDataURL("image/png");
+            const base64 = dataUrl.split(",")[1];
+            const binStr = atob(base64);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) {
+                bytes[i] = binStr.charCodeAt(i);
+            }
+            const cleanName = dayObj.fileName || `${dayIndex + 1}.${dayObj.dayName.replace(/\s+/g, "-")}.png`;
+            return { name: cleanName, data: bytes, dataUrl };
+        }
+
+        function exportDayAsPNG(dayIndex) {
+            const { name, data } = renderDayToUint8Array(dayIndex);
+            const blob = new Blob([data], { type: "image/png" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.download = name;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        function downloadCurrentPNG() {
+            exportDayAsPNG(state.currentDayIndex);
+        }
+
+        // Tabela CRC32 para geração de arquivo .ZIP padrão (100% nativo e offline)
+        const CRC32_TABLE = (() => {
+            const table = new Uint32Array(256);
+            for (let i = 0; i < 256; i++) {
+                let c = i;
+                for (let k = 0; k < 8; k++) {
+                    c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                }
+                table[i] = c >>> 0;
+            }
+            return table;
+        })();
+
+        function crc32(bytes) {
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < bytes.length; i++) {
+                crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+            }
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        function buildZipBlob(files) {
+            const encoder = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let offset = 0;
+
+            for (const file of files) {
+                const nameBytes = encoder.encode(file.name);
+                const data = file.data;
+                const crc = crc32(data);
+                const size = data.length;
+
+                // Local File Header (30 bytes + nome)
+                const localHeader = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(localHeader.buffer);
+                lv.setUint32(0, 0x04034b50, true); // Assinatura PK\x03\x04
+                lv.setUint16(4, 20, true);         // Versão 2.0
+                lv.setUint16(6, 0x0800, true);     // Bit 11 = UTF-8 (preserva acentos/Ç no Windows)
+                lv.setUint16(8, 0, true);          // Método 0 (Store — PNG já é comprimido)
+                lv.setUint16(10, 0, true);         // Hora
+                lv.setUint16(12, 0x5621, true);    // Data
+                lv.setUint32(14, crc, true);       // CRC-32
+                lv.setUint32(18, size, true);      // Tamanho comprimido
+                lv.setUint32(22, size, true);      // Tamanho original
+                lv.setUint16(26, nameBytes.length, true);
+                lv.setUint16(28, 0, true);
+                localHeader.set(nameBytes, 30);
+
+                localParts.push(localHeader, data);
+
+                // Central Directory Header (46 bytes + nome)
+                const centralHeader = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(centralHeader.buffer);
+                cv.setUint32(0, 0x02014b50, true); // Assinatura PK\x01\x02
+                cv.setUint16(4, 20, true);
+                cv.setUint16(6, 20, true);
+                cv.setUint16(8, 0x0800, true);     // UTF-8 flag
+                cv.setUint16(10, 0, true);
+                cv.setUint16(12, 0, true);
+                cv.setUint16(14, 0x5621, true);
+                cv.setUint32(16, crc, true);
+                cv.setUint32(20, size, true);
+                cv.setUint32(24, size, true);
+                cv.setUint16(28, nameBytes.length, true);
+                cv.setUint16(30, 0, true);
+                cv.setUint16(32, 0, true);
+                cv.setUint16(34, 0, true);
+                cv.setUint16(36, 0, true);
+                cv.setUint32(38, 0, true);
+                cv.setUint32(42, offset, true);    // Offset do Local Header
+                centralHeader.set(nameBytes, 46);
+
+                centralParts.push(centralHeader);
+                offset += localHeader.length + size;
+            }
+
+            let centralSize = 0;
+            for (const c of centralParts) centralSize += c.length;
+
+            // End of Central Directory Record (22 bytes)
+            const eocd = new Uint8Array(22);
+            const ev = new DataView(eocd.buffer);
+            ev.setUint32(0, 0x06054b50, true); // Assinatura PK\x05\x06
+            ev.setUint16(4, 0, true);
+            ev.setUint16(6, 0, true);
+            ev.setUint16(8, files.length, true);
+            ev.setUint16(10, files.length, true);
+            ev.setUint32(12, centralSize, true);
+            ev.setUint32(16, offset, true);
+            ev.setUint16(20, 0, true);
+
+            return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+        }
+
+        function downloadAllFiveAsZip() {
+            const btn = document.getElementById("btnDownloadZip");
+            const originalText = btn ? btn.innerHTML : "";
+            if (btn) btn.innerHTML = "Gerando 5 PNGs...";
+
+            setTimeout(() => {
+                try {
+                    const files = state.days.map((_, idx) => renderDayToUint8Array(idx));
+                    const zipBlob = buildZipBlob(files);
+                    const url = URL.createObjectURL(zipBlob);
+                    const link = document.createElement("a");
+                    link.download = "Cardapio_Semanal_CEDOM_5_Dias.zip";
+                    link.href = url;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 10000);
+                } finally {
+                    if (btn) btn.innerHTML = originalText;
+                }
+            }, 30);
+        }
+
+        async function saveAllFiveToFolder() {
+            // Se o navegador suportar escolha direta de pasta (Chrome / Edge), grava os 5 PNGs soltos direto na pasta escolhida
+            if (window.showDirectoryPicker) {
+                try {
+                    const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+                    for (let idx = 0; idx < state.days.length; idx++) {
+                        const { name, data } = renderDayToUint8Array(idx);
+                        const fileHandle = await dirHandle.getFileHandle(name, { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(data);
+                        await writable.close();
+                    }
+                    alert("✅ Os 5 arquivos PNG (1.SEGUNDA-FEIRA.png a 5.SEXTA-FEIRA.png) foram salvos diretamente na pasta escolhida!");
+                    return;
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                    console.warn("Não foi possível gravar direto na pasta, usando pacote .ZIP:", err);
+                }
+            }
+            // Fallback universal: baixa o pacote .ZIP único
+            downloadAllFiveAsZip();
+        }
+
+        window.addEventListener("DOMContentLoaded", initApp);
+        window.addEventListener("cedom-sync-ready", () => {
+            loadSavedState();
+            syncEditorFromDay();
+            renderCanvas();
+        });
+    </script>
+</body>
+</html>

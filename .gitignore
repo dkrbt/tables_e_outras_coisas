@@ -1,0 +1,23 @@
+# Este repositório publica só o projeto CEDOM (API + Web).
+# Tudo o resto desta pasta (outros trabalhos, dados, segredos) fica de fora.
+/*
+!/.gitignore
+!/CEDOM_API/
+!/CEDOM_Web/
+
+__pycache__/
+
+# Dados pessoais de alunos e servidores (nomes, CPFs, notas) — nunca publicar
+*.json
+CEDOM_Web/dados_congregados_cedom.js
+CEDOM_Web/02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/dados_bd_cedom.js
+CEDOM_Web/03_Pedagogico_e_Planejamento/02_Conselho_de_Classe_e_Atas/
+CEDOM_Web/7_Dados_Equipamentos/2_Inventário/*.html
+CEDOM_Web/7_Dados_Equipamentos/1_ChromeBooks/Lista_Alunos_Chromebooks_2026_Impressao.html
+CEDOM_Web/04_Modelos_e_Templates_HTML/2_Modelo_Geral/Folha_de_Ponto_Oficial_CEDOM_A4_Paisagem.html
+CEDOM_Web/02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Folha_Ponto_CEDOM_2026.html
+
+# Segredos e configuração de servidor
+.env
+*.caddy
+segredo

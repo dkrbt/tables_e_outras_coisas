@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Chromebooks e Devoluções — CEDOM</title>
+  <script src="../../nav_cedom.js"></script>
+  <script src="../../02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/dados_bd_cedom.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .top-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-cedom {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-seduc {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .school-titles h1 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .school-titles p {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: calc(100vh - 73px);
+      align-items: stretch;
+    }
+
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-right: 1px solid var(--line);
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 12px 10px 4px;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 4px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-weight: 500;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      text-decoration: none;
+      gap: 8px;
+    }
+
+    .tab-btn > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #f5f5f4;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      background: #f5f5f4;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active .nav-badge {
+      background: #dcfce7;
+      color: var(--accent);
+      border-color: #bbf7d0;
+    }
+
+    .nav-badge.red {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .nav-badge.amber {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .btn-toggle-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-toggle-sidebar:hover {
+      background: #f5f5f4;
+      border-color: var(--line-strong);
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      padding: 20px 24px;
+    }
+
+    @media (max-width: 980px) {
+      .app-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--line-strong);
+      background: #fafaf9;
+    }
+
+    .kpi-card.red { border-left-color: #dc2626; }
+    .kpi-card.amber { border-left-color: #d97706; }
+    .kpi-card.blue { border-left-color: #2563eb; }
+    .kpi-card.slate { border-left-color: #78716c; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kpi-card.red .kpi-label { color: #b91c1c; }
+    .kpi-card.red .kpi-value { color: #b91c1c; }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .filters-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group.grow {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-group input,
+    .filter-group select {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-weight: 500;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-secondary:hover { background: #f5f5f4; border-color: var(--line-strong); }
+    .btn-green { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-green:hover { background: #166534; }
+    .btn-blue { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-blue:hover { background: #f5f5f4; border-color: var(--line-strong); }
+    .btn-red { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .table-header-info {
+      padding: 10px 16px;
+      background: #fafaf9;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #fafaf9;
+      color: var(--muted);
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover {
+      background: #e7e5e4;
+    }
+
+    td {
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: #f0fdf4; color: #15803d; }
+    .badge-pendente { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-semcarg { background: #fffbeb; color: #92400e; }
+    .badge-naopegou { background: #f5f5f4; color: var(--muted); }
+
+    .tel-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tel-link:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      body { background: #fff; }
+      .sidebar, .btn-toggle-sidebar, .filters-box, .kpi-grid, .no-print { display: none !important; }
+      .app-layout { display: block; }
+      .container { max-width: 100%; padding: 0; }
+      .table-scroll { max-height: none; overflow: visible; }
+      thead th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000; }
+      td { border: 1px solid #000; }
+    }
+
+    /* Navegação entre visões fica no menu principal (sublinks por âncora) */
+    @media screen {
+      .sidebar, .btn-toggle-sidebar { display: none !important; }
+    }
+
+    /* Celular: cabeçalho compacto e modal em uma coluna */
+    @media screen and (max-width: 980px) {
+      .top-header { padding: 10px 12px; gap: 10px; }
+      .brand-left { gap: 10px; min-width: 0; flex: 1; }
+      .school-titles { min-width: 0; }
+      .container { padding: 16px 12px; }
+      #modalEditar { z-index: 10001 !important; } /* o z-index original está inline */
+    }
+    @media screen and (max-width: 640px) {
+      .logo-seduc, .school-titles p { display: none; }
+      .logo-cedom { height: 36px; }
+      .school-titles h1 { font-size: 14px; }
+      /* !important apenas onde necessário para sobrescrever style inline do #modalEditar */
+      #modalEditar { padding: 8px !important; }
+      #modalEditar > div { max-height: 92vh; max-height: 92dvh; overflow-y: auto !important; }
+      #modalEditar > div > div { padding-left: 14px !important; padding-right: 14px !important; }
+      #modalEditar > div > div:nth-child(2) { grid-template-columns: 1fr !important; }
+      #modalEditar > div > div:last-child { flex-wrap: wrap; }
+    }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+      select,
+      textarea,
+      .filter-group input,
+      .filter-group select {
+        font-size: 16px;
+      }
+
+      #sidebarAnoSelect {
+        font-size: 16px !important;
+      }
+
+      button,
+      .btn,
+      .tab-btn,
+      .btn-toggle-sidebar {
+        min-height: 44px;
+      }
+
+      #modalEditar > div > div:first-child .btn {
+        min-width: 44px;
+        justify-content: center;
+      }
+
+      tbody td button,
+      tbody td .btn {
+        min-height: 36px;
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-check-square" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </svg>
+
+  <header class="top-header">
+    <div class="brand-left">
+      <button class="btn-toggle-sidebar no-print" onclick="document.getElementById('sidebarMenu').classList.toggle('collapsed')" title="Mostrar/Ocultar Menu Lateral"><svg class="icon"><use href="#i-menu"/></svg> Menu</button>
+      <img src="../../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="logo-cedom">
+      <div class="school-titles">
+        <h1>Colégio Estadual Delfino Oclécio Machado — CEDOM</h1>
+        <p>Controle Patrimonial de Chromebooks: Empréstimos por Aluno (9º Ano), Pendências para TA e Inventário de Seriais</p>
+      </div>
+    </div>
+    <img src="../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="Logo SEDUC Goiás" class="logo-seduc">
+  </header>
+
+  <div class="app-layout">
+    <!-- Menu Lateral (Abas e Sistemas) -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="sidebar-section-title">Ano de Referência</div>
+      <div style="padding: 2px 8px 6px;">
+        <select id="sidebarAnoSelect" onchange="sincronizarAno(this.value)" style="width:100%; padding:7px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-weight:500; font-size:12.5px; cursor:pointer;">
+          <option value="2026">Ano Letivo 2026 (Planilha Azul)</option>
+          <option value="2025">Ano Letivo 2025 (Planilha Verde)</option>
+          <option value="TODOS">Todos os Anos (2025 + 2026)</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section-title">Controle de Chromebooks</div>
+      <button class="tab-btn active" id="tabBtnAlunos" onclick="filtrarPorStatusRapido('')">
+        <span id="lblMenuTodos"><svg class="icon"><use href="#i-laptop"/></svg> 1. Todos os Alunos</span>
+        <span class="nav-badge" id="badgeMenuTodos">290</span>
+      </button>
+      <button class="tab-btn" id="tabBtnPendentes" onclick="filtrarPorStatusRapido('Pendente (Não Devolvido)')">
+        <span id="lblMenuPend"><svg class="icon"><use href="#i-alert"/></svg> 2. Entregues / Não Dev.</span>
+        <span class="nav-badge red" id="badgeMenuPend">67</span>
+      </button>
+      <button class="tab-btn" id="tabBtnSemCarg" onclick="filtrarPorStatusRapido('Devolvido s/ Carregador')">
+        <span><svg class="icon"><use href="#i-plug"/></svg> 3. Devolvidos s/ Carregador</span>
+        <span class="nav-badge amber" id="badgeMenuSemCarg">0</span>
+      </button>
+      <button class="tab-btn" id="tabBtnDevolvidosOk" onclick="filtrarPorStatusRapido('Devolvido OK')">
+        <span><svg class="icon"><use href="#i-check"/></svg> 4. Devolvidos OK</span>
+        <span class="nav-badge" id="badgeMenuOk">2</span>
+      </button>
+      <button class="tab-btn" id="tabBtnInventario" onclick="mudarAba('inventario')">
+        <span><svg class="icon"><use href="#i-box"/></svg> 5. Inventário por Serial</span>
+        <span class="nav-badge" id="badgeMenuInv">272</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Banco de Dados & Sistemas</div>
+      <a href="../../index.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-home"/></svg> Portal Central CEDOM</span>
+      </a>
+      <a href="../../02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Sistema_BD_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-database"/></svg> BD Geral CEDOM</span>
+      </a>
+      <a href="../../02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Folha_Ponto_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-clock"/></svg> Folha de Ponto (A4)</span>
+      </a>
+      <a href="../../02_Secretaria_e_Matriculas/01_Renovacao_Matricula/Comunicados_TA_9Ano_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-file"/></svg> Comunicados TA 9º Ano</span>
+      </a>
+      <a href="../../02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Diario_Escolar_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-book"/></svg> Diário Escolar (A4)</span>
+      </a>
+      <a href="../../02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/Gerador_Folha_Assinatura_Provas_CEDOM_2026.html" class="tab-btn">
+        <span><svg class="icon"><use href="#i-check-square"/></svg> Folha de Assinaturas</span>
+      </a>
+    </aside>
+
+    <main class="container">
+      <!-- KPIs Clicáveis para Filtragem Rápida -->
+      <section class="kpi-grid">
+        <div class="kpi-card red" onclick="filtrarPorStatusRapido('Pendente (Não Devolvido)')">
+          <div class="kpi-label"><svg class="icon" style="width:13px;height:13px"><use href="#i-alert"/></svg> Pendentes (Não Devolvidos)</div>
+          <div class="kpi-value" id="kpiPendentes">14</div>
+          <div class="kpi-sub">Bloquear TA até devolução (Clique p/ ver)</div>
+        </div>
+        <div class="kpi-card amber" onclick="filtrarPorStatusRapido('Devolvido s/ Carregador')">
+          <div class="kpi-label"><svg class="icon" style="width:13px;height:13px"><use href="#i-plug"/></svg> Devolvidos s/ Carregador</div>
+          <div class="kpi-value" id="kpiSemCarregador">23</div>
+          <div class="kpi-sub">Cobrar carregador (Clique p/ ver)</div>
+        </div>
+        <div class="kpi-card" onclick="filtrarPorStatusRapido('Devolvido OK')">
+          <div class="kpi-label"><svg class="icon" style="width:13px;height:13px"><use href="#i-check"/></svg> Devolvidos OK (Com Carregador)</div>
+          <div class="kpi-value" id="kpiDevolvidosOk">194</div>
+          <div class="kpi-sub">Situação regularizada</div>
+        </div>
+        <div class="kpi-card slate" onclick="filtrarPorStatusRapido('Não Retirou')">
+          <div class="kpi-label">Não Pegaram Aparelho</div>
+          <div class="kpi-value" id="kpiNaoPegou">78</div>
+          <div class="kpi-sub">Liberados para TA sem aparelho</div>
+        </div>
+        <div class="kpi-card blue" onclick="mudarAba('inventario')">
+          <div class="kpi-label"><svg class="icon" style="width:13px;height:13px"><use href="#i-laptop"/></svg> Inventário Físico por Serial</div>
+          <div class="kpi-value" id="kpiInventario">272</div>
+          <div class="kpi-sub" id="kpiInvSub">209 Multilaser | 63 Positivo</div>
+        </div>
+      </section>
+
+    <!-- ABA 1 & 2: Empréstimos por Aluno -->
+    <section id="secAlunos">
+      <div class="filters-box">
+        <div class="filter-group">
+          <label for="fAnoLetivo">Ano Letivo</label>
+          <select id="fAnoLetivo" onchange="sincronizarAno(this.value)" style="font-weight:600; border-color:var(--accent); background:var(--accent-soft);">
+            <option value="2026">2026 (Planilha Azul — 290)</option>
+            <option value="2025">2025 (Planilha Verde — 309)</option>
+            <option value="TODOS">Todos (2025 + 2026 — 599)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fSerie">Série / Ano Escolar</label>
+          <select id="fSerie" onchange="atualizarOpcoesTurma(); aplicarFiltros()">
+            <option value="9º">9º Ano (Padrão Chromebooks)</option>
+            <option value="">Todas as Séries (6º ao 9º)</option>
+            <option value="8º">8º Ano</option>
+            <option value="7º">7º Ano</option>
+            <option value="6º">6º Ano</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fTurma">Turma</label>
+          <select id="fTurma" onchange="aplicarFiltros()">
+            <option value="">Todas as Turmas</option>
+          </select>
+        </div>
+
+        <div class="filter-group grow">
+          <label for="fBusca">Pesquisar Aluno, Matrícula, Número de Série (Serial), Marca ou Telefone</label>
+          <input type="text" id="fBusca" placeholder="Ex: 4AC37JT0V, Multilaser, Anne Ruby, 2112018129-5..." oninput="aplicarFiltros()">
+        </div>
+
+        <div class="filter-group">
+          <label for="fStatus">Situação de Devolução</label>
+          <select id="fStatus" onchange="aplicarFiltros()">
+            <option value="">Todos os Status</option>
+            <option value="Pendente (Não Devolvido)">Pendente / Em Uso c/ Aluno</option>
+            <option value="Devolvido s/ Carregador">Devolvido s/ Carregador</option>
+            <option value="Devolvido OK">Devolvido OK</option>
+            <option value="Não Retirou">Não Retirou</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="fMarca">Marca</label>
+          <select id="fMarca" onchange="aplicarFiltros()">
+            <option value="">Todas</option>
+            <option value="MULTILASER">MULTILASER</option>
+            <option value="POSITIVO">POSITIVO</option>
+          </select>
+        </div>
+
+        <button class="btn btn-secondary" onclick="limparFiltros()">Limpar</button>
+        <button class="btn btn-green" onclick="exportarCsvAtual()"><svg class="icon"><use href="#i-download"/></svg> Exportar CSV</button>
+        <button class="btn btn-blue" onclick="window.print()"><svg class="icon"><use href="#i-print"/></svg> Imprimir</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-info">
+          <span id="contadorAlunos">Exibindo 309 registros</span>
+          <span class="no-print" style="font-size:12px; color:var(--muted);">Clique em <strong>Editar</strong> para vincular/alterar serial ou <strong>Termo</strong> para imprimir</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Turma</th>
+                <th>Matrícula</th>
+                <th>Nome do Estudante</th>
+                <th>Serial do Chromebook</th>
+                <th>Marca</th>
+                <th>Status Devolução / Empréstimo</th>
+                <th>Data / Reg. Devolução</th>
+                <th>Telefone (WhatsApp Cobrança)</th>
+                <th>Observações</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAlunos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: Inventário por Serial -->
+    <section id="secInventario" class="hidden">
+      <div class="filters-box">
+        <div class="filter-group">
+          <label for="fAnoInv">Ano do Levantamento</label>
+          <select id="fAnoInv" onchange="sincronizarAno(this.value)" style="font-weight:600; border-color:var(--accent); background:var(--accent-soft);">
+            <option value="2026">2026 (Levantamento Azul — 272)</option>
+            <option value="2025">2025 (Levantamento Verde — 216)</option>
+            <option value="TODOS">Todos (2025 + 2026)</option>
+          </select>
+        </div>
+        <div class="filter-group grow">
+          <label for="fBuscaInv">Buscar por Número de Série (Serial), Marca, Situação Técnica, Carregador ou Nº Chamado</label>
+          <input type="text" id="fBuscaInv" placeholder="Digite o serial do aparelho, defeito, caixa ou chamado..." oninput="renderizarInventario()">
+        </div>
+        <div class="filter-group">
+          <label for="fMarcaInv">Marca</label>
+          <select id="fMarcaInv" onchange="renderizarInventario()">
+            <option value="">Todas</option>
+            <option value="MULTILASER">MULTILASER</option>
+            <option value="POSITIVO">POSITIVO</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="fSitInv">Situação Técnica</label>
+          <select id="fSitInv" onchange="renderizarInventario()">
+            <option value="">Todas</option>
+            <option value="OK">Funcionando (OK)</option>
+            <option value="DEFEITO">Com Defeito / Chamado</option>
+          </select>
+        </div>
+        <button class="btn btn-blue" onclick="window.print()"><svg class="icon"><use href="#i-print"/></svg> Imprimir Inventário</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-info">
+          <span id="contadorInventario">Inventário Patrimonial de Seriais</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Marca</th>
+                <th>Número de Série (SERIAL)</th>
+                <th>Situação Técnica do Aparelho</th>
+                <th>Carregador</th>
+                <th>Caixa</th>
+                <th>Nº Chamado Técnico</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInventario"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- Modal Vincular / Editar Chromebook do Aluno -->
+  <div id="modalEditar" class="no-print" style="position:fixed; inset:0; background:rgba(28,25,23,0.45); display:none; align-items:center; justify-content:center; z-index:200; padding:16px;" onclick="if(event.target.id==='modalEditar') fecharModalEditar()">
+    <div style="background:var(--surface); width:100%; max-width:580px; border-radius:10px; border:1px solid var(--line); overflow:hidden; box-shadow:0 12px 32px rgba(0,0,0,0.12);">
+      <div style="background:var(--surface); color:var(--text); border-bottom:1px solid var(--line); padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px; font-weight:600;" id="tituloModalEditar">Vincular / Atualizar Chromebook</h3>
+        <button class="btn btn-secondary" onclick="fecharModalEditar()"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div style="padding:18px 20px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="filter-group" style="grid-column:1/-1;">
+          <label>Estudante / Turma / Ano Letivo</label>
+          <input type="text" id="edAlunoInfo" disabled style="background:#fafaf9; font-weight:600;">
+        </div>
+        <div class="filter-group">
+          <label for="edSerial">Número de Série (Serial)</label>
+          <input type="text" id="edSerial" list="listaSeriaisInventario" placeholder="Digite ou selecione o serial..." oninput="autopreencherMarcaPorSerial(this.value)">
+          <datalist id="listaSeriaisInventario"></datalist>
+        </div>
+        <div class="filter-group">
+          <label for="edMarca">Marca do Equipamento</label>
+          <select id="edMarca">
+            <option value="">— Sem Aparelho —</option>
+            <option value="MULTILASER">MULTILASER</option>
+            <option value="POSITIVO">POSITIVO</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="edStatus">Situação de Empréstimo / Devolução</label>
+          <select id="edStatus">
+            <option value="Não Retirou">Não Retirou</option>
+            <option value="Pendente (Não Devolvido)">Pendente / Em Uso c/ Aluno</option>
+            <option value="Devolvido s/ Carregador">Devolvido s/ Carregador</option>
+            <option value="Devolvido OK">Devolvido OK (Completo)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="edDevolucao">Data / Registro de Entrega ou Devolução</label>
+          <input type="text" id="edDevolucao" placeholder="Ex: 27/10/2026 - Entregue OK">
+        </div>
+        <div class="filter-group" style="grid-column:1/-1;">
+          <label for="edObs">Observações (Carregador, B.O., Estado Físico, etc.)</label>
+          <input type="text" id="edObs" placeholder="Digite observações se houver...">
+        </div>
+      </div>
+      <div style="background:#fafaf9; padding:12px 20px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary" onclick="fecharModalEditar()">Cancelar</button>
+        <button class="btn btn-green" onclick="salvarEdicaoChromebook()"><svg class="icon"><use href="#i-save"/></svg> Salvar Alteração</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const emprestimosPlanilhasBase = (Array.isArray(window.BD_CHROMEBOOKS_ALUNOS) ? window.BD_CHROMEBOOKS_ALUNOS : []).map(x => ({
+      ...x,
+      uid: `${x.ano_letivo || "2025"}_${x.id}`,
+      ano_letivo: String(x.ano_letivo || "2025"),
+      serie: x.serie || (String(x.turma || "").split(" ")[0] || "9º")
+    }));
+
+    const outrosAlunos2026Base = (Array.isArray(window.BD_CEDOM_2026) ? window.BD_CEDOM_2026 : [])
+      .filter(a => a.situacao === "Ativo" && a.serie !== "9º")
+      .map(a => ({
+        id: 10000 + a.id,
+        uid: `2026_BD_${a.id}`,
+        ano_letivo: "2026",
+        serie: a.serie || (String(a.turma || "").split(" ")[0] || ""),
+        turma: a.turma,
+        matricula: a.matricula || "",
+        aluno: a.nome,
+        serial: "",
+        marca: "",
+        devolucao: "",
+        situacao: "",
+        status_controle: "Não Retirou",
+        telefone: a.telefones || "",
+        observacao: ""
+      }));
+
+    const inventario = (Array.isArray(window.BD_CHROMEBOOKS_INVENTARIO) ? window.BD_CHROMEBOOKS_INVENTARIO : []).map(inv => ({
+      ...inv,
+      ano_letivo: String(inv.ano_letivo || "2025")
+    }));
+    const STORAGE_KEY_OVERRIDES = "cedom_chromebooks_overrides_v1";
+
+    function carregarOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_OVERRIDES) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function obterTodosRegistros() {
+      const ov = carregarOverrides();
+      const todos = [...emprestimosPlanilhasBase, ...outrosAlunos2026Base];
+      return todos.map(item => ov[item.uid] ? { ...item, ...ov[item.uid] } : item);
+    }
+
+    let todosRegistros = obterTodosRegistros();
+    let filtradosAtuais = [];
+    let uidEmEdicao = null;
+
+    function popularDatalistSeriais() {
+      const dl = document.getElementById("listaSeriaisInventario");
+      if (!dl) return;
+      dl.innerHTML = inventario.map(inv => `<option value="${inv.serial}">${inv.marca} — ${inv.situacao_tecnica}</option>`).join("");
+    }
+
+    function autopreencherMarcaPorSerial(serialDigitado) {
+      const s = String(serialDigitado || "").trim().toUpperCase();
+      const achado = inventario.find(inv => String(inv.serial).toUpperCase() === s);
+      if (achado && achado.marca) {
+        document.getElementById("edMarca").value = achado.marca.toUpperCase();
+        if (document.getElementById("edStatus").value === "Não Retirou") {
+          document.getElementById("edStatus").value = "Pendente (Não Devolvido)";
+        }
+      }
+    }
+
+    function removerAcentos(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function linkWhatsAppCobranca(item) {
+      if (!item.telefone) return "—";
+      const dig = String(item.telefone).replace(/\D/g, "");
+      if (dig.length < 8) return item.telefone;
+      const num = dig.startsWith("55") ? dig : "55" + dig;
+      const msg = encodeURIComponent(
+        `Olá! Aqui é da Secretaria do Colégio Estadual Delfino Oclécio Machado (CEDOM). Referente ao(à) estudante ${item.aluno} (${item.turma} - Ano ${item.ano_letivo}), informamos que consta pendente a devolução do Chromebook ${item.marca || ""} (Serial: ${item.serial || "registrado"}) e carregador.`
+      );
+      return `<a class="tel-link" href="https://wa.me/${num}?text=${msg}" target="_blank" title="Enviar mensagem de cobrança no WhatsApp"><svg class="icon" style="width:13px;height:13px"><use href="#i-phone"/></svg> ${item.telefone}</a>`;
+    }
+
+    function sincronizarAno(novoAno) {
+      document.getElementById("sidebarAnoSelect").value = novoAno;
+      document.getElementById("fAnoLetivo").value = novoAno;
+      const elAnoInv = document.getElementById("fAnoInv");
+      if (elAnoInv) elAnoInv.value = novoAno;
+      if (novoAno === "2025") {
+        document.getElementById("fSerie").value = "9º";
+      }
+      atualizarOpcoesTurma();
+      aplicarFiltros();
+      renderizarInventario();
+    }
+
+    function atualizarOpcoesTurma() {
+      const ano = document.getElementById("fAnoLetivo").value;
+      const serie = document.getElementById("fSerie").value;
+      const selTurma = document.getElementById("fTurma");
+      const anterior = selTurma.value;
+
+      const baseAnoSerie = todosRegistros.filter(x => {
+        if (ano !== "TODOS" && x.ano_letivo !== ano) return false;
+        if (serie && x.serie !== serie) return false;
+        return true;
+      });
+
+      const turmasUnicas = [...new Set(baseAnoSerie.map(x => x.turma))].sort();
+      selTurma.innerHTML = `<option value="">Todas (${turmasUnicas.length} Turmas)</option>`;
+      turmasUnicas.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        selTurma.appendChild(opt);
+      });
+      if (turmasUnicas.includes(anterior)) {
+        selTurma.value = anterior;
+      }
+    }
+
+    function atualizarIndicadoresAno() {
+      const ano = document.getElementById("fAnoLetivo").value;
+      const serie = document.getElementById("fSerie").value;
+
+      const base = todosRegistros.filter(x => {
+        if (ano !== "TODOS" && x.ano_letivo !== ano) return false;
+        if (serie && x.serie !== serie) return false;
+        return true;
+      });
+
+      const pendentes = base.filter(x => x.status_controle === "Pendente (Não Devolvido)").length;
+      const semCarg = base.filter(x => x.status_controle === "Devolvido s/ Carregador").length;
+      const devOk = base.filter(x => x.status_controle === "Devolvido OK").length;
+      const naoPegou = base.filter(x => x.status_controle === "Não Retirou").length;
+
+      document.getElementById("kpiPendentes").textContent = pendentes;
+      document.getElementById("kpiSemCarregador").textContent = semCarg;
+      document.getElementById("kpiDevolvidosOk").textContent = devOk;
+      document.getElementById("kpiNaoPegou").textContent = naoPegou;
+
+      document.getElementById("badgeMenuTodos").textContent = base.length;
+      document.getElementById("badgeMenuPend").textContent = pendentes;
+      document.getElementById("badgeMenuSemCarg").textContent = semCarg;
+      document.getElementById("badgeMenuOk").textContent = devOk;
+      document.getElementById("lblMenuTodos").innerHTML =
+        `<svg class="icon"><use href="#i-laptop"/></svg> 1. Alunos (${ano === "TODOS" ? "2025/26" : ano})`;
+
+      const invBase = inventario.filter(iv => ano === "TODOS" || iv.ano_letivo === ano);
+      const multCount = invBase.filter(iv => String(iv.marca).toUpperCase().includes("MULTILASER")).length;
+      const posCount = invBase.filter(iv => String(iv.marca).toUpperCase().includes("POSITIVO")).length;
+      const okInv = invBase.filter(iv => iv.situacao_tecnica === "OK").length;
+      const defInv = invBase.length - okInv;
+
+      document.getElementById("kpiInventario").textContent = invBase.length;
+      document.getElementById("kpiInvSub").textContent =
+        `${multCount} Multilaser | ${posCount} Positivo (${okInv} OK, ${defInv} Defeito)`;
+      const badgeInv = document.getElementById("badgeMenuInv");
+      if (badgeInv) badgeInv.textContent = invBase.length;
+    }
+
+    function aplicarFiltros() {
+      atualizarIndicadoresAno();
+
+      const ano = document.getElementById("fAnoLetivo").value;
+      const serie = document.getElementById("fSerie").value;
+      const termo = removerAcentos(document.getElementById("fBusca").value.trim());
+      const turma = document.getElementById("fTurma").value;
+      const status = document.getElementById("fStatus").value;
+      const marca = document.getElementById("fMarca").value;
+
+      if (!document.getElementById("secAlunos").classList.contains("hidden")) {
+        ["tabBtnAlunos", "tabBtnPendentes", "tabBtnSemCarg", "tabBtnDevolvidosOk", "tabBtnInventario"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove("active");
+        });
+        if (status === "Pendente (Não Devolvido)") document.getElementById("tabBtnPendentes")?.classList.add("active");
+        else if (status === "Devolvido s/ Carregador") document.getElementById("tabBtnSemCarg")?.classList.add("active");
+        else if (status === "Devolvido OK") document.getElementById("tabBtnDevolvidosOk")?.classList.add("active");
+        else document.getElementById("tabBtnAlunos")?.classList.add("active");
+      }
+
+      filtradosAtuais = todosRegistros.filter(x => {
+        if (ano !== "TODOS" && x.ano_letivo !== ano) return false;
+        if (serie && x.serie !== serie) return false;
+        if (turma && x.turma !== turma) return false;
+        if (status && x.status_controle !== status) return false;
+        if (marca && !String(x.marca).toUpperCase().includes(marca)) return false;
+        if (termo) {
+          const alvo = removerAcentos(`${x.aluno} ${x.matricula} ${x.serial} ${x.marca} ${x.telefone} ${x.observacao} ${x.turma} ${x.ano_letivo}`);
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("contadorAlunos").textContent =
+        `Exibindo ${filtradosAtuais.length} registros (Ano: ${ano === "TODOS" ? "2025 + 2026" : ano}${serie ? " | Série: " + serie + " Ano" : ""})`;
+
+      const tbody = document.getElementById("tbodyAlunos");
+      let html = "";
+      filtradosAtuais.forEach(x => {
+        let badge = `<span class="badge badge-naopegou">${x.status_controle}</span>`;
+        if (x.status_controle === "Devolvido OK") badge = `<span class="badge badge-ok"><svg class="icon" style="width:12px;height:12px"><use href="#i-check"/></svg> Devolvido OK</span>`;
+        else if (x.status_controle === "Pendente (Não Devolvido)") badge = `<span class="badge badge-pendente"><svg class="icon" style="width:12px;height:12px"><use href="#i-alert"/></svg> NÃO DEVOLVIDO</span>`;
+        else if (x.status_controle === "Devolvido s/ Carregador") badge = `<span class="badge badge-semcarg"><svg class="icon" style="width:12px;height:12px"><use href="#i-plug"/></svg> S/ Carregador</span>`;
+
+        html += `
+          <tr>
+            <td><span class="badge" style="background:#f5f5f4; color:var(--text); border:1px solid var(--line);">${x.ano_letivo}</span></td>
+            <td><strong>${x.turma}</strong></td>
+            <td style="font-family:monospace; font-weight:600;">${x.matricula || "—"}</td>
+            <td><strong>${x.aluno}</strong></td>
+            <td style="font-family:monospace; font-weight:700;">${x.serial || "—"}</td>
+            <td>${x.marca || "—"}</td>
+            <td>${badge}</td>
+            <td>${x.devolucao || "—"}</td>
+            <td>${linkWhatsAppCobranca(x)}</td>
+            <td style="font-size:12px; color:var(--muted);">${x.observacao || ""}</td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="abrirModalEditar('${x.uid}')" title="Vincular ou alterar serial e situação"><svg class="icon" style="width:12px;height:12px"><use href="#i-edit"/></svg> Editar</button>
+              <button class="btn btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="imprimirRecibo('${x.uid}')" title="Imprimir Termo A4"><svg class="icon" style="width:12px;height:12px"><use href="#i-file"/></svg> Termo</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html || `<tr><td colspan="11" style="text-align:center; padding:24px;">Nenhum registro encontrado para os filtros selecionados.</td></tr>`;
+    }
+
+    function abrirModalEditar(uid) {
+      const item = todosRegistros.find(x => x.uid === uid);
+      if (!item) return;
+      uidEmEdicao = uid;
+      document.getElementById("edAlunoInfo").value = `${item.aluno} — Turma ${item.turma} (Ano Letivo ${item.ano_letivo})`;
+      document.getElementById("edSerial").value = item.serial || "";
+      document.getElementById("edMarca").value = (item.marca || "").toUpperCase();
+      document.getElementById("edStatus").value = item.status_controle || "Não Retirou";
+      document.getElementById("edDevolucao").value = item.devolucao || "";
+      document.getElementById("edObs").value = item.observacao || "";
+      document.getElementById("modalEditar").style.display = "flex";
+    }
+
+    function fecharModalEditar() {
+      document.getElementById("modalEditar").style.display = "none";
+      uidEmEdicao = null;
+    }
+
+    function salvarEdicaoChromebook() {
+      if (!uidEmEdicao) return;
+      const ov = carregarOverrides();
+      ov[uidEmEdicao] = {
+        serial: document.getElementById("edSerial").value.trim(),
+        marca: document.getElementById("edMarca").value,
+        status_controle: document.getElementById("edStatus").value,
+        devolucao: document.getElementById("edDevolucao").value.trim(),
+        observacao: document.getElementById("edObs").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(ov));
+      if (window.CedomSync) {
+        window.CedomSync.salvarNoServidor({ chromebooks_overrides: ov });
+      }
+      todosRegistros = obterTodosRegistros();
+      fecharModalEditar();
+      aplicarFiltros();
+    }
+
+    function exportarCsvAtual() {
+      const cab = ["Ano_Letivo", "Serie", "Turma", "Matricula", "Aluno", "Serial", "Marca", "Status_Controle", "Devolucao", "Telefone", "Observacao"];
+      const linhas = [cab.join(";")];
+      filtradosAtuais.forEach(x => {
+        const vals = [
+          x.ano_letivo, x.serie, x.turma, x.matricula, x.aluno,
+          x.serial, x.marca, x.status_controle, x.devolucao, x.telefone, x.observacao
+        ].map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+        linhas.push(vals.join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `chromebooks_cedom_${document.getElementById("fAnoLetivo").value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderizarInventario() {
+      const anoInv = document.getElementById("fAnoInv") ? document.getElementById("fAnoInv").value : document.getElementById("fAnoLetivo").value;
+      const termo = removerAcentos(document.getElementById("fBuscaInv").value.trim());
+      const marca = document.getElementById("fMarcaInv").value;
+      const sitFiltro = document.getElementById("fSitInv") ? document.getElementById("fSitInv").value : "";
+
+      const baseAno = inventario.filter(x => anoInv === "TODOS" || x.ano_letivo === anoInv);
+      const filtrados = baseAno.filter(x => {
+        if (marca && x.marca !== marca) return false;
+        if (sitFiltro === "OK" && x.situacao_tecnica !== "OK") return false;
+        if (sitFiltro === "DEFEITO" && x.situacao_tecnica === "OK") return false;
+        if (termo) {
+          const alvo = removerAcentos(`${x.serial} ${x.marca} ${x.situacao_tecnica} ${x.carregador} ${x.caixa} ${x.chamado} ${x.ano_letivo}`);
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("contadorInventario").textContent =
+        `Exibindo ${filtrados.length} de ${baseAno.length} aparelhos inventariados por serial (Ano: ${anoInv === "TODOS" ? "2025 + 2026" : anoInv})`;
+
+      const tbody = document.getElementById("tbodyInventario");
+      tbody.innerHTML = filtrados.map(x => `
+        <tr>
+          <td><span class="badge" style="background:#e2e8f0; color:#0f172a;">${x.ano_letivo}</span></td>
+          <td><strong>${x.marca}</strong></td>
+          <td style="font-family:monospace; font-weight:800; font-size:13.5px;">${x.serial}</td>
+          <td><span class="badge ${x.situacao_tecnica === 'OK' ? 'badge-ok' : 'badge-pendente'}">${x.situacao_tecnica || "—"}</span></td>
+          <td><span class="badge ${x.carregador === 'OK' ? 'badge-ok' : (x.carregador === 'SEM' || x.carregador === 'DEFEITO' ? 'badge-semcarg' : 'badge-naopegou')}">${x.carregador || "—"}</span></td>
+          <td>${x.caixa || "—"}</td>
+          <td style="font-family:monospace;">${x.chamado || "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function filtrarPorStatusRapido(status) {
+      mudarAba("alunos");
+      document.getElementById("fStatus").value = status;
+      ["tabBtnAlunos", "tabBtnPendentes", "tabBtnSemCarg", "tabBtnDevolvidosOk", "tabBtnInventario"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      if (status === "Pendente (Não Devolvido)") {
+        document.getElementById("tabBtnPendentes").classList.add("active");
+      } else if (status === "Devolvido s/ Carregador") {
+        document.getElementById("tabBtnSemCarg").classList.add("active");
+      } else if (status === "Devolvido OK") {
+        document.getElementById("tabBtnDevolvidosOk").classList.add("active");
+      } else {
+        document.getElementById("tabBtnAlunos").classList.add("active");
+      }
+      aplicarFiltros();
+    }
+
+    function limparFiltros() {
+      document.getElementById("fBusca").value = "";
+      document.getElementById("fSerie").value = "";
+      atualizarOpcoesTurma();
+      document.getElementById("fTurma").value = "";
+      document.getElementById("fStatus").value = "";
+      document.getElementById("fMarca").value = "";
+      filtrarPorStatusRapido("");
+    }
+
+    function mudarAba(aba) {
+      ["tabBtnAlunos", "tabBtnPendentes", "tabBtnSemCarg", "tabBtnDevolvidosOk", "tabBtnInventario"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      if (aba === "inventario") {
+        document.getElementById("tabBtnInventario").classList.add("active");
+      } else {
+        document.getElementById("tabBtnAlunos").classList.add("active");
+      }
+
+      document.getElementById("secAlunos").classList.toggle("hidden", aba === "inventario");
+      document.getElementById("secInventario").classList.toggle("hidden", aba !== "inventario");
+    }
+
+    function imprimirRecibo(uid) {
+      const x = todosRegistros.find(item => item.uid === uid);
+      if (!x) return;
+      const win = window.open("", "_blank");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8">
+          <title>Termo de Devolução / Situação de Chromebook - ${x.aluno}</title>
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; padding: 24px; color: #000; }
+            .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+            .header img { height: 60px; }
+            h2 { text-align: center; text-transform: uppercase; border: 1.5px solid #000; padding: 8px; margin-bottom: 16px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #000; padding: 8px 10px; text-align: left; }
+            th { background: #eee; width: 32%; }
+            .assinaturas { margin-top: 45px; display: flex; justify-content: space-around; text-align: center; }
+            .ass { width: 42%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <img src="../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM">
+            <div style="text-align:center;">
+              <strong style="font-size: 14pt;">COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO — CEDOM</strong><br>
+              <span>Código: 52103099 | Coordenação Regional de Educação de Luziânia – SEDUC-GO</span>
+            </div>
+            <img src="../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="SEDUC">
+          </div>
+          <h2>Comprovante de Situação / Devolução de Chromebook Escolar (${x.ano_letivo})</h2>
+          <table>
+            <tr><th>Nome do(a) Estudante</th><td><strong>${x.aluno}</strong></td></tr>
+            <tr><th>Matrícula / Turma / Ano Letivo</th><td>${x.matricula || "—"} — Turma ${x.turma} (${x.ano_letivo})</td></tr>
+            <tr><th>Equipamento / Marca</th><td>Chromebook ${x.marca || "—"}</td></tr>
+            <tr><th>Número de Série (SERIAL)</th><td><strong style="font-family:monospace; font-size:13pt;">${x.serial || "—"}</strong></td></tr>
+            <tr><th>Status de Entrega/Devolução</th><td><strong>${x.status_controle}</strong> (${x.devolucao || "—"})</td></tr>
+            <tr><th>Situação do Carregador / Acessórios</th><td>${x.situacao || "—"}</td></tr>
+            <tr><th>Observações Registradas</th><td>${x.observacao || "Sem observações adicionais."}</td></tr>
+          </table>
+          <p style="font-size:11pt; text-align:justify;">
+            Declaramos para os devidos fins junto à Secretaria Geral do <strong>Colégio Estadual Delfino Oclécio Machado (CEDOM)</strong> a conferência da situação acima descrita referente ao equipamento Chromebook vinculado ao(à) estudante.
+          </p>
+          <div class="assinaturas">
+            <div class="ass">Assinatura do Responsável Legal / Estudante</div>
+            <div class="ass">Secretaria Geral / Responsável pelo Recebimento (CEDOM)</div>
+          </div>
+          <script>window.onload = () => { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    popularDatalistSeriais();
+    atualizarOpcoesTurma();
+    aplicarFiltros();
+    renderizarInventario();
+
+    window.addEventListener("cedom-sync-ready", () => {
+      todosRegistros = obterTodosRegistros();
+      atualizarOpcoesTurma();
+      aplicarFiltros();
+    });
+
+    // Troca de visão pela âncora da URL (sublinks do menu principal)
+    const mapaAncoras = {
+      "alunos": "tabBtnAlunos",
+      "pendentes": "tabBtnPendentes",
+      "sem-carregador": "tabBtnSemCarg",
+      "devolvidos": "tabBtnDevolvidosOk",
+      "inventario": "tabBtnInventario"
+    };
+
+    Object.entries(mapaAncoras).forEach(([id, btnId]) => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (location.hash !== "#" + id) {
+            history.replaceState(null, "", "#" + id);
+          }
+        });
+      }
+    });
+
+    function aplicarAncora() {
+      const id = location.hash.replace(/^#/, "");
+      if (!Object.prototype.hasOwnProperty.call(mapaAncoras, id)) return;
+      const btn = document.getElementById(mapaAncoras[id]);
+      if (btn) btn.click();
+    }
+
+    aplicarAncora();
+    window.addEventListener("hashchange", aplicarAncora);
+  </script>
+</body>
+</html>

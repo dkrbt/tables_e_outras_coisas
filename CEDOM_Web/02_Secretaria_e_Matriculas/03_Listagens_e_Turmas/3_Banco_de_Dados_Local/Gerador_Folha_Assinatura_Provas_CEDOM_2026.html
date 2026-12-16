@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folha de Assinaturas para Provas, Avaliações e Eventos (A4 Retrato) — CEDOM 2026</title>
+  <script src="../../../nav_cedom.js"></script>
+  <script src="dados_bd_cedom.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 4mm 6mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    :root { --bg: #fafaf9; --surface: #fff; --line: #e7e5e4; --text: #1c1917; --muted: #78716c; --accent: #15803d; --accent-soft: #f0fdf4; }
+    .icon { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: #000000;
+    }
+
+    /* Barra de Controle Superior (Não sai na impressão) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Calibri, Arial, sans-serif;
+      padding: 9px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ctrl label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .ctrl select,
+    .ctrl input {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .ctrl input:focus,
+    .ctrl select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .btn-print {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      padding: 7px 15px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #166534;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .btn-nav:hover {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+    }
+
+    /* =====================================================================
+       PÁGINA A4 RETRATO TRAVADA (210mm x 297mm -> Área Útil: 198mm x 287mm)
+       Cabeçalho + 50 Linhas + Rodapé = 100% dentro de 1 única folha A4
+       ===================================================================== */
+    .folha-page {
+      width: 198mm;
+      height: 287mm;
+      max-height: 287mm;
+      padding: 2mm 2.5mm;
+      margin: 14px auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .folha-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Cabeçalho Timbrado CEDOM + Evento e Data */
+    .header-box {
+      height: 19.5mm;
+      border: 1.5px solid #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 1mm;
+    }
+
+    .header-top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      padding: 1mm 2.5mm;
+      gap: 2.5mm;
+      border-bottom: 1px solid #000000;
+    }
+
+    .logo-cedom {
+      height: 10.5mm;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-seduc {
+      height: 9mm;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .school-center {
+      text-align: center;
+    }
+
+    .school-center h1 {
+      font-size: 9pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.15px;
+      line-height: 1.1;
+    }
+
+    .school-center .evento-banner {
+      font-size: 8.8pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: #000000;
+      color: #ffffff;
+      padding: 0.4mm 3mm;
+      display: inline-block;
+      margin-top: 0.6mm;
+      letter-spacing: 0.3px;
+    }
+
+    .header-meta {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.6fr 1.2fr;
+      background: #f3f4f6;
+      font-size: 7.5pt;
+      height: 5.2mm;
+      align-items: center;
+    }
+
+    .meta-item {
+      padding: 0 2mm;
+      border-right: 1px solid #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .meta-item:last-child {
+      border-right: none;
+    }
+
+    /* Tabela de Assinaturas (50 linhas em A4 Retrato) */
+    table.grid-assinatura {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.grid-assinatura th,
+    table.grid-assinatura td {
+      border: 0.9px solid #000000;
+      padding: 0 2px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      line-height: 1.05;
+    }
+
+    table.grid-assinatura thead tr {
+      height: 4.8mm;
+      background: #e5e7eb;
+    }
+
+    table.grid-assinatura thead th {
+      font-size: 7.5pt;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    table.grid-assinatura tbody tr {
+      height: 4.82mm;
+      max-height: 4.82mm;
+    }
+
+    table.grid-assinatura tbody td {
+      font-size: 7.5pt;
+    }
+
+    @media screen {
+      table.grid-assinatura tbody tr:hover td {
+        background-color: #e7e5e4;
+      }
+    }
+
+    .col-num {
+      width: 6.5mm;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .col-mat {
+      width: 20mm;
+      text-align: center;
+      font-family: "Consolas", monospace;
+      font-size: 6.8pt !important;
+    }
+
+    .col-nome {
+      width: 68mm;
+      font-weight: 700;
+    }
+
+    .col-ass {
+      /* Ocupa o restante da largura para assinatura confortável */
+      text-align: center;
+    }
+
+    .col-extra {
+      width: 16mm;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .col-extra-sm {
+      width: 13mm;
+      text-align: center;
+    }
+
+    tr.inativo td {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .status-span {
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: 6.8pt !important;
+      text-transform: uppercase;
+      background: #e5e7eb !important;
+    }
+
+    .tag-aee {
+      display: inline-block;
+      font-size: 5.8pt;
+      font-weight: 900;
+      padding: 0 2px;
+      border: 0.8px solid #000;
+      margin-left: 2px;
+      background: #ffffff;
+    }
+
+    /* Rodapé de Conferência e Assinatura do Aplicador */
+    .folha-footer {
+      height: 9mm;
+      border-top: 1.2px solid #000000;
+      padding-top: 0.8mm;
+      margin-top: 0.8mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 7.4pt;
+    }
+
+    .resumo-presenca {
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .assinaturas-rodape {
+      display: flex;
+      gap: 8mm;
+    }
+
+    .ass-line {
+      width: 48mm;
+      border-top: 1px solid #000000;
+      text-align: center;
+      padding-top: 0.5mm;
+      font-weight: 700;
+      font-size: 7pt;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .folha-page {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        width: 100%;
+      }
+    }
+  
+    /* Celular: barra sem fixar e com alvos de toque; a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      .toolbar {
+        position: static;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .toolbar button,
+      .toolbar .btn,
+      .toolbar a,
+      .toolbar select,
+      .toolbar input:not([type="checkbox"]):not([type="radio"]) {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      /* Nenhum controle passa da largura da tela */
+      .toolbar * {
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M19 19v2H6a2 2 0 0 1-2-2"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <a href="Sistema_BD_CEDOM_2026.html" class="btn-nav"><svg class="icon"><use href="#i-arrow-left"/></svg> BD</a>
+      <a href="Gerador_Diario_Escolar_CEDOM_2026.html" class="btn-nav"><svg class="icon"><use href="#i-book"/></svg> Diário</a>
+
+      <div class="ctrl">
+        <label for="selTurma">Turma (Base: 8º C)</label>
+        <select id="selTurma" onchange="renderizarFolhas()">
+          <option value="TODAS">Todas as 28 Turmas (6ºA ao 9ºG)</option>
+          <option value="MATUTINO">Todas do Matutino (8ºA ao 9ºG — 14 Turmas)</option>
+          <option value="VESPERTINO">Todas do Vespertino (6ºA ao 7ºG — 14 Turmas)</option>
+          <option value="AEE_TODAS">Turmas AEE — CEDOM (AEEA a AEEJ)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="inpEvento">Evento / Avaliação (Editável e Autocompletável)</label>
+        <input
+          type="text"
+          id="inpEvento"
+          list="listaEventosSugeridos"
+          value="AVALIAÇÃO BIMESTRAL — 4º BIMESTRE"
+          placeholder="Digite ou selecione o evento/avaliação..."
+          oninput="renderizarFolhas()"
+          style="width: 255px;"
+        >
+        <datalist id="listaEventosSugeridos">
+          <option value="AVALIAÇÃO BIMESTRAL — 1º BIMESTRE"></option>
+          <option value="AVALIAÇÃO BIMESTRAL — 2º BIMESTRE"></option>
+          <option value="AVALIAÇÃO BIMESTRAL — 3º BIMESTRE"></option>
+          <option value="AVALIAÇÃO BIMESTRAL — 4º BIMESTRE"></option>
+          <option value="SIMULADO PREPARATÓRIO SAEB / SAEGO — 2026"></option>
+          <option value="SIMULADO BIMESTRAL MULTIDISCIPLINAR"></option>
+          <option value="AVALIAÇÃO DIAGNÓSTICA — SEDUC-GO"></option>
+          <option value="AVALIAÇÃO DE RECUPERAÇÃO PARALELA"></option>
+          <option value="AVALIAÇÃO DE 2ª CHAMADA"></option>
+          <option value="PROVA DE LÍNGUA PORTUGUESA E REDAÇÃO"></option>
+          <option value="PROVA DE MATEMÁTICA"></option>
+          <option value="ENTREGA DE BOLETINS E PLANTÃO PEDAGÓGICO"></option>
+        </datalist>
+      </div>
+
+      <div class="ctrl">
+        <label for="inpData">Data (Editável / Autocompletável)</label>
+        <input
+          type="text"
+          id="inpData"
+          list="listaDatasSugeridas"
+          value="27/10/2026"
+          placeholder="DD/MM/2026 ou ___/___/2026"
+          oninput="renderizarFolhas()"
+          style="width: 115px;"
+        >
+        <datalist id="listaDatasSugeridas">
+          <option value="___/___/2026"></option>
+          <option value="27/10/2026"></option>
+          <option value="28/10/2026"></option>
+          <option value="29/10/2026"></option>
+          <option value="30/10/2026"></option>
+          <option value="09/11/2026"></option>
+          <option value="16/11/2026"></option>
+          <option value="23/11/2026"></option>
+          <option value="30/11/2026"></option>
+        </datalist>
+      </div>
+
+      <div class="ctrl">
+        <label for="inpDisciplina">Disciplina / Aplicador(a)</label>
+        <input
+          type="text"
+          id="inpDisciplina"
+          list="listaDisciplinas"
+          value=""
+          placeholder="Opcional: Disciplina ou Professor"
+          oninput="renderizarFolhas()"
+          style="width: 165px;"
+        >
+        <datalist id="listaDisciplinas">
+          <option value="Bloco Multidisciplinar"></option>
+          <option value="Língua Portuguesa"></option>
+          <option value="Matemática"></option>
+          <option value="Ciências da Natureza"></option>
+          <option value="História"></option>
+          <option value="Geografia"></option>
+          <option value="Língua Inglesa"></option>
+          <option value="Educação Física"></option>
+          <option value="Arte"></option>
+        </datalist>
+      </div>
+
+      <div class="ctrl">
+        <label for="selColunaExtra">Modelo de Colunas</label>
+        <select id="selColunaExtra" onchange="renderizarFolhas()">
+          <option value="PROVA" selected>Assinatura + Coluna Nota/Visto</option>
+          <option value="SIMULADO">Assinatura + Gabarito + Hora Saída</option>
+          <option value="SIMPLES">Assinatura Ampla (Espaço Máximo)</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selLinhas">Escala de Linhas</label>
+        <select id="selLinhas" onchange="renderizarFolhas()">
+          <option value="50" selected>50 Linhas Fixas (Padrão 8ºC / 7ºG)</option>
+          <option value="48">48 Linhas Fixas (Exato 8ºC)</option>
+          <option value="AUTO">Ajustar ao nº da turma</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="selInativos">Inativos (T/R)</label>
+        <select id="selInativos" onchange="renderizarFolhas()">
+          <option value="MOSTRAR">Manter com tarja</option>
+          <option value="OCULTAR">Ocultar inativos</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-print" onclick="window.print()">Imprimir A4 Retrato</button>
+  </div>
+
+  <div id="folhasContainer"></div>
+
+  <script>
+    const todosAlunos = Array.isArray(window.BD_CEDOM_2026) ? window.BD_CEDOM_2026 : [];
+    const todosServidores = Array.isArray(window.BD_SERVIDORES_CEDOM_2026) ? window.BD_SERVIDORES_CEDOM_2026 : [];
+    const turmasRegulares = [...new Set(todosAlunos.map(a => a.turma))].sort();
+    const turmasAee = ["AEEA", "AEEB", "AEED", "AEEF", "AEEG", "AEEH", "AEEI", "AEEJ"];
+
+    function buscarProfessorModulado(turma, disciplina) {
+      if (!disciplina || !turma) return "";
+      const discNorm = disciplina.trim().toLowerCase();
+      for (const s of todosServidores) {
+        for (const tc of (s.turmas_cedom || [])) {
+          if (tc.turma === turma && tc.disciplina.toLowerCase().includes(discNorm)) {
+            return `${disciplina} — Prof(a). ${s.nome}`;
+          }
+        }
+      }
+      return disciplina;
+    }
+
+    function popularSelectTurmas() {
+      const dlDisc = document.getElementById("listaDisciplinas");
+      if (dlDisc) {
+        todosServidores.forEach(s => {
+          const op = document.createElement("option");
+          op.value = s.nome;
+          dlDisc.appendChild(op);
+        });
+      }
+      const sel = document.getElementById("selTurma");
+      const optGroupReg = document.createElement("optgroup");
+      optGroupReg.label = "Turmas Regulares Individuais (28)";
+      turmasRegulares.forEach(t => {
+        const o = document.createElement("option");
+        o.value = "REG:" + t;
+        o.textContent = `Turma ${t}`;
+        optGroupReg.appendChild(o);
+      });
+      sel.appendChild(optGroupReg);
+
+      const optGroupAee = document.createElement("optgroup");
+      optGroupAee.label = "Turmas AEE Individuais";
+      turmasAee.forEach(t => {
+        const o = document.createElement("option");
+        o.value = "AEE:" + t;
+        o.textContent = `Turma ${t} (Educação Especial)`;
+        optGroupAee.appendChild(o);
+      });
+      sel.appendChild(optGroupAee);
+
+      if (turmasRegulares.includes("8º C")) {
+        sel.value = "REG:8º C";
+      } else if (turmasRegulares.length > 0) {
+        sel.value = "REG:" + turmasRegulares[0];
+      }
+    }
+
+    function criarFolhaAssinatura(tituloTurma, turnoTurma, listaAlunos, cfg) {
+      const { evento, data, disciplina, modeloColuna, linhasFixas, mostrarInativos } = cfg;
+      const alunosExibidos = mostrarInativos === "OCULTAR"
+        ? listaAlunos.filter(a => a.situacao === "Ativo")
+        : listaAlunos;
+
+      const totalLinhas = linhasFixas === "AUTO"
+        ? alunosExibidos.length
+        : Math.max(Number(linhasFixas), alunosExibidos.length);
+
+      const ativosCount = listaAlunos.filter(a => a.situacao === "Ativo").length;
+      const transfCount = listaAlunos.filter(a => a.situacao === "Transferido").length;
+      const remanCount = listaAlunos.filter(a => a.situacao === "Remanejado").length;
+      const aeeCount = listaAlunos.filter(a => a.atendimento_aee).length;
+
+      let theadHTML = `
+        <tr>
+          <th class="col-num">Nº</th>
+          <th class="col-mat">Matrícula</th>
+          <th class="col-nome">Nome do(a) Estudante</th>
+          <th class="col-ass">Assinatura do(a) Estudante (Confirmação de Presença)</th>
+      `;
+
+      if (modeloColuna === "PROVA") {
+        theadHTML += `<th class="col-extra">Nota / Visto</th>`;
+      } else if (modeloColuna === "SIMULADO") {
+        theadHTML += `<th class="col-extra-sm">Gabarito</th><th class="col-extra-sm">Saída</th>`;
+      }
+      theadHTML += `</tr>`;
+
+      let tbodyHTML = "";
+      for (let i = 0; i < totalLinhas; i++) {
+        const num = String(i + 1).padStart(2, "0");
+        const a = alunosExibidos[i];
+
+        if (a) {
+          const inativo = a.situacao !== "Ativo";
+          const tagAee = a.atendimento_aee ? `<span class="tag-aee">AEE</span>` : "";
+
+          tbodyHTML += `<tr class="${inativo ? "inativo" : ""}">`;
+          tbodyHTML += `<td class="col-num">${num}</td>`;
+          tbodyHTML += `<td class="col-mat">${a.matricula || ""}</td>`;
+          tbodyHTML += `<td class="col-nome">${a.nome} ${tagAee}</td>`;
+
+          const spanCols = modeloColuna === "SIMULADO" ? 3 : (modeloColuna === "PROVA" ? 2 : 1);
+          if (inativo) {
+            tbodyHTML += `<td colspan="${spanCols}" class="status-span">${a.situacao.toUpperCase()}</td>`;
+          } else {
+            tbodyHTML += `<td class="col-ass"></td>`;
+            if (modeloColuna === "PROVA") {
+              tbodyHTML += `<td class="col-extra"></td>`;
+            } else if (modeloColuna === "SIMULADO") {
+              tbodyHTML += `<td class="col-extra-sm"></td><td class="col-extra-sm"></td>`;
+            }
+          }
+          tbodyHTML += `</tr>`;
+        } else {
+          tbodyHTML += `<tr>`;
+          tbodyHTML += `<td class="col-num" style="color:#64748b;">${num}</td>`;
+          tbodyHTML += `<td class="col-mat"></td>`;
+          tbodyHTML += `<td class="col-nome"></td>`;
+          tbodyHTML += `<td class="col-ass"></td>`;
+          if (modeloColuna === "PROVA") {
+            tbodyHTML += `<td class="col-extra"></td>`;
+          } else if (modeloColuna === "SIMULADO") {
+            tbodyHTML += `<td class="col-extra-sm"></td><td class="col-extra-sm"></td>`;
+          }
+          tbodyHTML += `</tr>`;
+        }
+      }
+
+      return `
+        <div class="folha-page">
+          <div class="header-box">
+            <div class="header-top">
+              <img src="../../../06_LOGO CEDOM/sem fundo.png" alt="CEDOM" class="logo-cedom">
+              <div class="school-center">
+                <h1>52103099 — Colégio Estadual Delfino Oclécio Machado (CEDOM) — CRE Luziânia / SEDUC-GO</h1>
+                <div class="evento-banner">${evento || "FOLHA DE ASSINATURAS — AVALIAÇÃO / EVENTO"}</div>
+              </div>
+              <img src="../../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="SEDUC" class="logo-seduc">
+            </div>
+
+            <div class="header-meta">
+              <div class="meta-item"><strong>TURMA:</strong>&nbsp;${tituloTurma}</div>
+              <div class="meta-item"><strong>TURNO:</strong>&nbsp;${turnoTurma.toUpperCase()}</div>
+              <div class="meta-item"><strong>DISCIPLINA / APLICADOR:</strong>&nbsp;${disciplina ? buscarProfessorModulado(tituloTurma, disciplina) : "___________________________"}</div>
+              <div class="meta-item"><strong>DATA:</strong>&nbsp;${data || "___/___/2026"}</div>
+            </div>
+          </div>
+
+          <table class="grid-assinatura">
+            <thead>${theadHTML}</thead>
+            <tbody>${tbodyHTML}</tbody>
+          </table>
+
+          <div class="folha-footer">
+            <div class="resumo-presenca">
+              <div>Ativos na Turma: ${ativosCount} | Transferidos: ${transfCount} | Remanejados: ${remanCount} | AEE: ${aeeCount}</div>
+              <div>Presentes na Avaliação: ______ &nbsp;&nbsp;|&nbsp;&nbsp; Ausentes (Faltosos): ______</div>
+            </div>
+            <div class="assinaturas-rodape">
+              <div class="ass-line">Assinatura do(a) Professor(a) Aplicador(a)</div>
+              <div class="ass-line">Visto da Coordenação Pedagógica</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarFolhas() {
+      const escopo = document.getElementById("selTurma").value;
+      const cfg = {
+        evento: document.getElementById("inpEvento").value.trim(),
+        data: document.getElementById("inpData").value.trim(),
+        disciplina: document.getElementById("inpDisciplina").value.trim(),
+        modeloColuna: document.getElementById("selColunaExtra").value,
+        linhasFixas: document.getElementById("selLinhas").value,
+        mostrarInativos: document.getElementById("selInativos").value
+      };
+
+      const container = document.getElementById("folhasContainer");
+      let htmlFinal = "";
+
+      if (escopo.startsWith("REG:")) {
+        const t = escopo.replace("REG:", "");
+        const lista = todosAlunos.filter(a => a.turma === t);
+        const turno = (lista[0] && lista[0].turno) || "";
+        htmlFinal += criarFolhaAssinatura(t, turno, lista, cfg);
+      } else if (escopo.startsWith("AEE:")) {
+        const tAee = escopo.replace("AEE:", "");
+        const lista = todosAlunos.filter(a => a.turma_aee === tAee);
+        const turno = (lista[0] && lista[0].turno_aee) || "Contraturno";
+        htmlFinal += criarFolhaAssinatura(`${tAee} (AEE - CEDOM)`, turno, lista, cfg);
+      } else if (escopo === "MATUTINO" || escopo === "VESPERTINO" || escopo === "TODAS") {
+        const turmasAlvo = turmasRegulares.filter(t => {
+          if (escopo === "TODAS") return true;
+          const primeiro = todosAlunos.find(a => a.turma === t);
+          return primeiro && primeiro.turno.toUpperCase() === escopo;
+        });
+        turmasAlvo.forEach(t => {
+          const lista = todosAlunos.filter(a => a.turma === t);
+          const turno = (lista[0] && lista[0].turno) || "";
+          htmlFinal += criarFolhaAssinatura(t, turno, lista, cfg);
+        });
+      } else if (escopo === "AEE_TODAS") {
+        turmasAee.forEach(tAee => {
+          const lista = todosAlunos.filter(a => a.turma_aee === tAee);
+          if (lista.length > 0) {
+            const turno = (lista[0] && lista[0].turno_aee) || "Contraturno";
+            htmlFinal += criarFolhaAssinatura(`${tAee} (AEE - CEDOM)`, turno, lista, cfg);
+          }
+        });
+      }
+
+      container.innerHTML = htmlFinal;
+    }
+
+    popularSelectTurmas();
+    renderizarFolhas();
+  </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documento Oficial Timbrado — CEDOM</title>
+  <script src="../../nav_cedom.js"></script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #000;
+      background: #fafaf9;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 16px auto;
+      background: #fff;
+      padding: 15mm;
+      border: 1px solid #e7e5e4;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header-timbrado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #15803d;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      gap: 15px;
+    }
+
+    .header-logo-cedom {
+      height: 72px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-center .escola-nome {
+      font-size: 13pt;
+      font-weight: 900;
+      color: #064e3b;
+      text-transform: uppercase;
+    }
+
+    .header-center .escola-sub {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .header-logo-seduc {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .content {
+      flex: 1;
+    }
+
+    .footer-timbrado {
+      border-top: 1.5px solid #15803d;
+      padding-top: 8px;
+      text-align: center;
+      font-size: 8.5pt;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .page {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Celular: a folha A4 mantém o tamanho e rola para o lado */
+    @media screen and (max-width: 900px) {
+      body {
+        overflow-x: auto;
+      }
+      .page {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div>
+      <div class="header-timbrado">
+        <img src="../../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="header-logo-cedom">
+        <div class="header-center">
+          <div class="escola-nome">Colégio Estadual Delfino Oclécio Machado — CEDOM</div>
+          <div class="escola-sub">Código INEP/SEDUC: 52103099</div>
+          <div class="escola-sub">Coordenação Regional de Educação de Luziânia — SEDUC-GO</div>
+        </div>
+        <img src="../../06_LOGO CEDOM/LOGO SEDUC 2023.jpeg" alt="Logo SEDUC Goiás" class="header-logo-seduc">
+      </div>
+
+      <div class="content">
+        <!-- Inserir conteúdo do documento aqui -->
+        <h2 style="text-align: center; text-transform: uppercase; margin-bottom: 16px;">Título do Documento</h2>
+        <p>Texto do documento oficial do Colégio Estadual Delfino Oclécio Machado (CEDOM).</p>
+      </div>
+    </div>
+
+    <div class="footer-timbrado">
+      Colégio Estadual Delfino Oclécio Machado (CEDOM) — Luziânia/GO | Secretaria de Estado da Educação de Goiás (SEDUC-GO)
+    </div>
+  </div>
+</body>
+</html>

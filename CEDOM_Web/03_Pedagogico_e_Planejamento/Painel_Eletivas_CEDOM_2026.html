@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesquisa de Eletivas & Modelo Qualitativo — CEDOM (2026)</title>
+  <script src="../nav_cedom.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .top-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-cedom {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .school-titles h1 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .school-titles p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn:hover { background: #f5f5f4; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #166534; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Sub-abas + Filtros */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s;
+    }
+    .tab-btn:hover { color: var(--text); background: #f5f5f4; }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      font: inherit;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Barras horizontais */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+
+    .bar-meta strong { font-weight: 600; }
+    .bar-meta span { color: var(--muted); white-space: nowrap; }
+
+    .bar-track {
+      height: 8px;
+      background: #f5f5f4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .3s ease;
+    }
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--red); }
+
+    /* Tabelas */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-strong);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:hover td { background: #fafaf9; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-1 { background: var(--accent-soft); color: var(--accent); }
+    .b-2 { background: var(--blue-soft); color: var(--blue); }
+    .b-3 { background: var(--amber-soft); color: var(--amber); }
+    .b-4 { background: var(--red-soft); color: var(--red); }
+
+    /* Arquétipos Qualitativos */
+    .arq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .arq-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arq-card.a2 { border-top-color: var(--blue); }
+    .arq-card.a3 { border-top-color: var(--amber); }
+    .arq-card.a4 { border-top-color: var(--red); }
+
+    .arq-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .arq-list {
+      font-size: 12px;
+      color: var(--text);
+      background: #fafaf9;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .arq-row {
+      font-size: 12.5px;
+      color: #44403c;
+    }
+    .arq-row b { color: var(--text); }
+
+    .quote-box {
+      font-size: 12px;
+      color: var(--muted);
+      border-left: 3px solid var(--line-strong);
+      padding-left: 10px;
+      font-style: italic;
+      margin-top: 6px;
+    }
+
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .grid-2, .arq-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .no-print, .toolbar, .header-actions { display: none !important; }
+      .panel-section { display: block !important; page-break-inside: avoid; }
+      body { background: #fff; }
+      .card, .kpi-card, .arq-card { box-shadow: none; }
+    }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      select, input[type="text"] { font-size: 16px; min-height: 44px; }
+      .btn, .tab-btn { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand-left">
+      <img src="../06_LOGO CEDOM/sem fundo.png" alt="Logo CEDOM" class="logo-cedom">
+      <div class="school-titles">
+        <h1>Pesquisa de Eletivas & Modelo Qualitativo</h1>
+        <p>Colégio Estadual Delfino Oclécio Machado · Levantamento 2026 & Planejamento 2027</p>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar no-print">
+      <div class="tabs" id="tabNav">
+        <button class="tab-btn active" data-tab="geral">Visão Geral & 2027</button>
+        <button class="tab-btn" data-tab="eletivas">Comparativo por Eletiva</button>
+        <button class="tab-btn" data-tab="modelo">Modelo Qualitativo (4 Arquétipos)</button>
+        <button class="tab-btn" data-tab="respostas">Respostas Individuais</button>
+      </div>
+      <div class="filters">
+        <select id="fltSerie" aria-label="Filtrar por série">
+          <option value="ALL">Todas as séries</option>
+          <option value="6° ano">6° ano</option>
+          <option value="7° ano">7° ano</option>
+          <option value="8° ano">8° ano</option>
+          <option value="9° ano">9° ano</option>
+        </select>
+        <select id="fltArq" aria-label="Filtrar por arquétipo">
+          <option value="ALL">Todos os arquétipos</option>
+          <option value="1">1. Alta Tração Prática</option>
+          <option value="2">2. Alto Potencial c/ Fricção</option>
+          <option value="3">3. Desconexão Didática</option>
+          <option value="4">4. Zona Crítica</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPIs Dinâmicos -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Respostas Analisadas</div>
+        <div class="kpi-value" id="kpiTotal">375</div>
+        <div class="kpi-sub" id="kpiTotalSub">Base completa (6º ao 9º ano)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Média de Satisfação</div>
+        <div class="kpi-value" id="kpiMedia">3,93</div>
+        <div class="kpi-sub">Escala de 1 (Não gostei) a 5 (Gostei muito)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aprovação (Bom / Ótimo)</div>
+        <div class="kpi-value" id="kpiPos" style="color:var(--accent)">71,5%</div>
+        <div class="kpi-sub" id="kpiNegSub">Notas 4 e 5 · Rejeição (1-2): 7,2%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Participação Frequente</div>
+        <div class="kpi-value" id="kpiPart" style="color:var(--blue)">73,3%</div>
+        <div class="kpi-sub">Declararam "Sempre" ou "Na maioria"</div>
+      </div>
+    </section>
+
+    <!-- ABA 1: VISÃO GERAL -->
+    <section class="panel-section active" id="sec-geral">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Desempenho por Série</div>
+              <div class="card-sub">Média de satisfação (1–5) e % de aprovação</div>
+            </div>
+          </div>
+          <div class="bar-list" id="chartSeries"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Principais Fatores de Motivação (Q3)</div>
+              <div class="card-sub">O que mais engajou os estudantes nas aulas</div>
+            </div>
+          </div>
+          <div class="bar-list" id="chartMotiv"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Demanda de Projetos para 2027 (Q5)</div>
+            <div class="card-sub">Preferências declaradas pelos estudantes (múltipla escolha)</div>
+          </div>
+        </div>
+        <div class="bar-list" id="chart2027"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: COMPARATIVO POR ELETIVA -->
+    <section class="panel-section" id="sec-eletivas">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Matriz Quantitativa por Eletiva Cursada</div>
+            <div class="card-sub">Agrupamento normalizado das respostas da Q1 · Clique nos cabeçalhos para ordenar</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tblEletivas">
+            <thead>
+              <tr>
+                <th data-sort="nome">Eletiva / Agrupamento</th>
+                <th data-sort="n">Resp. (n)</th>
+                <th data-sort="media">Média (1–5)</th>
+                <th data-sort="pos">Bom/Ótimo</th>
+                <th data-sort="neg">Ruim (1–2)</th>
+                <th data-sort="part">Part. Freq.</th>
+                <th>Motivador Dominante</th>
+                <th data-sort="arq">Arquétipo Qualitativo</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: MODELO QUALITATIVO -->
+    <section class="panel-section" id="sec-modelo">
+      <div class="arq-grid">
+        <div class="arq-card a1">
+          <h3>1. Alta Tração Prática <span class="badge b-1">Referência</span></h3>
+          <div class="arq-list"><b>Eletivas:</b> Horta/Sustentabilidade (4,61), Jogos e Brincadeiras (4,45), Empreendedorismo/Finanças (4,25), Libras (4,19), Educação para o Trânsito (3,94).</div>
+          <div class="arq-row"><b>Perfil:</b> Notas elevadas e rejeição próxima de zero (0% a 4,5%). O aluno percebe utilidade prática, movimento e vínculo claro com o professor.</div>
+          <div class="arq-row"><b>Fricção dominante:</b> Saturação logística (falta de equipamentos, tempo curto para projetos maiores ou colegas ociosos em grupo).</div>
+          <div class="arq-row"><b>Ação 2027:</b> Manter e escalar. Estruturar papéis nos grupos e ampliar feiras, gincanas e culminâncias práticas.</div>
+        </div>
+
+        <div class="arq-card a2">
+          <h3>2. Alto Potencial c/ Fricção Operacional <span class="badge b-2">Ajuste Logístico</span></h3>
+          <div class="arq-list"><b>Eletivas:</b> Ciências/Matemática/Robótica (4,06), Outras Disciplinas (4,06), Esportes/Ed. Física/Lutas (4,02), Esporte e Cidadania (4,00), Saúde (3,86), Tecnologia/Podcast (3,80).</div>
+          <div class="arq-row"><b>Perfil:</b> Boa aceitação geral, mas com bolsões de insatisfação ligados à execução operacional da aula.</div>
+          <div class="arq-row"><b>Fricção dominante:</b> Disputa de quadra (futebol vs. vôlei), falta de materiais de laboratório, calor em sala e casos pontuais de baixa assiduidade docente.</div>
+          <div class="arq-row"><b>Ação 2027:</b> Padronizar rodízio de quadra, garantir kit básico de materiais e acompanhar a execução semanal das aulas.</div>
+        </div>
+
+        <div class="arq-card a3">
+          <h3>3. Desconexão Didática (Teórico-Passivos) <span class="badge b-3">Zona de Atenção</span></h3>
+          <div class="arq-list"><b>Eletivas:</b> Artes/Estética (3,63), Direitos Humanos/Leis/ECA (3,33), Inglês/Música (3,25).</div>
+          <div class="arq-row"><b>Perfil:</b> Os temas despertam interesse inicial, mas a rotina em sala recai em cópia no caderno ou atividades repetitivas.</div>
+          <div class="arq-row"><b>Fricção dominante:</b> Excesso de texto/cópia, pouca explicação dialogada e relatos pontuais de impaciência docente ao tirar dúvidas.</div>
+          <div class="arq-row"><b>Ação 2027:</b> Redesenho metodológico: substituir cópias por júris simulados, oficinas criativas, análise musical e debates guiados.</div>
+        </div>
+
+        <div class="arq-card a4">
+          <h3>4. Zona Crítica (Evasão Simbólica) <span class="badge b-4">Intervenção Urgente</span></h3>
+          <div class="arq-list"><b>Eletivas:</b> Cultura Afro/Indígena/Quilombola (3,13), Projeto Me Vejo, Te Vejo (2,33) e grupo "Não informado / Remanejados" (3,73 · 14,8% rejeição).</div>
+          <div class="arq-row"><b>Perfil:</b> Maiores taxas de rejeição (15% a 33%) e menor participação. Muitos estudantes sequer lembram o nome da eletiva cursada.</div>
+          <div class="arq-row"><b>Fricção dominante:</b> Remanejamento obrigatório sem escolha (forte no 9º ano) e aulas sem identidade prática de projeto.</div>
+          <div class="arq-row"><b>Ação 2027:</b> Garantir escolha real por afinidade, eliminar turmas "tapa-buraco" e transformar temas culturais em oficinas vivenciais.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Categorização Qualitativa das Sugestões de Melhoria (Q6)</div>
+            <div class="card-sub">Análise temática multi-rótulo sobre as 375 respostas abertas</div>
+          </div>
+        </div>
+        <div class="bar-list" id="chartQuali"></div>
+        <div class="quote-box">
+          "Deveriam deixar os alunos escolherem suas próprias eletivas ao invés de mudar elas quando não tem mais vaga." (9º ano) ·
+          "Menos conteúdos no caderno e mais atividades práticas, como criar mini empresa e simular vendas." (7º ano) ·
+          "Na sala deveria ter pelo menos um ventilador, o calor é muito." (6º ano)
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RESPOSTAS INDIVIDUAIS -->
+    <section class="panel-section" id="sec-respostas">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Auditoria de Respostas Individuais</div>
+            <div class="card-sub" id="lblCountResp">Exibindo 375 registros</div>
+          </div>
+          <input type="text" id="inpBusca" placeholder="Buscar por eletiva, melhoria ou palavra-chave..." style="min-width:280px;">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Série</th>
+                <th>Eletiva (Informada)</th>
+                <th>Agrupamento</th>
+                <th>Nota</th>
+                <th>Participação</th>
+                <th>Sugestão de Melhoria (Q6)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRespostas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DADOS = [{"d":"2026-12-10 13:07:14","s":"6° ano","er":"N lembro","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu., Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mt coisa","a":4},{"d":"2026-12-10 13:07:42","s":"7° ano","er":"Educação para o trânsito","e":"Educação para o Trânsito","n":3,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Projeto me vejo, te vejo: Construindo Caminhos","q6":"Mais atividades práticas","a":1},{"d":"2026-12-10 13:08:04","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":3,"m":"Nada","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Não ter eletiva","a":1},{"d":"2026-12-10 13:09:04","s":"8° ano","er":"inglês","e":"Inglês / Música","n":3,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"interagir mas com a turma e melhor explicação","a":3},{"d":"2026-12-10 13:09:05","s":"7° ano","er":"Trânsito","e":"Educação para o Trânsito","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"O silêncio dos alunos","a":1},{"d":"2026-12-10 13:09:09","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Tecnologia e Comunicação","q6":"As tarefas e ajudando o professor","a":1},{"d":"2026-12-10 13:09:14","s":"6° ano","er":"Bem criativo","e":"Artes / Estética","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Está bem assim","a":3},{"d":"2026-12-10 13:09:20","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Poderiam melhorar os horários","a":1},{"d":"2026-12-10 13:10:26","s":"7° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Leva pra quadra","a":2},{"d":"2026-12-10 13:10:51","s":"9° ano","er":"Sobre o trânsito","e":"Educação para o Trânsito","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Mais comunicação","a":1},{"d":"2026-12-10 13:11:08","s":"7° ano","er":"Eletiva de educação física","e":"Esportes / Ed. Física / Lutas","n":1,"m":"Aprender sobre diferentes temas.,","p":"Poucas vezes","pf":false,"p27":"Libras, Saúde, Bem-estar e Qualidade de Vida","q6":"Tudo","a":2},{"d":"2026-12-10 13:11:16","s":"9° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Trabalhar em grupo.,","p":"Na Maioria das vezes","pf":true,"p27":"Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Como manter nossa atenção nos temas,melhorar a abordagem,e se possível, dar a escolha ao estudante.","a":3},{"d":"2026-12-10 13:11:22","s":"8° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":4,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Estéticas das Artes","q6":"H","a":2},{"d":"2026-12-10 13:11:26","s":"6° ano","er":"esporte","e":"Esportes / Ed. Física / Lutas","n":3,"m":"Aprender sobre diferentes temas.","p":"Sempre, Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Libras","q6":"outras formas de aprender como jogos, e debates","a":2},{"d":"2026-12-10 13:11:26","s":"8° ano","er":"Direitos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Atividades","a":3},{"d":"2026-12-10 13:11:28","s":"6° ano","er":"Não meu recordo no disciplina eletiva cursada nesse semestre","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Muita coisa","a":4},{"d":"2026-12-10 13:11:43","s":"9° ano","er":"Leis","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Ter ms aulas práticas","a":3},{"d":"2026-12-10 13:11:46","s":"9° ano","er":"Jogos","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Nada","a":1},{"d":"2026-12-10 13:11:49","s":"9° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Libras","q6":"Acho que deveriam deixar os alunos escolherem suas próprias eletivas ao invés de mudar elas quando não tem mais vaga.","a":3},{"d":"2026-12-10 13:11:52","s":"9° ano","er":"Saúde e qualidade de vida","e":"Saúde / Bem-estar / Comidas","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada, está ótimo","a":2},{"d":"2026-12-10 13:12:35","s":"9° ano","er":"9 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Organização","a":4},{"d":"2026-12-10 13:12:57","s":"8° ano","er":"Plantação","e":"Horta / Sustentabilidade / Plantas","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Que todos os alunos participasse da eletiva,para ajudar mais","a":1},{"d":"2026-12-10 13:14:10","s":"6° ano","er":"nenhum","e":"Não informado / Série / Nenhuma","n":3,"m":"A forma como professor conduziu.","p":"Sempre, Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Empreendedorismo, Libras, Tecnologia e Comunicação","q6":"outras formas de aprender como jogos e práticas.","a":4},{"d":"2026-12-10 13:14:21","s":"6° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação, Urbanidade: Desafios e Oportunidades","q6":"Não escreve tanto é explicar mais","a":2},{"d":"2026-12-10 13:14:26","s":"8° ano","er":"Eletiva de horta","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Acho que mais atividades práticas","a":1},{"d":"2026-12-10 13:14:27","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":3,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Educação Ambiental e Sustentabilidade","q6":"Não sei","a":1},{"d":"2026-12-10 13:15:20","s":"7° ano","er":"7ano","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Organização","a":4},{"d":"2026-12-10 13:15:24","s":"9° ano","er":"Indígena","e":"Cultura Afro / Indígena / Quilombola","n":3,"m":"A forma como professor conduziu.,","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Ter mais aulas durante a semana","a":4},{"d":"2026-12-10 13:15:53","s":"7° ano","er":"Jogos e brincadeira","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"A quadra e a participação dos alunos","a":1},{"d":"2026-12-10 13:15:53","s":"8° ano","er":"Aprender valor","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Direitos Humanos, Empreendedorismo, Estéticas das Artes, Saúde, Bem-estar e Qualidade de Vida","q6":"Colocar mais aula prática de atividades","a":1},{"d":"2026-12-10 13:16:17","s":"9° ano","er":"Nn sei","e":"Não informado / Série / Nenhuma","n":2,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ah professora explicar melhor","a":4},{"d":"2026-12-10 13:17:07","s":"8° ano","er":"Não me lembro.","e":"Não informado / Série / Nenhuma","n":1,"m":"Não aprendi muito","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ser uma coisa que todo mundo gosta","a":4},{"d":"2026-12-10 13:17:38","s":"8° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":2,"m":"As atividades práticas., A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Empreendedorismo","q6":"A prática","a":3},{"d":"2026-12-10 13:17:51","s":"8° ano","er":"Orda","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Eu aluna particularmente não tenho o que reclamar!","a":4},{"d":"2026-12-10 13:18:37","s":"8° ano","er":"Inglês nas músicas","e":"Inglês / Música","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Acho que nada. Pois esse semestre foi maravilhoso.","a":3},{"d":"2026-12-10 13:19:11","s":"9° ano","er":"Saúde , bem estar, e qualidade de vida","e":"Saúde / Bem-estar / Comidas","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Tecnologia e Comunicação","q6":"Criar outras Eletivas com coisas que os alunos querem, e que eles possam escolher a eletiva que querem fazer e ficar aonde eles escolheram ou criar atividades mais criativas na eletivas e divertidas aonde todos se animem e participem da eletiva","a":2},{"d":"2026-12-10 13:19:20","s":"9° ano","er":"Podcast","e":"Tecnologia / Podcast / Informática","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Nada","a":2},{"d":"2026-12-10 13:19:43","s":"6° ano","er":"História","e":"Outras Disciplinas","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Saúde, Bem-estar e Qualidade de Vida","q6":"Nao sei","a":2},{"d":"2026-12-10 13:19:43","s":"8° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais atividades praticas","a":1},{"d":"2026-12-10 13:21:06","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Tem mais equipamentos","a":1},{"d":"2026-12-10 13:21:16","s":"9° ano","er":"Esporte e cidadania","e":"Esporte e Cidadania","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":".","a":2},{"d":"2026-12-10 13:21:25","s":"9° ano","er":"robótica","e":"Ciências / Matemática / Robótica","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Educação Ambiental e Sustentabilidade, Empreendedorismo, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"atividades comunicativas.","a":2},{"d":"2026-12-10 13:22:08","s":"8° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Estéticas das Artes","q6":"Ter mais aulas dinâmicas e projetos","a":3},{"d":"2026-12-10 13:22:14","s":"8° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Estéticas das Artes","q6":"Ter mais dinâmicas, e projetos.","a":3},{"d":"2026-12-10 13:23:56","s":"8° ano","er":"Consciência negra","e":"Ciências / Matemática / Robótica","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação","q6":"Mas ativitade nas quadras","a":2},{"d":"2026-12-10 13:24:07","s":"8° ano","er":"Sobre comidas africanas","e":"Cultura Afro / Indígena / Quilombola","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Estéticas das Artes, História Afro e Indígena, Tecnologia e Comunicação","q6":"A explicação dos professores e as atividades que as vezes vem repetidas","a":4},{"d":"2026-12-10 13:24:11","s":"9° ano","er":"9 ano","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Comunicação","a":4},{"d":"2026-12-10 13:24:34","s":"7° ano","er":"Segurança no trânsito","e":"Educação para o Trânsito","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Empreendedorismo, Tecnologia e Comunicação","q6":"Aulas mas criativas .","a":1},{"d":"2026-12-10 13:24:46","s":"9° ano","er":"Cultura indígena e afro brasileira","e":"Cultura Afro / Indígena / Quilombola","n":2,"m":"Foi obrigatório para a sala","p":"Poucas vezes","pf":false,"p27":"Empreendedorismo, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"O. Poder de escolha da eletiva que eu quero fazer ao invés de ser remanejado para uma eletiva aleatória que não é de meu agrado","a":4},{"d":"2026-12-10 13:24:53","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Poderia explicar melhor o que cada aluno deve fazer","a":1},{"d":"2026-12-10 13:25:02","s":"7° ano","er":"Consciência negra","e":"Ciências / Matemática / Robótica","n":4,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Estéticas das Artes, História Afro e Indígena","q6":"O respeito","a":2},{"d":"2026-12-10 13:25:15","s":"8° ano","er":"Inglês.","e":"Inglês / Música","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais aulas interativas.","a":3},{"d":"2026-12-10 13:25:37","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Em minha opinião nada pois a eletiva foi bem completa","a":1},{"d":"2026-12-10 13:25:56","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Poderia ser melhor explicado o que cada aluno deve fazer","a":1},{"d":"2026-12-10 13:26:41","s":"8° ano","er":"Atividades e Práticas Corporais","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Tecnologia e Comunicação","q6":"Mais prática","a":2},{"d":"2026-12-10 13:26:42","s":"8° ano","er":"libras","e":"Libras","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Tecnologia e Comunicação","q6":"Poderia ser melhor os recursos para as aulas","a":1},{"d":"2026-12-10 13:26:55","s":"8° ano","er":"Horta mexer com as plantas","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Educação Ambiental e Sustentabilidade, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Se tivesse mais coisa para os alunos fazer porque muitas pessoas ficavam na sala sem fazer nada se tivesse mais coisas para os alunos fazerem eu acho que seria mais legal","a":1},{"d":"2026-12-10 13:27:41","s":"6° ano","er":"Não sei","e":"Não informado / Série / Nenhuma","n":1,"m":"Nada","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Não ter","a":4},{"d":"2026-12-10 13:28:44","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Menos aulas","a":1},{"d":"2026-12-10 13:28:50","s":"6° ano","er":"Sexto Ano","e":"Não informado / Série / Nenhuma","n":3,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Tem mais intrerimento","a":4},{"d":"2026-12-10 13:30:55","s":"9° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação","q6":"Organização","a":3},{"d":"2026-12-10 13:31:55","s":"9° ano","er":"Cultura afro","e":"Cultura Afro / Indígena / Quilombola","n":3,"m":"Trabalhar em grupo.,","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Não sei","a":4},{"d":"2026-12-10 13:32:21","s":"8° ano","er":"Me vejo Te vejo","e":"Projeto Me Vejo, Te Vejo","n":3,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Empreendedorismo","q6":"Mais aulas práticas","a":4},{"d":"2026-12-10 13:33:59","s":"8° ano","er":"Aprender valores","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Do jeito que estava já tá bom pra mim","a":1},{"d":"2026-12-10 13:34:30","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas., Quadra","p":"Sempre, Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação","q6":"Segurança e também às vezes eu tive a serem um horário melhor não sei tipo assim para o intervalo para a gente não ficar cansado na hora que a gente voltar no intervalo","a":1},{"d":"2026-12-10 13:36:33","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais brincadeiras e entretenimento","a":1},{"d":"2026-12-10 13:37:05","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação","q6":"Organização e praticidade","a":1},{"d":"2026-12-10 13:38:43","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Mais aulas de participação e aulas teóricas","a":1},{"d":"2026-12-10 13:39:04","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":3,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Urbanidade: Desafios e Oportunidades","q6":"O empenho mais reforcado nas materias, co teudo esclarecedor,","a":4},{"d":"2026-12-10 13:39:55","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Mais aulas práticas","a":1},{"d":"2026-12-10 13:40:13","s":"9° ano","er":"Hiatoria afro indigena","e":"Cultura Afro / Indígena / Quilombola","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Tecnologia e Comunicação","q6":"Podia ter mais tipos de eletivas pra ser escolhida","a":4},{"d":"2026-12-10 13:40:55","s":"8° ano","er":"Diretos humanos","e":"Direitos Humanos / Leis / ECA","n":2,"m":"Nada","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"N sei, n presto muita atenção","a":3},{"d":"2026-12-10 13:41:20","s":"8° ano","er":"Educação financeira","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Educação Ambiental e Sustentabilidade, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Mais aulas práticas, brincadeiras e Quiz","a":1},{"d":"2026-12-10 13:41:42","s":"8° ano","er":"Quilombolas","e":"Cultura Afro / Indígena / Quilombola","n":2,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Libras","q6":"Outros temas","a":4},{"d":"2026-12-10 13:41:54","s":"7° ano","er":"Inglês","e":"Inglês / Música","n":1,"m":"Trabalhar em grupo., Amoo","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Tudo.","a":3},{"d":"2026-12-10 13:42:07","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre, Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada está ótimo","a":1},{"d":"2026-12-10 13:42:43","s":"8° ano","er":"Eletiva aprender valores","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Eu acho que as aulas poderiam ter mais aulas práticas e temas escolhidos pelos alunos.","a":1},{"d":"2026-12-10 13:44:34","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"Divertido","p":"Sempre","pf":true,"p27":"Direitos Humanos, Estéticas das Artes","q6":"Nada","a":1},{"d":"2026-12-10 13:46:16","s":"9° ano","er":"Educacão física","e":"Esportes / Ed. Física / Lutas","n":4,"m":"Ela levava agente pra quadra","p":"Sempre","pf":true,"p27":"Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Algumas coisas mais elas são muito boas","a":2},{"d":"2026-12-10 13:46:26","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os professores das eletivas se esforçarem um pouco mais sobre o assunto. A minha só estava passando as atividades, não falando muito sobre.","a":1},{"d":"2026-12-10 13:46:34","s":"8° ano","er":"jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"mais organização e colaboração","a":1},{"d":"2026-12-10 13:47:07","s":"8° ano","er":"Libras","e":"Libras","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-10 13:48:30","s":"9° ano","er":"Histórias Afro e Indígenas","e":"Cultura Afro / Indígena / Quilombola","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Aulas práticas e animadas","a":4},{"d":"2026-12-10 13:50:01","s":"9° ano","er":"Regras e condutas no trânsito","e":"Educação para o Trânsito","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Educação Ambiental e Sustentabilidade, Empreendedorismo, Tecnologia e Comunicação","q6":"Mais atividades práticas, isso motiva mais a fazer a eletiva","a":1},{"d":"2026-12-10 13:50:38","s":"8° ano","er":"8 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Empreendedorismo, Tecnologia e Comunicação","q6":"Os alunos levarem a sério os estudos no qual a professora nos explica","a":4},{"d":"2026-12-10 13:51:39","s":"6° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Mais atividades","a":2},{"d":"2026-12-10 13:57:01","s":"9° ano","er":"Esteticas das artes","e":"Artes / Estética","n":3,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Direitos Humanos, Estéticas das Artes, História Afro e Indígena, Libras","q6":"Não sei","a":3},{"d":"2026-12-10 13:58:15","s":"6° ano","er":"Matematica","e":"Ciências / Matemática / Robótica","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Educação para o Trânsito","q6":"Professor explica melhor.","a":2},{"d":"2026-12-10 13:58:45","s":"8° ano","er":"Direito humano","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais entretenimento é mais atividade.","a":3},{"d":"2026-12-10 14:09:21","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Organização nas eletivas","a":1},{"d":"2026-12-10 14:13:03","s":"9° ano","er":"Podcast","e":"Tecnologia / Podcast / Informática","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Nada está ótimo","a":2},{"d":"2026-12-10 14:14:37","s":"6° ano, 7° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Nada","a":4},{"d":"2026-12-10 14:17:42","s":"8° ano","er":"Gostei muito","e":"Não informado / Série / Nenhuma","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Respeito na hora da eletiva","a":4},{"d":"2026-12-10 14:22:05","s":"9° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena","q6":"Várias coisas","a":3},{"d":"2026-12-10 14:22:24","s":"6° ano","er":"Futsal","e":"Esportes / Ed. Física / Lutas","n":1,"m":"Nao joguei nao posso opinar","p":"Poucas vezes","pf":false,"p27":"Libras","q6":"Todos poderem participar","a":2},{"d":"2026-12-10 14:27:45","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Nada","a":4},{"d":"2026-12-10 14:28:27","s":"6° ano","er":"Artes","e":"Artes / Estética","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Estéticas das Artes","q6":"aprendizado de artes","a":3},{"d":"2026-12-10 14:30:53","s":"6° ano","er":"artes","e":"Artes / Estética","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Estéticas das Artes","q6":"artes","a":3},{"d":"2026-12-10 14:40:02","s":"7° ano","er":"Sobre psinalidade","e":"Não informado / Série / Nenhuma","n":3,"m":"⁸nada","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Melhor interação com os alunos","a":4},{"d":"2026-12-10 14:42:56","s":"6° ano","er":"Sesto ano","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nada e ótima","a":4},{"d":"2026-12-10 14:43:29","s":"8° ano","er":"Direitos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos","q6":"Celular","a":3},{"d":"2026-12-10 14:47:15","s":"8° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":2,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Ter mais aula prática.","a":3},{"d":"2026-12-10 15:02:28","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.,","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Não sei","a":4},{"d":"2026-12-10 15:03:40","s":"8° ano","er":"Inglês com música","e":"Inglês / Música","n":3,"m":"A forma como professor conduziu., Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Libras","q6":"Os alunos colaborarem mais nas atividades em grupo da eletiva","a":3},{"d":"2026-12-10 15:04:50","s":"6° ano","er":"B","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"B","a":4},{"d":"2026-12-10 15:08:17","s":"8° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Direitos Humanos","q6":"Nada de muito importante","a":2},{"d":"2026-12-10 15:15:02","s":"8° ano","er":"Aprender valor","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"mais trabalhos fora de sala","a":1},{"d":"2026-12-10 15:18:58","s":"8° ano","er":"Música","e":"Inglês / Música","n":4,"m":"Gosto de música","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Educação para o Trânsito, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Estéticas das Artes, História Afro e Indígena, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Mais aulas de eletiva para pode ter mais tempo de aprendizado e de realizar as atividades, por causa que nessa última eletiva quase não deu certo","a":3},{"d":"2026-12-10 15:20:19","s":"8° ano","er":"História","e":"Outras Disciplinas","n":4.5,"m":"A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, História Afro e Indígena","q6":"Atividades ao ar livre.","a":2},{"d":"2026-12-10 15:23:39","s":"8° ano","er":"Me vejo,te vejo:construindo caminhos","e":"Projeto Me Vejo, Te Vejo","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Projeto me vejo, te vejo: Construindo Caminhos","q6":"Não muita coisa apenas mais demonstrações e explicações","a":4},{"d":"2026-12-10 15:26:41","s":"8° ano","er":"Horta e Sustentabilidade","e":"Horta / Sustentabilidade / Plantas","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Projeto me vejo, te vejo: Construindo Caminhos, Saúde, Bem-estar e Qualidade de Vida, Urbanidade: Desafios e Oportunidades","q6":"Os alunos poderem escolher qual eletiva eles querem","a":1},{"d":"2026-12-10 15:30:05","s":"8° ano","er":"Horta vom a professora Lenyse","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, História Afro e Indígena","q6":"Mais encontros durante a semana","a":1},{"d":"2026-12-10 15:34:58","s":"9° ano","er":"direitos humanos","e":"Direitos Humanos / Leis / ECA","n":3,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Estéticas das Artes","q6":"mudar a dinâmica de aprendizagem nas aulas","a":3},{"d":"2026-12-10 15:40:17","s":"9° ano","er":"NN lembro o nome","e":"Não informado / Série / Nenhuma","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Mais aulas práticas pra conseguir aprender melhor","a":4},{"d":"2026-12-10 15:46:09","s":"9° ano","er":"Direitos Humanos","e":"Direitos Humanos / Leis / ECA","n":3,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Estéticas das Artes","q6":"participação dos alunos","a":3},{"d":"2026-12-10 15:47:19","s":"9° ano","er":"Artes","e":"Artes / Estética","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Libras","q6":"Nada, foi tudo ótimo","a":3},{"d":"2026-12-10 15:48:51","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Gostaria que tivesse mais atividades práticas, dinâmicas e interativas, para deixar as aulas mais interessantes e divertidas.","a":1},{"d":"2026-12-10 16:01:07","s":"9° ano","er":"Comidas","e":"Saúde / Bem-estar / Comidas","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Saúde, Bem-estar e Qualidade de Vida","q6":"Na minha opinião nada","a":2},{"d":"2026-12-10 16:11:02","s":"8° ano","er":"Libras","e":"Libras","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Ter mais aulas práticas , palestras , lanches coletivos e etc","a":1},{"d":"2026-12-10 16:13:42","s":"9° ano","er":"Jogo e brincadeira ls","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Que seja algo mais chamativo e não ter algo entediante nada repetido isso acaba com a aula e me faz perde o interesse total","a":1},{"d":"2026-12-10 16:13:47","s":"9° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"As brincadeiras","a":2},{"d":"2026-12-10 16:14:43","s":"9° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"As brincadeiras","a":2},{"d":"2026-12-10 16:17:06","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-10 16:23:29","s":"9° ano","er":".","e":"Não informado / Série / Nenhuma","n":2,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Empreendedorismo","q6":".","a":4},{"d":"2026-12-10 16:28:48","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":1,"m":"Nenhuma","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nenhuma","a":4},{"d":"2026-12-10 16:29:34","s":"8° ano","er":"Aprender valor","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Mais prática","a":1},{"d":"2026-12-10 16:47:35","s":"9° ano","er":"Jogos é brincadeira","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Nd","a":1},{"d":"2026-12-10 16:52:23","s":"9° ano","er":"Financeiro","e":"Empreendedorismo / Finanças / Valores","n":1,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Focar mais","a":1},{"d":"2026-12-10 17:03:51","s":"6° ano","er":"Ensino fundamental","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nada","a":4},{"d":"2026-12-10 17:07:40","s":"6° ano","er":"Intercalasse","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Libras, Tecnologia e Comunicação","q6":"Espaço","a":2},{"d":"2026-12-10 17:16:10","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Nada eu acho","a":1},{"d":"2026-12-10 17:25:41","s":"6° ano","er":"Nem uma","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas., Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos","q6":"Nd","a":4},{"d":"2026-12-10 17:30:44","s":"8° ano","er":"Comidas típicas","e":"Saúde / Bem-estar / Comidas","n":4,"m":"A forma como o professor explica e conduz as aulas de forma diferente","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"A colaboração dos alunos para se comportar e ficarem pelo menos quietos durante","a":2},{"d":"2026-12-10 17:39:43","s":"6° ano","er":"Nenhuma porque não joguei","e":"Não informado / Série / Nenhuma","n":5,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos","q6":"A organização, conceito , os tipos , tirar a bagunça,","a":4},{"d":"2026-12-10 17:41:26","s":"7° ano","er":"Natureza","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"e bom","a":2},{"d":"2026-12-10 17:44:56","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Não ser obrigatório","a":1},{"d":"2026-12-10 17:51:05","s":"6° ano","er":"Nenhum","e":"Não informado / Série / Nenhuma","n":1,"m":"Não participei","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Não sei","a":4},{"d":"2026-12-10 17:55:33","s":"6° ano","er":"Aprendizagem","e":"Outras Disciplinas","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Aprender mais sobre as coisas","a":2},{"d":"2026-12-10 17:56:56","s":"9° ano","er":"Educação para trânsito","e":"Educação para o Trânsito","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"todo mundo participa","a":1},{"d":"2026-12-10 17:58:42","s":"6° ano","er":"Atividade em  grupo","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os temas","a":4},{"d":"2026-12-10 18:00:01","s":"9° ano","er":"Estéticas das artes","e":"Artes / Estética","n":3,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Direitos Humanos, Tecnologia e Comunicação","q6":"A explicação da professora","a":3},{"d":"2026-12-10 18:00:57","s":"6° ano","er":"Futebol","e":"Esportes / Ed. Física / Lutas","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Libras","q6":"Tudo perfeito","a":2},{"d":"2026-12-10 18:01:45","s":"6° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Mais jogos","a":2},{"d":"2026-12-10 18:01:49","s":"6° ano","er":"6 ano eletivo","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre, Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Educação para o Trânsito, Empreendedorismo, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Eu queria que as pessoas me respeitassem e que e que eu não eu não posso ser ruim para as pessoas e tinha umas boas notas e ter comportado mais","a":4},{"d":"2026-12-10 18:06:48","s":"6° ano","er":"Atividade práticas","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Sempre, Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Mas fez","a":4},{"d":"2026-12-10 18:09:09","s":"8° ano","er":"Historia afro indígena","e":"Cultura Afro / Indígena / Quilombola","n":5,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais participação dos alunos","a":4},{"d":"2026-12-10 18:09:59","s":"6° ano","er":"Não tenha","e":"Não informado / Série / Nenhuma","n":3,"m":"Não sei","p":"Poucas vezes","pf":false,"p27":"Saúde, Bem-estar e Qualidade de Vida","q6":"Não sei pq eu não fiz","a":4},{"d":"2026-12-10 18:11:53","s":"6° ano","er":"jogos estudantil","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"a organização","a":1},{"d":"2026-12-10 18:12:19","s":"9° ano","er":"Cultura indígena","e":"Cultura Afro / Indígena / Quilombola","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Educação Ambiental e Sustentabilidade, Libras, Saúde, Bem-estar e Qualidade de Vida","q6":"Mas Aulas prática","a":4},{"d":"2026-12-10 18:12:39","s":"6° ano","er":"Jogos e brincadeira","e":"Jogos e Brincadeiras","n":3,"m":"As atividades práticas.,","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Melhorar nas atividades","a":1},{"d":"2026-12-10 18:13:30","s":"9° ano","er":"Cultura indígena","e":"Cultura Afro / Indígena / Quilombola","n":4,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Educação Ambiental e Sustentabilidade, Libras","q6":"Mais aulas práticas","a":4},{"d":"2026-12-10 18:14:46","s":"6° ano","er":"jogos estudantil","e":"Jogos e Brincadeiras","n":3.5,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-10 18:16:28","s":"9° ano","er":"Jogos","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Urbanidade: Desafios e Oportunidades","q6":"Nada porque foi perfeito","a":1},{"d":"2026-12-10 18:16:32","s":"6° ano","er":"Jogos estudantil","e":"Jogos e Brincadeiras","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"mais higiene é organização em sala de aula","a":1},{"d":"2026-12-10 18:17:10","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Educação para o Trânsito, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Preparamento melhor das apresentações","a":1},{"d":"2026-12-10 18:18:58","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Educação para o Trânsito, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Preparação para as apresentações","a":1},{"d":"2026-12-10 18:20:53","s":"6° ano","er":"Jogos estudantil","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Libras","q6":"Ter pessoas extra na eletiva no futebol","a":1},{"d":"2026-12-10 18:25:12","s":"7° ano","er":"Inglês e músicas","e":"Inglês / Música","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Libras","q6":"Poderia ser mais firme com os alunos em questão de barulho e bagunça. Eu acho que nas elativas também deveria às vezes ter umas brincadeiras sabe independente da letiva.","a":3},{"d":"2026-12-10 18:27:22","s":"6° ano","er":"6° ano","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Tecnologia e Comunicação","q6":"Nunca tive aula da Eletiva.","a":4},{"d":"2026-12-10 18:29:51","s":"6° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"Foi otimo","p":"Sempre, Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Direitos Humanos, História Afro e Indígena, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Tecnologia e Comunicação","q6":"Mais brincadeiras","a":1},{"d":"2026-12-10 18:32:19","s":"8° ano","er":"Libras","e":"Libras","n":3,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Educação para o Trânsito, Tecnologia e Comunicação","q6":"Atividades práticas","a":1},{"d":"2026-12-10 18:33:14","s":"6° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":3,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais aulas foram da sala de aula e também mais jogos competitivo","a":2},{"d":"2026-12-10 18:33:20","s":"6° ano","er":"Todas","e":"Não informado / Série / Nenhuma","n":3,"m":"As atividades práticas.","p":"Sempre, Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, História Afro e Indígena, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Tecnologia e Comunicação","q6":"Legal","a":4},{"d":"2026-12-10 18:34:12","s":"7° ano","er":"Músicas em inglês","e":"Inglês / Música","n":1,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Estéticas das Artes, Libras, Tecnologia e Comunicação","q6":"Juntar pessoas de turmas diferentes para cada eletiva(comunicação)e colocarem coisas interessantes como, instrumentos vocais, pintura,espanhol,eu acharia top","a":3},{"d":"2026-12-10 18:39:08","s":"9° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Acho que não tem nada pra melhorar as atividades já estão sendo boas do jeito que estão agora","a":1},{"d":"2026-12-10 18:41:38","s":"6° ano","er":"Jogos estudantil","e":"Jogos e Brincadeiras","n":4,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Tecnologia e Comunicação","q6":"Os professores jogarem com os alunos","a":1},{"d":"2026-12-10 18:48:44","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Pra mim tá tudo bom","a":1},{"d":"2026-12-10 18:50:31","s":"8° ano","er":"Ciências da natureza","e":"Ciências / Matemática / Robótica","n":4,"m":"As atividades práticas., Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Acho que ter feito mais pelas plantas...","a":2},{"d":"2026-12-10 19:08:44","s":"6° ano","er":"Ciência","e":"Ciências / Matemática / Robótica","n":4,"m":"As atividades práticas., A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Trabalho fora de chala","a":2},{"d":"2026-12-10 19:10:10","s":"9° ano","er":"Estética das artes","e":"Artes / Estética","n":3,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Libras","q6":"O comportamento da turma","a":3},{"d":"2026-12-10 19:11:51","s":"6° ano","er":"O 6 ano do meu colegio nao tem eletiva","e":"Não informado / Série / Nenhuma","n":3,"m":"Sei la","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Projeto me vejo, te vejo: Construindo Caminhos, Tecnologia e Comunicação","q6":"Tudo , tudo pode melhora","a":4},{"d":"2026-12-10 19:13:42","s":"6° ano","er":"História","e":"Outras Disciplinas","n":4,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Mais interação com os alunos","a":2},{"d":"2026-12-10 19:15:10","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-10 19:16:02","s":"6° ano","er":"1","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre, Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Mais atividades legais que não so copiarem mas sim que envolva atividades mais divertidas","a":4},{"d":"2026-12-10 19:16:39","s":"6° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Tudo","a":2},{"d":"2026-12-10 19:16:44","s":"6° ano","er":"NÃO TIVE AINDA","e":"Não informado / Série / Nenhuma","n":3,"m":"NAO TIVE ESSA AULA","p":"Poucas vezes","pf":false,"p27":"Empreendedorismo","q6":"AINDA NAO TIVE ESSA MATERIA","a":4},{"d":"2026-12-10 19:21:11","s":"9° ano","er":"Saúde, bem-estar e qualidade de vida","e":"Saúde / Bem-estar / Comidas","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Estéticas das Artes, Libras","q6":"Aulas mais interativas e exemplos práticos.","a":2},{"d":"2026-12-10 19:22:17","s":"6° ano","er":"Não fiz eletiva","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Direitos Humanos","q6":"Poderia ter mais atividades práticas dinâmicas e interativas para deixar as aulas mais interessantes de de divertidas","a":4},{"d":"2026-12-10 19:22:31","s":"6° ano","er":"Esporte","e":"Esportes / Ed. Física / Lutas","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Educação para o Trânsito, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Seria bom mais aulas de educação física","a":2},{"d":"2026-12-10 19:24:26","s":"6° ano","er":"Esportes","e":"Esportes / Ed. Física / Lutas","n":4.5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais aul de educação fisica","a":2},{"d":"2026-12-10 19:24:29","s":"7° ano","er":"Inglês com música","e":"Inglês / Música","n":3,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Empreendedorismo","q6":"Não sei","a":3},{"d":"2026-12-10 19:28:18","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":4.5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mas evolução ginástica","a":4},{"d":"2026-12-10 19:32:27","s":"6° ano","er":"Esporte e cidadania","e":"Esporte e Cidadania","n":3,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Atenção","a":2},{"d":"2026-12-10 19:40:09","s":"9° ano","er":"Tecnologia e educação","e":"Tecnologia / Podcast / Informática","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Mais aulas","a":2},{"d":"2026-12-10 19:49:51","s":"6° ano","er":"Ciencias","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.,","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Que os sexto ano participem","a":2},{"d":"2026-12-10 19:57:34","s":"8° ano","er":"Diretos humanos","e":"Direitos Humanos / Leis / ECA","n":5,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Os alunos","a":3},{"d":"2026-12-10 20:05:37","s":"6° ano, 9° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Português so um pouco","a":4},{"d":"2026-12-10 20:05:42","s":"7° ano","er":"Artes","e":"Artes / Estética","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ser mais legal","a":3},{"d":"2026-12-10 20:06:30","s":"7° ano","er":"Estética das artes","e":"Artes / Estética","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ser mais legal","a":3},{"d":"2026-12-10 20:07:53","s":"6° ano","er":"Educação financeira","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Empreendedorismo","q6":"Acho que já está ótimo os professores e","a":1},{"d":"2026-12-10 20:10:49","s":"8° ano","er":"Ciência da natureza","e":"Ciências / Matemática / Robótica","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ter mais explicação sobre o assunto","a":2},{"d":"2026-12-10 20:24:09","s":"6° ano","er":"Geografia e História","e":"Outras Disciplinas","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nao sei","a":2},{"d":"2026-12-10 20:25:31","s":"8° ano","er":"Direitos humanos","e":"Direitos Humanos / Leis / ECA","n":4,"m":"As atividades práticas., Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Já está ótimo assim","a":3},{"d":"2026-12-10 20:25:50","s":"8° ano","er":"Esportes e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Colocar mais atividades","a":1},{"d":"2026-12-10 20:37:33","s":"6° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Tecnologia e Comunicação","q6":"Os professores serem mais criativos e encontrarem uma maneira boa de fazer o aluno aprender mais ainda","a":2},{"d":"2026-12-10 20:46:27","s":"6° ano","er":"Produção de texto","e":"Outras Disciplinas","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Gostei bastante das aulas e tenho interesse de aprender","a":2},{"d":"2026-12-10 20:54:41","s":"7° ano","er":"Inglês","e":"Inglês / Música","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Eu queria que melhorasse um pouco as aulas de eletiva tipo os alunos se copeeravam mais e a professora só n copiar como fazer trabalhos e explicar um pouco a matéria e como funciona n apenas copiar","a":3},{"d":"2026-12-10 20:57:52","s":"7° ano","er":"Inglês","e":"Inglês / Música","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Queria que a aula  mais cooperativo  os aulos copera com os professores  e o professor para de um pouco de só de só passa pra copia e fazer alguns trabalhos e outras coisas etc.","a":3},{"d":"2026-12-10 21:07:01","s":"9° ano","er":"Podcast","e":"Tecnologia / Podcast / Informática","n":3,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"O professor","a":2},{"d":"2026-12-10 21:08:24","s":"8° ano","er":"Libras","e":"Libras","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena","q6":"Mas responsabilidades dos alunos","a":1},{"d":"2026-12-10 21:09:32","s":"8° ano","er":"Libras","e":"Libras","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena","q6":"A responsabilidades dos alunos","a":1},{"d":"2026-12-10 21:16:34","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":1,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Libras, Urbanidade: Desafios e Oportunidades","q6":"Nada","a":4},{"d":"2026-12-10 21:29:52","s":"6° ano","er":"Ciências da Natureza","e":"Ciências / Matemática / Robótica","n":4,"m":"A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Mais interessante do que já é","a":2},{"d":"2026-12-10 21:30:10","s":"6° ano","er":"Esporte","e":"Esportes / Ed. Física / Lutas","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Libras","q6":"Melhor","a":2},{"d":"2026-12-10 21:31:13","s":"6° ano","er":"Ciências da Natureza","e":"Ciências / Matemática / Robótica","n":4,"m":"A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Tecnologia e Comunicação","q6":"Mais interessante do que já é","a":2},{"d":"2026-12-10 21:31:30","s":"6° ano","er":"Esporte","e":"Esportes / Ed. Física / Lutas","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Libras","q6":"Melhorar","a":2},{"d":"2026-12-10 21:35:17","s":"8° ano","er":"cursei a eletiva de plantão com a professora Lenise","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"eu acho que as aulas são muito boas, eu gosto do jeito que está atualmente","a":1},{"d":"2026-12-10 21:50:30","s":"7° ano","er":"De plantação","e":"Horta / Sustentabilidade / Plantas","n":4,"m":"As atividades práticas., A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Que o povo fica em silêncio e escutar a professoras","a":1},{"d":"2026-12-10 21:50:45","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":4,"m":"Não particei da eletiva.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Saúde, Bem-estar e Qualidade de Vida","q6":"Não nas aulas, mais na sala deveria ter pelo menos um ventilador, o calor é muito e ainda com um monte de gente em um lugar só, não da para suportar o calor.","a":4},{"d":"2026-12-10 21:53:24","s":"8° ano","er":"Ciência da natureza","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Vídeos e atividades coletivas","a":2},{"d":"2026-12-10 21:59:29","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":1,"m":"Não tenho eletiva","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Nada","a":4},{"d":"2026-12-10 22:05:23","s":"8° ano","er":"Ingles","e":"Inglês / Música","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Pra mim tá bom","a":3},{"d":"2026-12-10 22:06:15","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Direitos Humanos, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, História Afro e Indígena, Libras, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação, Urbanidade: Desafios e Oportunidades","q6":"Nada já está perfeito","a":4},{"d":"2026-12-10 22:07:21","s":"6° ano","er":"Fiz 6 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Direitos Humanos, Educação para o Trânsito, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada o jeito que Ta já está perfeito","a":4},{"d":"2026-12-10 22:15:40","s":"8° ano","er":"Inglês/música","e":"Inglês / Música","n":3,"m":"As atividades práticas., A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Melhor a explicação de ambas partes, mais projetos voltado pra educação de ambas partes","a":3},{"d":"2026-12-10 22:15:59","s":"6° ano","er":"Ciências!!","e":"Ciências / Matemática / Robótica","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Saúde, Bem-estar e Qualidade de Vida","q6":"As minhas notas","a":2},{"d":"2026-12-10 22:18:53","s":"6° ano","er":"Ciências humanas","e":"Ciências / Matemática / Robótica","n":3,"m":"Nada!!","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Minhas notas !!","a":2},{"d":"2026-12-10 22:21:20","s":"7° ano","er":"Plantação","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Empreendedorismo","q6":"Outras salas também poderem ajudar","a":1},{"d":"2026-12-10 22:44:16","s":"6° ano","er":"Não sei","e":"Não informado / Série / Nenhuma","n":5,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Eles explicarem mais devagar o conteúdo e tudo","a":4},{"d":"2026-12-10 23:34:00","s":"8° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ter mais opções de jogos e brincadeiras","a":1},{"d":"2026-12-10 23:34:40","s":"6° ano","er":"Nada","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos, História Afro e Indígena, Libras","q6":"Não sei","a":4},{"d":"2026-12-10 23:55:02","s":"9° ano","er":"Sim","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos, Tecnologia e Comunicação","q6":"Eu acho que nada","a":4},{"d":"2026-12-11 00:10:01","s":"6° ano","er":"Ensino religioso","e":"Outras Disciplinas","n":4,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Mais aulas","a":2},{"d":"2026-12-11 00:30:49","s":"7° ano","er":"Placas de trânsito","e":"Educação para o Trânsito","n":4,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Ter mais práticas","a":1},{"d":"2026-12-11 04:55:01","s":"7° ano","er":"Educação ambiental e sustentabilidade","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Educação Ambiental e Sustentabilidade","q6":"Maia aulas praticas","a":1},{"d":"2026-12-11 05:25:04","s":"7° ano","er":"7anoE","e":"Não informado / Série / Nenhuma","n":1,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Pra mim nada","a":4},{"d":"2026-12-11 05:53:04","s":"7° ano","er":"7","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Direitos Humanos, Urbanidade: Desafios e Oportunidades","q6":"na minha opinião  ,deveria  no final de ano  por exemplo quem já foi aprovado  nas matérias  ,sairia no dia 11.  e quem ficasse em recuperação ficaria até dia de 18 correto ,mas foi um ano de aprendizagem  ,muitas conquistas ,  os professores estão de parabéns  ótimo final de ano  e  2027.\n seja  um ano  muito mais  vitórias e aprendizado","a":4},{"d":"2026-12-11 05:54:37","s":"7° ano","er":"Empreendedorismo Eletiva Jovens Empreendedores","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Acho que as aulas poderiam ter mais atividades práticas, como criar uma mini empresa, simular vendas, fazer feiras, visitar empresas locais e conversar com empreendedores de verdade, além de mais tempo para os alunos apresentarem suas ideias.","a":1},{"d":"2026-12-11 05:59:11","s":"7° ano","er":"7 série","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Direitos Humanos","q6":"na minha  opinião  final  de ano quem passou nas matéria sair no dia 10 quem ficar em recuperação sair quando terminar  foi muito bom  um ano de vitórias e conquistas  os professores estão de parabéns","a":4},{"d":"2026-12-11 06:14:48","s":"7° ano","er":"Ciência","e":"Ciências / Matemática / Robótica","n":5,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":2},{"d":"2026-12-11 06:19:37","s":"7° ano","er":"Educação ambiental","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Nada","a":1},{"d":"2026-12-11 06:25:23","s":"9° ano","er":"Esporte e cidadania","e":"Esporte e Cidadania","n":2,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Em primeiro lugar, poderia ter um um professor que vai as aulas dele mesmo, pois na minha eletiva o professor vinha quando queria, de 10 aulas que éramos para ter com ele tivemos só 2/3 aulas, isso pq ele estava na escola, pq tem dias que ele \"não\" quer dar aula e ficar na sala dos professores, não foi só uma vez que nos dá nossa turma pegou esse professor tomando café, e praticamente se recusando dar aula. E também quando ele finalmente dá o ar da graça ele leva nós para quadra, para fazer absolutamente nada.","a":2},{"d":"2026-12-11 06:30:28","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-11 06:46:02","s":"7° ano","er":"Eletiva da professora lenise de plantar plantas","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"O trabalho em grupo","a":1},{"d":"2026-12-11 06:48:20","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação, Urbanidade: Desafios e Oportunidades","q6":"Mais professor","a":4},{"d":"2026-12-11 06:57:53","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Libras","q6":"Novas dinâmicas e atividades mais criativas","a":1},{"d":"2026-12-11 07:17:25","s":"7° ano","er":"Estudo orientado de português","e":"Outras Disciplinas","n":3,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os professores","a":2},{"d":"2026-12-11 07:22:38","s":"7° ano","er":"7\"c","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Urbanidade: Desafios e Oportunidades","q6":"Sim","a":4},{"d":"2026-12-11 07:26:21","s":"7° ano","er":"Esporte e cidadania","e":"Esporte e Cidadania","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"a organização dos alunos","a":2},{"d":"2026-12-11 07:27:43","s":"7° ano","er":"esporte e cidadania","e":"Esporte e Cidadania","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"a organização dos alunos","a":2},{"d":"2026-12-11 07:28:38","s":"7° ano","er":"esporte e cidadania","e":"Esporte e Cidadania","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"a organização dos alunos","a":2},{"d":"2026-12-11 07:28:54","s":"7° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Minha sala é muito barulhenta e isso podia melhorar da parte deles isso atrapalha bastante no aprendizado, mas sobre a eletiva em si é muito boa e eu acho que não deveria mudar nada !!","a":2},{"d":"2026-12-11 07:32:49","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Eu não sei a eletiva já é boa","a":1},{"d":"2026-12-11 07:35:44","s":"7° ano","er":"Jogos","e":"Jogos e Brincadeiras","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"A explicação,um pouco","a":1},{"d":"2026-12-11 07:37:35","s":"7° ano","er":"Trânsito","e":"Educação para o Trânsito","n":4,"m":"A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais Dias semanais","a":1},{"d":"2026-12-11 07:38:26","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nós jogos e brincadeiras não tem quadra pra vôlei, mais tem pro futebol,nem sempre as pessoas querem jogar futebol,e tem que jogar fora da quadra vôlei ou qualquer coisa do tipo,ou tem que reservar com o povo do futebol,que na maioria das vezes nn concorda","a":1},{"d":"2026-12-11 07:43:06","s":"7° ano","er":"Plantas","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Gostaria que tivesse mas  trabalho coletivo","a":1},{"d":"2026-12-11 07:44:33","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Libras","q6":"Mais atenção nos alunos","a":4},{"d":"2026-12-11 07:51:00","s":"7° ano","er":"Lungua englesa","e":"Inglês / Música","n":3,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Ter uns 5 minutos para os alunos tentar entender o dever deles","a":3},{"d":"2026-12-11 07:51:18","s":"7° ano","er":"Arte","e":"Artes / Estética","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Nada","a":3},{"d":"2026-12-11 07:54:09","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Pra min nada","a":1},{"d":"2026-12-11 08:02:44","s":"7° ano","er":"Cultura África","e":"Cultura Afro / Indígena / Quilombola","n":3,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Saúde, Bem-estar e Qualidade de Vida","q6":"N sei","a":4},{"d":"2026-12-11 08:02:46","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-11 08:05:51","s":"7° ano","er":"Horta","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"As atividades práticas., Trabalhar em grupo.,","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Nada, tudo ótimo!","a":1},{"d":"2026-12-11 08:07:35","s":"6° ano","er":"Não Consigo dizer","e":"Não informado / Série / Nenhuma","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mas tempo nas aulas de educação física \n\nMas tempo no emtervalo \n\nInterclasse no mínimo 2 vezes ao ano","a":4},{"d":"2026-12-11 08:15:22","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ter mais tempo de quadra","a":1},{"d":"2026-12-11 08:19:02","s":"7° ano","er":"Empreender no futuro","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Pra mim estava tudo perfeito!","a":1},{"d":"2026-12-11 08:20:02","s":"7° ano","er":"Esporte e cidadania","e":"Esporte e Cidadania","n":4,"m":"As atividades práticas.","p":"Sempre, Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Organização","a":2},{"d":"2026-12-11 08:21:34","s":"7° ano","er":"Trânsito","e":"Educação para o Trânsito","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Libras, Saúde, Bem-estar e Qualidade de Vida","q6":"Participação mais do professor e mais organização.","a":1},{"d":"2026-12-11 08:22:09","s":"7° ano","er":"Trânsito","e":"Educação para o Trânsito","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"A turma","a":1},{"d":"2026-12-11 08:24:13","s":"7° ano","er":"Educação para o Trânsito","e":"Educação para o Trânsito","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Libras, Saúde, Bem-estar e Qualidade de Vida","q6":"Mais Participação do professor e mais organização.","a":1},{"d":"2026-12-11 08:40:43","s":"7° ano","er":"Artes visuais","e":"Artes / Estética","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Direitos Humanos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":3},{"d":"2026-12-11 08:42:27","s":"7° ano","er":"Saude e bsm estar","e":"Saúde / Bem-estar / Comidas","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Nada as aulas são ótimas","a":2},{"d":"2026-12-11 08:45:48","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mas tempo de eletiva sobre jogos e brincadeiras aprendendo e porque socializando","a":1},{"d":"2026-12-11 08:46:56","s":"7° ano","er":"Não intendi","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Educação Ambiental e Sustentabilidade, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, História Afro e Indígena, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Tecnologia e Comunicação","q6":"Nada","a":4},{"d":"2026-12-11 08:50:58","s":"7° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"As aulas poderiam ter mais atividades práticas dinâmica e interativas , além das explicações mais claras para facilitar os aprendizado dos alunos","a":2},{"d":"2026-12-11 08:51:36","s":"6° ano","er":"6Ano","e":"Não informado / Série / Nenhuma","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Empreendedorismo, Libras, Tecnologia e Comunicação","q6":"A forma de explicar a dinâmica ou conteúdo,diversas vezes na aula de Educação física,eu estava com dor e a professora não deixou eu ficar de fora da brincadeira mesmo doente,empatia dos alunos,diversas vezes presenciei bullyng,na minha sala tem um garoto autista,não vou dizer que o aluno era quieto,mas as pessoas ficam zoando a condição dele,não é uma coisa que se deve zoar,muito menos usar de referência para pessoas que estão \"fora de controle\" ou então \"doidas\",empatia é tudo. A escola em si está muito boa,o ensino é de qualidade,a comida é maravilhosa,funcionários muito legais e gentil,a escola foi a melhor escola que eu já estudei até agr!","a":4},{"d":"2026-12-11 08:53:18","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"A participação dos alunos no dia da eletiva pois,a maioria,fica sentado.eu e algumas pessoas criamos um jogo que nos jogamos todos os dias durante a eletiva porém algumas pessoas não participam no dia da culminância","a":1},{"d":"2026-12-11 08:58:01","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais jogos criativos","a":1},{"d":"2026-12-11 09:01:34","s":"7° ano","er":"Artes","e":"Artes / Estética","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Em nada","a":3},{"d":"2026-12-11 09:01:59","s":"7° ano","er":"Saúde,bem-estar e qualidade de vida","e":"Saúde / Bem-estar / Comidas","n":4,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Aprende mas sobre a eletiva","a":2},{"d":"2026-12-11 09:05:54","s":"7° ano","er":"Eu te vejo, eu me vejo: construindo caminhos","e":"Projeto Me Vejo, Te Vejo","n":1,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Deve melhorar as atividades","a":4},{"d":"2026-12-11 09:05:56","s":"6° ano","er":"6 F","e":"Não informado / Série / Nenhuma","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Ciências","a":4},{"d":"2026-12-11 09:21:32","s":"7° ano","er":"Eu cursei a eletiva de orta","e":"Horta / Sustentabilidade / Plantas","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nada, tudo ali é bom","a":1},{"d":"2026-12-11 09:26:07","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"A forma como professor conduziu.,","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Não sei","a":1},{"d":"2026-12-11 09:27:32","s":"7° ano","er":"Eletiva da professora Lenise","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mas atenção de alunos","a":1},{"d":"2026-12-11 09:29:11","s":"7° ano","er":"Estética das artes","e":"Artes / Estética","n":3,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais trabalho em grupo","a":3},{"d":"2026-12-11 09:29:49","s":"7° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Poderia ter mais tempo","a":2},{"d":"2026-12-11 09:33:08","s":"7° ano","er":"Educaçao fisica","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nada, deste jeito já está ótimo.","a":2},{"d":"2026-12-11 09:39:39","s":"7° ano","er":"Horta","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mas atividades ao ar livre","a":1},{"d":"2026-12-11 09:40:20","s":"7° ano","er":"Inglish","e":"Inglês / Música","n":4,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Nada","a":3},{"d":"2026-12-11 09:47:27","s":"7° ano","er":"Estética das artes","e":"Artes / Estética","n":3,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais trabalho em grupo","a":3},{"d":"2026-12-11 09:54:14","s":"7° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ter participado mais","a":2},{"d":"2026-12-11 10:03:19","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4.5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Nada","a":1},{"d":"2026-12-11 10:04:54","s":"7° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":3,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Educação Ambiental e Sustentabilidade, Empreendedorismo","q6":"Tudo","a":2},{"d":"2026-12-11 10:13:31","s":"7° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena","q6":"A participar sempre","a":2},{"d":"2026-12-11 10:20:30","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os ensinamentos","a":1},{"d":"2026-12-11 10:20:52","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Projeto me vejo, te vejo: Construindo Caminhos, Saúde, Bem-estar e Qualidade de Vida","q6":"Nada","a":1},{"d":"2026-12-11 10:24:37","s":"7° ano","er":"Arte","e":"Artes / Estética","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Nada da bom","a":3},{"d":"2026-12-11 10:29:45","s":"7° ano","er":"Horta Lenise","e":"Horta / Sustentabilidade / Plantas","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Educação Ambiental e Sustentabilidade, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Libras","q6":"Mais gincanas temáticas as aulas, para entreter verdadeiramente o aluno.","a":1},{"d":"2026-12-11 10:35:54","s":"7° ano","er":"Artes","e":"Artes / Estética","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Educação para o Trânsito","q6":"Prestar mais atenção nas aulas","a":3},{"d":"2026-12-11 10:41:25","s":"6° ano","er":"6 ano g","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Empreendedorismo, Libras, Tecnologia e Comunicação","q6":"Colocasse mais aulas de inglês.","a":4},{"d":"2026-12-11 10:42:17","s":"7° ano","er":"Artes","e":"Artes / Estética","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os professores terem mais paciência a pararem de gritar com os alunos. Isso bota pressão demais. Sem contar na forma rude que certo professores falam com a gente e depois gritam nosso erro pra turma toda, isso é horrível, vindo de uma escola tão boa, o mínimo era o aluno se sentir bem ao errar e poder acertar, mas não, os professores fazem questão de humilhar ele na frente de todos para saberem que ele errou","a":3},{"d":"2026-12-11 10:42:38","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":1,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada,pq está tudo bom","a":4},{"d":"2026-12-11 11:09:42","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"A organização da apresentação da eletiva","a":1},{"d":"2026-12-11 11:10:34","s":"6° ano","er":"Cidadão do futuro","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Nada","a":1},{"d":"2026-12-11 11:11:59","s":"7° ano","er":"Nem uma","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ir para quadra  mais vezes","a":4},{"d":"2026-12-11 11:15:46","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas., A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Aumentar mais as participação dos alunos","a":1},{"d":"2026-12-11 11:16:26","s":"7° ano","er":"Sim de disciplina","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"ND já e bom","a":4},{"d":"2026-12-11 11:18:07","s":"7° ano","er":"Nem uma","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":4},{"d":"2026-12-11 11:20:30","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas., A forma como professor conduziu., Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Aumentar a participação dos alunos","a":1},{"d":"2026-12-11 11:22:15","s":"7° ano","er":"Empreender no futuro","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"Trabalhar em grupo., A forma como a professo explica sem copiar muito e trabalhos coletivos sem ficarmos entediados","p":"Sempre","pf":true,"p27":"Libras","q6":"Aulas práticas e mais explicações,pois copiar é cansativo","a":1},{"d":"2026-12-11 11:30:12","s":"7° ano","er":"Não lembro","e":"Não informado / Série / Nenhuma","n":3,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Empreendedorismo, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Não sei...","a":4},{"d":"2026-12-11 11:30:15","s":"6° ano","er":"Ciencia e matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Tecnologia e Comunicação","q6":"Os professores ter mais material de trabalho ex. como ciência, química menos alunos na sala assim os alunos articipariam mais pois teria ensentivo de ir a escola pois teria aula  na prática e escritos ,trabalhos de pesquisa.","a":2},{"d":"2026-12-11 11:32:07","s":"7° ano","er":"Inglês","e":"Inglês / Música","n":3,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"O trabalho em grupo","a":3},{"d":"2026-12-11 11:33:43","s":"7° ano","er":"Acho que foi alguma coisa relacionada a artes.","e":"Artes / Estética","n":1.5,"m":"Nada","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano, Desenvolvimento Através dos Jogos Coletivos, Empreendedorismo, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"...","a":3},{"d":"2026-12-11 11:35:08","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada,a eletiva e perfeita.","a":1},{"d":"2026-12-11 11:35:20","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"O conportamento","a":4},{"d":"2026-12-11 11:41:52","s":"7° ano","er":"ECA Estatuto da Criança e do Adolescente","e":"Direitos Humanos / Leis / ECA","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Que as aulas sejam mais práticas,com mais explicações boas.","a":3},{"d":"2026-12-11 11:47:36","s":"7° ano","er":"Indígena","e":"Cultura Afro / Indígena / Quilombola","n":1.5,"m":"O professor não fez nada conosco","p":"Na Maioria das vezes, Poucas vezes","pf":false,"p27":"Libras, Projeto me vejo, te vejo: Construindo Caminhos","q6":"A professora de Eletiva ter dado aula corretamente, pois, ela aproveitou as aulas de Eletiva para dar suas próprias aulas de artes, então não tivemos eletiva.","a":4},{"d":"2026-12-11 11:51:52","s":"7° ano","er":"Consciência negra","e":"Ciências / Matemática / Robótica","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Prestar mais atenção","a":2},{"d":"2026-12-11 11:56:38","s":"6° ano","er":"Artes","e":"Artes / Estética","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"E tudo","a":3},{"d":"2026-12-11 11:59:19","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Nada","a":1},{"d":"2026-12-11 12:20:50","s":"6° ano","er":"Nenhum","e":"Não informado / Série / Nenhuma","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Dúvida","a":4},{"d":"2026-12-11 12:21:26","s":"7° ano","er":"De inglês","e":"Inglês / Música","n":3,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Não sei","a":3},{"d":"2026-12-11 12:25:18","s":"6° ano","er":"Português é matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Menos textos","a":2},{"d":"2026-12-11 12:33:06","s":"7° ano","er":"Jardinagem e inglês","e":"Horta / Sustentabilidade / Plantas","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":".","a":1},{"d":"2026-12-11 12:46:43","s":"7° ano","er":"Empreendimento","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos","q6":"Nada","a":1},{"d":"2026-12-11 12:48:04","s":"7° ano","er":"7 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Tecnologia e Comunicação","q6":"Para me está tudo ótimo","a":4},{"d":"2026-12-11 12:59:05","s":"9° ano","er":"Educação para o trânsito","e":"Educação para o Trânsito","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Não sei","a":1},{"d":"2026-12-11 13:00:36","s":"9° ano","er":"Educação para o trânsito","e":"Educação para o Trânsito","n":4,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena, Libras, Tecnologia e Comunicação","q6":"Não sei","a":1},{"d":"2026-12-11 13:26:00","s":"7° ano","er":"Educação física","e":"Esportes / Ed. Física / Lutas","n":5,"m":"As atividades práticas., Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os horários que são as aulas de eletiva","a":2},{"d":"2026-12-11 14:05:07","s":"6° ano","er":"Matemática","e":"Ciências / Matemática / Robótica","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Estéticas das Artes, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Fazer o trabalho em casa, atividade na sala de aula","a":2},{"d":"2026-12-11 14:05:59","s":"7° ano","er":"Esporte e Cidadania","e":"Esporte e Cidadania","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Libras, Tecnologia e Comunicação","q6":"Gostaria de mais trabalhos em grupos","a":2},{"d":"2026-12-11 15:10:30","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"A eletiva sempre acontecer, não importa o que acontecer","a":1},{"d":"2026-12-11 16:48:34","s":"6° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":5,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Explicar devaga","a":2},{"d":"2026-12-11 17:08:48","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Ter mais diversidade","a":4},{"d":"2026-12-11 17:23:18","s":"6° ano","er":"Não teve em nenhum semestre","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar","q6":"Futebol","a":4},{"d":"2026-12-11 17:33:20","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade","q6":"Nas aulas dentro de sala e muito quente","a":1},{"d":"2026-12-11 18:04:19","s":"6° ano","er":"E.o.d.portugues","e":"Outras Disciplinas","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Libras, Tecnologia e Comunicação, Urbanidade: Desafios e Oportunidades","q6":"O aprendizado","a":2},{"d":"2026-12-11 18:17:22","s":"7° ano","er":"Educação para o trânsito","e":"Educação para o Trânsito","n":3,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Educação Ambiental e Sustentabilidade, Jogos e Brincadeiras: Socializando e Aprendendo, Saúde, Bem-estar e Qualidade de Vida","q6":"Acredito que seria melhor se não tivesse tantos conteúdos \"\"inúteis\"\", algumas atividades das eletivas acabam esgotando mais do que ensinando algo, geralmente os alunos já estão com a responsabilidade de deveres e trabalhos das matérias principais, e aí sobrecarregam mais mandando atividades de eletivas que sinceramente poderiam ser apenas explicadas verbalmente ao invés de ocupar espaço no caderno com algo que dependendo do assunto não vai agregar em muita coisa no momento.","a":1},{"d":"2026-12-11 18:24:17","s":"8° ano","er":"Libras","e":"Libras","n":3,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Direitos Humanos","q6":"Não sei","a":1},{"d":"2026-12-11 18:38:34","s":"8° ano","er":"Libras","e":"Libras","n":5,"m":"Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais aulas","a":1},{"d":"2026-12-11 18:58:49","s":"7° ano","er":"Trânsito","e":"Educação para o Trânsito","n":4,"m":"Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Poderia melhorar o ambiente que foi aplicada","a":1},{"d":"2026-12-11 19:22:54","s":"8° ano","er":"Sobre libras","e":"Libras","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"O tempo de aula, acho bem pouco e não consigo me concentrar direito","a":1},{"d":"2026-12-11 19:37:30","s":"6° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Tudo ótimo e não precisa de nada pra melhorar","a":1},{"d":"2026-12-11 19:57:29","s":"7° ano","er":"Inglês","e":"Inglês / Música","n":1.5,"m":"Não motivou em nada até por que aquela professora e muito chata","p":"Sempre","pf":true,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas, Empreendedorismo","q6":"Sem professor ficar brigando com aluno por qualquer motivo","a":3},{"d":"2026-12-11 20:33:50","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":1,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Não sei","a":4},{"d":"2026-12-11 20:47:54","s":"9° ano","er":"Artes visuais","e":"Artes / Estética","n":4,"m":"Trabalhar em grupo.","p":"Poucas vezes","pf":false,"p27":"Estéticas das Artes","q6":"Bom eu não tenho ideia","a":3},{"d":"2026-12-11 21:17:32","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":4,"m":"Nada","p":"Poucas vezes","pf":false,"p27":"Desenvolvimento Através dos Jogos Coletivos, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":4},{"d":"2026-12-11 22:53:06","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Libras","q6":"Nada","a":1},{"d":"2026-12-11 22:54:06","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Libras","q6":"Nada","a":1},{"d":"2026-12-11 23:42:56","s":"6° ano","er":"ciências","e":"Ciências / Matemática / Robótica","n":4,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"nada","a":2},{"d":"2026-12-12 00:22:30","s":"6° ano","er":"Artes","e":"Artes / Estética","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"","a":3},{"d":"2026-12-12 00:29:30","s":"7° ano","er":"Arte","e":"Artes / Estética","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais participação","a":3},{"d":"2026-12-12 00:30:33","s":"7° ano","er":"Arte","e":"Artes / Estética","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Mais participação","a":3},{"d":"2026-12-12 03:12:18","s":"8° ano","er":"4","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu.","p":"Poucas vezes","pf":false,"p27":"Cidadãos do futuro: Meu dinheiro, minhas escolhas","q6":"Selecionar grupos","a":4},{"d":"2026-12-12 07:55:43","s":"8° ano","er":"Jogos","e":"Jogos e Brincadeiras","n":5,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Os aros de basquete","a":1},{"d":"2026-12-12 09:20:26","s":"8° ano","er":"Oitavo ano","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.,","p":"Sempre","pf":true,"p27":"Direitos Humanos","q6":"Muitas coizas","a":4},{"d":"2026-12-12 11:29:46","s":"6° ano","er":"Não sei","e":"Não informado / Série / Nenhuma","n":1,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Pouca coisas","a":4},{"d":"2026-12-12 11:35:44","s":"7° ano","er":"Educação no trânsito","e":"Educação para o Trânsito","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Mais criatividade, como artesanato.","a":1},{"d":"2026-12-12 11:38:19","s":"7° ano","er":"Educação no trânsito","e":"Educação para o Trânsito","n":4,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Mais criatividade.","a":1},{"d":"2026-12-12 11:45:25","s":"7° ano","er":"Educação no trânsito","e":"Educação para o Trânsito","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Mais criatividade,e mais trabalho em grupo","a":1},{"d":"2026-12-12 11:46:50","s":"7° ano","er":"Jogos e brincadeiras","e":"Jogos e Brincadeiras","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-12 13:12:56","s":"6° ano","er":"Informática","e":"Tecnologia / Podcast / Informática","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Libras","q6":"Trabalho em grupo","a":2},{"d":"2026-12-12 13:44:05","s":"6° ano","er":"Nao lembro","e":"Não informado / Série / Nenhuma","n":4,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Podia ter ar-condicionado ou ventiladores pois estava muito quente este ano e provavelmente o próximo tbm","a":4},{"d":"2026-12-12 15:15:15","s":"7° ano","er":"Ciências","e":"Ciências / Matemática / Robótica","n":3,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Tudo","a":2},{"d":"2026-12-12 15:17:04","s":"6° ano","er":"Nenhuma","e":"Não informado / Série / Nenhuma","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"Não sei","a":4},{"d":"2026-12-12 15:30:18","s":"7° ano","er":"Lutas","e":"Esportes / Ed. Física / Lutas","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena, Libras","q6":"Nada","a":2},{"d":"2026-12-12 15:31:18","s":"7° ano","er":"Lutas e atividades de aventuras","e":"Esportes / Ed. Física / Lutas","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"História Afro e Indígena, Libras","q6":"Nada","a":2},{"d":"2026-12-13 00:14:55","s":"6° ano","er":"Nem uma","e":"Não informado / Série / Nenhuma","n":5,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Libras","q6":"Ter mais jogos","a":4},{"d":"2026-12-13 01:21:27","s":"7° ano","er":"Empreendedorismo","e":"Empreendedorismo / Finanças / Valores","n":4,"m":"Aprender sobre diferentes temas.","p":"Poucas vezes","pf":false,"p27":"Tecnologia e Comunicação","q6":"Não sei","a":1},{"d":"2026-12-13 14:53:09","s":"7° ano","er":"Enprededorismo","e":"Empreendedorismo / Finanças / Valores","n":5,"m":"A forma como professor conduziu.","p":"Sempre","pf":true,"p27":"História Afro e Indígena, Jogos e Brincadeiras: Socializando e Aprendendo","q6":"Nada","a":1},{"d":"2026-12-13 19:13:07","s":"6° ano","er":"Português e matemática","e":"Ciências / Matemática / Robótica","n":3,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Direitos Humanos, Empreendedorismo, Libras, Tecnologia e Comunicação","q6":"Mais atividades nas aulas","a":2},{"d":"2026-12-13 19:41:28","s":"6° ano","er":"6G","e":"Não informado / Série / Nenhuma","n":5,"m":"As atividades práticas.","p":"Sempre","pf":true,"p27":"Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Jogos e Brincadeiras: Socializando e Aprendendo, Tecnologia e Comunicação","q6":"Mas atividades","a":4},{"d":"2026-12-14 10:04:12","s":"6° ano","er":"6D","e":"Não informado / Série / Nenhuma","n":5,"m":"Trabalhar em grupo.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"A organização","a":4},{"d":"2026-12-14 10:27:00","s":"7° ano","er":"jogos e brincadeiras","e":"Jogos e Brincadeiras","n":5,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"poderia ter mais tempo","a":1},{"d":"2026-12-14 12:33:36","s":"8° ano","er":"Eletiva de língua de sinais(libra)","e":"Libras","n":5,"m":"Aprender sobre diferentes temas.","p":"Na Maioria das vezes","pf":true,"p27":"Tecnologia e Comunicação","q6":"Foi muito bom","a":1},{"d":"2026-12-14 22:15:37","s":"8° ano","er":"Cursei a eletiva sobre o conhecimento técnico de empregos, empresas e etc","e":"Empreendedorismo / Finanças / Valores","n":4.5,"m":"A forma como professor conduziu., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Desenvolvimento Através dos Jogos Coletivos, Direitos Humanos, Educação Ambiental e Sustentabilidade, Educação para o Trânsito, Empreendedorismo, Esporte e Cidadania: Aprendendo a Competir e a Cooperar, Estéticas das Artes, História Afro e Indígena, Jogos e Brincadeiras: Socializando e Aprendendo, Libras, Projeto me vejo, te vejo: Construindo Caminhos, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação, Urbanidade: Desafios e Oportunidades","q6":"A forma como o professor conduz a aula","a":1},{"d":"2026-12-14 22:33:14","s":"6° ano","er":"6 ano","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu., Trabalhar em grupo., Aprender sobre diferentes temas.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Cidadãos do futuro: Meu dinheiro, minhas escolhas, Educação para o Trânsito, Empreendedorismo, Saúde, Bem-estar e Qualidade de Vida","q6":"Queria que as pessoas me respeitasse por causa do meu autismo e por causa do barulho da sala e que a escola se fosse boa e também e seria um bom aluno o ano que vem","a":4},{"d":"2026-12-14 23:47:14","s":"8° ano","er":"Libras","e":"Libras","n":4,"m":"Trabalhar em grupo.","p":"Sempre","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano, Tecnologia e Comunicação","q6":"Mais aulas pratica","a":1},{"d":"2026-12-15 05:54:06","s":"9° ano","er":"Não quero responder","e":"Não informado / Série / Nenhuma","n":4,"m":"A forma como professor conduziu.","p":"Na Maioria das vezes","pf":true,"p27":"Desenvolvimento Através dos Jogos Coletivos","q6":"Explicação dos professores","a":4},{"d":"2026-12-15 10:00:18","s":"6° ano","er":"nenhuma","e":"Não informado / Série / Nenhuma","n":3,"m":"As atividades práticas.","p":"Na Maioria das vezes","pf":true,"p27":"Ciências da Natureza e Matemática no Cotidiano","q6":"mais colaboração dos alunos","a":4},{"d":"2026-12-15 10:22:01","s":"6° ano","er":"Futebol","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano, Direitos Humanos, Estéticas das Artes, Libras, Saúde, Bem-estar e Qualidade de Vida","q6":"A educação","a":2},{"d":"2026-12-15 10:28:15","s":"6° ano","er":"Queimada","e":"Esportes / Ed. Física / Lutas","n":4,"m":"As atividades práticas.","p":"Poucas vezes","pf":false,"p27":"Ciências da Natureza e Matemática no Cotidiano, Direitos Humanos, Libras, Saúde, Bem-estar e Qualidade de Vida, Tecnologia e Comunicação","q6":"Muitas coisas","a":2}];
+
+    const ARQ_INFO = {
+      1: { nome: "1. Alta Tração Prática", cls: "b-1" },
+      2: { nome: "2. Alto Potencial c/ Fricção", cls: "b-2" },
+      3: { nome: "3. Desconexão Didática", cls: "b-3" },
+      4: { nome: "4. Zona Crítica", cls: "b-4" }
+    };
+
+    const PROJETOS_2027 = [
+      "Jogos e Brincadeiras: Socializando e Aprendendo",
+      "Libras",
+      "Ciências da Natureza e Matemática no Cotidiano",
+      "Desenvolvimento Através dos Jogos Coletivos",
+      "Tecnologia e Comunicação",
+      "Cidadãos do futuro: Meu dinheiro, minhas escolhas",
+      "Direitos Humanos",
+      "Empreendedorismo",
+      "Saúde, Bem-estar e Qualidade de Vida",
+      "Educação Ambiental e Sustentabilidade",
+      "Esporte e Cidadania: Aprendendo a Competir e a Cooperar",
+      "Estéticas das Artes",
+      "História Afro e Indígena",
+      "Educação para o Trânsito",
+      "Urbanidade: Desafios e Oportunidades",
+      "Projeto me vejo, te vejo: Construindo Caminhos"
+    ];
+
+    let sortCol = "n";
+    let sortDir = -1;
+
+    function normTxt(s) {
+      return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getFiltered() {
+      const serie = document.getElementById("fltSerie").value;
+      const arq = document.getElementById("fltArq").value;
+      return DADOS.filter(d => {
+        if (serie !== "ALL" && !d.s.includes(serie)) return false;
+        if (arq !== "ALL" && String(d.a) !== arq) return false;
+        return true;
+      });
+    }
+
+    function renderBars(elId, items, totalBase, colorCls = "") {
+      const el = document.getElementById(elId);
+      const maxVal = items.length ? Math.max(...items.map(i => i.val)) : 1;
+      el.innerHTML = items.map(it => {
+        const pct = totalBase ? ((it.val / totalBase) * 100).toFixed(1) : "0.0";
+        const w = maxVal ? ((it.val / maxVal) * 100).toFixed(1) : 0;
+        return `<div class="bar-item">
+          <div class="bar-meta"><strong>${it.label}</strong><span>${it.sub || `${it.val} (${pct}%)`}</span></div>
+          <div class="bar-track"><div class="bar-fill ${it.cls || colorCls}" style="width:${w}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      const rows = getFiltered();
+      const total = rows.length;
+
+      // KPIs
+      const avg = total ? (rows.reduce((acc, r) => acc + r.n, 0) / total) : 0;
+      const pos = rows.filter(r => r.n >= 4).length;
+      const neg = rows.filter(r => r.n <= 2).length;
+      const part = rows.filter(r => r.pf).length;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiMedia").textContent = avg.toFixed(2).replace(".", ",");
+      document.getElementById("kpiPos").textContent = total ? ((pos / total) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+      document.getElementById("kpiNegSub").textContent = `Notas 4 e 5 (${pos}) · Rejeição 1-2: ${total ? ((neg / total) * 100).toFixed(1).replace(".", ",") : 0}%`;
+      document.getElementById("kpiPart").textContent = total ? ((part / total) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+
+      // 1. Por série
+      const series = ["6° ano", "7° ano", "8° ano", "9° ano"].map(s => {
+        const sub = rows.filter(r => r.s.includes(s));
+        const m = sub.length ? (sub.reduce((a, b) => a + b.n, 0) / sub.length) : 0;
+        const p = sub.length ? ((sub.filter(r => r.n >= 4).length / sub.length) * 100).toFixed(0) : 0;
+        return {
+          label: s,
+          val: m,
+          sub: `n=${sub.length} · Média ${m.toFixed(2).replace(".", ",")} (${p}% Bom/Ótimo)`,
+          cls: m >= 4 ? "" : (m >= 3.8 ? "blue" : "amber")
+        };
+      });
+      renderBars("chartSeries", series, 5);
+
+      // 2. Motivadores
+      const motivKeys = ["As atividades práticas", "Aprender sobre diferentes temas", "A forma como professor conduziu", "Trabalhar em grupo"];
+      const motivItems = motivKeys.map(k => ({
+        label: k,
+        val: rows.filter(r => r.m.includes(k)).length
+      })).sort((a, b) => b.val - a.val);
+      renderBars("chartMotiv", motivItems, total, "blue");
+
+      // 3. Projetos 2027
+      const p27Items = PROJETOS_2027.map(k => ({
+        label: k,
+        val: rows.filter(r => r.p27.includes(k)).length
+      })).filter(x => x.val > 0).sort((a, b) => b.val - a.val).slice(0, 10);
+      renderBars("chart2027", p27Items, total);
+
+      // 4. Tabela por Eletiva
+      const mapEl = {};
+      rows.forEach(r => {
+        if (!mapEl[r.e]) mapEl[r.e] = { nome: r.e, arq: r.a, items: [] };
+        mapEl[r.e].items.push(r);
+      });
+      const elArr = Object.values(mapEl).map(g => {
+        const n = g.items.length;
+        const media = g.items.reduce((a, b) => a + b.n, 0) / n;
+        const pPos = (g.items.filter(x => x.n >= 4).length / n) * 100;
+        const pNeg = (g.items.filter(x => x.n <= 2).length / n) * 100;
+        const pPart = (g.items.filter(x => x.pf).length / n) * 100;
+        const mc = {};
+        motivKeys.forEach(k => mc[k] = g.items.filter(x => x.m.includes(k)).length);
+        const topM = Object.entries(mc).sort((a, b) => b[1] - a[1])[0];
+        return {
+          nome: g.nome, n, media, pos: pPos, neg: pNeg, part: pPart,
+          motiv: topM && topM[1] > 0 ? `${topM[0].replace("As atividades práticas", "Prática").replace("Aprender sobre diferentes temas", "Novos temas").replace("A forma como professor conduziu", "Condução docente").replace("Trabalhar em grupo", "Grupo")} (${topM[1]})` : "—",
+          arq: g.arq
+        };
+      });
+
+      elArr.sort((a, b) => {
+        if (typeof a[sortCol] === "string") return a[sortCol].localeCompare(b[sortCol]) * sortDir;
+        return (a[sortCol] - b[sortCol]) * sortDir;
+      });
+
+      document.querySelector("#tblEletivas tbody").innerHTML = elArr.map(r => {
+        const ai = ARQ_INFO[r.arq];
+        return `<tr>
+          <td><strong>${r.nome}</strong></td>
+          <td>${r.n}</td>
+          <td><strong>${r.media.toFixed(2).replace(".", ",")}</strong></td>
+          <td>${r.pos.toFixed(1).replace(".", ",")}%</td>
+          <td>${r.neg.toFixed(1).replace(".", ",")}%</td>
+          <td>${r.part.toFixed(1).replace(".", ",")}%</td>
+          <td>${r.motiv}</td>
+          <td><span class="badge ${ai.cls}">${ai.nome}</span></td>
+        </tr>`;
+      }).join("");
+
+      // 5. Qualitativo (Q6)
+      const qThemes = [
+        { label: "Mais aulas práticas, dinâmicas e trabalho em grupo", rx: /pratic|dinamic|interativ|divertid|criativ|jogos|brincadeira|quadra|ar livre|fora de sala|fora da sala|gincana|entreter|copiar|copia|entediante|repetid|grupo|coletivo|atividade/ },
+        { label: "Satisfação plena ('Nada / Está ótimo / Perfeito')", rx: /^(nada|nd|nenhuma|nao|em nada|para mim nada|pra mim nada|\.|)$|esta otimo|ta otimo|esta bom|ta bom|tudo otimo|tudo bom|tudo perfeito|maravilhoso|nao precisa|nao tenho o que reclamar|ja esta otimo|ja e boa|ja e bom|bem completa|perfeita|foi muito bom|gosto do jeito|do jeito que esta|esta bem assim/ },
+        { label: "Comportamento, silêncio e engajamento dos alunos", rx: /aluno|turma|povo|silencio|barulho|bagunca|respeit|comportament|conportament|colabora|responsabilidade|participa|bullying|autis/ },
+        { label: "Didática, explicação e postura docente", rx: /explic|professor|professora|comunicacao|paciencia|gritar|humilhar|atencao|esforc|ensin/ },
+        { label: "Organização, tempo de aula e horários", rx: /organiz|tempo|horario|mais aulas|menos aulas|dias semanais|encontros|intervalo|apresentac|culminancia/ },
+        { label: "Infraestrutura, calor e recursos/materiais", rx: /calor|quente|ventilador|ar-condicionado|espaco|equipamento|recurso|material|aro|higiene|ambiente/ },
+        { label: "Autonomia de escolha e variedade de temas", rx: /escolh|remanej|obrigatorio|outros temas|variedade|diversidade|tipos de eletiva|criar outras/ }
+      ];
+      const qItems = qThemes.map(t => ({
+        label: t.label,
+        val: rows.filter(r => t.rx.test(normTxt(r.q6).trim())).length
+      })).sort((a, b) => b.val - a.val);
+      renderBars("chartQuali", qItems, total, "amber");
+
+      renderAuditoria(rows);
+    }
+
+    function renderAuditoria(rows) {
+      const q = normTxt(document.getElementById("inpBusca").value.trim());
+      const filtered = q ? rows.filter(r =>
+        normTxt(r.er).includes(q) || normTxt(r.e).includes(q) || normTxt(r.q6).includes(q) || normTxt(r.s).includes(q)
+      ) : rows;
+
+      document.getElementById("lblCountResp").textContent = `Exibindo ${filtered.length} de ${rows.length} registros`;
+      document.getElementById("tbodyRespostas").innerHTML = filtered.slice(0, 200).map(r => `<tr>
+        <td style="white-space:nowrap">${r.s}</td>
+        <td>${r.er}</td>
+        <td><span class="badge ${ARQ_INFO[r.a].cls}">${r.e}</span></td>
+        <td><strong>${r.n}</strong></td>
+        <td style="white-space:nowrap">${r.p}</td>
+        <td>${r.q6 || "—"}</td>
+      </tr>`).join("") + (filtered.length > 200 ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Mostrando os primeiros 200 resultados. Use a busca acima para refinar.</td></tr>` : "");
+    }
+
+    // Eventos
+    document.querySelectorAll("#tabNav .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tabNav .tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("sec-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("fltSerie").addEventListener("change", renderAll);
+    document.getElementById("fltArq").addEventListener("change", renderAll);
+    document.getElementById("inpBusca").addEventListener("input", () => renderAuditoria(getFiltered()));
+
+    document.querySelectorAll("#tblEletivas th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.sort;
+        if (sortCol === col) sortDir *= -1;
+        else { sortCol = col; sortDir = -1; }
+        renderAll();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Dispensa — Serviço Eleitoral (TRE) — CEDOM 2026</title>
+  <script src="../../../nav_cedom.js"></script>
+  <script src="dados_bd_cedom.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 13.5px; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 24px 48px; }
+    h1 { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin: 4px 0 18px; line-height: 1.5; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--surface); color: var(--text); outline: none; transition: border-color .15s; }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, border-color .15s; }
+    .btn-ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-ok:hover { background: #166534; }
+    .btn-sec { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-sec:hover { background: #f5f5f4; border-color: var(--line-strong); }
+    .btn-red { background: var(--surface); color: #b91c1c; border-color: #fecaca; }
+    .btn-red:hover { background: #fef2f2; }
+    .btn-blue { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-blue:hover { background: #f5f5f4; border-color: var(--line-strong); }
+    .btn-pur { background: var(--accent-soft); color: var(--accent); border-color: #bbf7d0; }
+    .btn-pur:hover { background: #dcfce7; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .icon { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .dot-leg { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: middle; margin-right: 3px; }
+
+    #alertas .al { padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-weight: 500; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .al.amanha { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .al.hoje { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .al.vencido { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .al.ok { background: var(--accent-soft); border: 1px solid #bbf7d0; color: var(--accent); }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border-radius: 8px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+    .kpi b { font-size: 22px; font-weight: 600; display: block; color: var(--text); } .kpi span { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi.y { border-left-color: #d97706; } .kpi.r { border-left-color: #dc2626; } .kpi.b { border-left-color: #2563eb; } .kpi.p { border-left-color: #7c3aed; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #fafaf9; color: var(--muted); padding: 9px 8px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; transition: background 0.1s; }
+    tbody tr:hover td { background: #e7e5e4; }
+    tr.amanha td { background: #fffbeb; } tr.amanha:hover td { background: #fde68a; }
+    tr.hoje td { background: #fef2f2; } tr.hoje:hover td { background: #fecaca; }
+    tr.vencido td { background: #fef2f2; } tr.vencido:hover td { background: #fecaca; }
+    tr.concluido td { background: #f0fdf4; } tr.concluido:hover td { background: #bbf7d0; }
+    tr.cancelado td { color: #a8a29e; text-decoration: line-through; }
+    tr.sel td { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .tag.amanha { background: #fef3c7; color: #92400e; } .tag.hoje { background: #fee2e2; color: #991b1b; } .tag.vencido { background: #fee2e2; color: #991b1b; }
+    .tag.prazo { background: #f5f5f4; color: #44403c; } .tag.ok { background: var(--accent-soft); color: var(--accent); } .tag.cancel { background: #f5f5f4; color: var(--muted); }
+    .st { font-weight: 600; font-size: 12px; } .st.aloc { color: #b45309; } .st.parc { color: #6d28d9; } .st.agend { color: #1d4ed8; } .st.conc { color: var(--accent); }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: #f5f5f4; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 2px 5px 2px 8px; margin: 2px; font-size: 11.5px; font-weight: 500; }
+    .chip.passou { background: var(--accent-soft); color: var(--accent); border-color: #bbf7d0; }
+    .chip button { background: transparent; border: none; color: inherit; padding: 0 4px; font-size: 12px; line-height: 1; }
+    .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; } .filtros > div { flex: 1; min-width: 160px; }
+
+    #painelAloc { border: 1.5px solid var(--accent); display: none; }
+    .saldo { font-size: 13.5px; font-weight: 600; color: var(--accent); }
+
+    .cal { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .mes { border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+    .mes h3 { font-size: 11.5px; font-weight: 600; text-align: center; color: var(--text); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+    .dias .dw { font-weight: 600; color: var(--muted); }
+    .dia { padding: 3px 0; border-radius: 4px; }
+    .dia.sel { background: var(--accent); color: #fff; font-weight: 600; } .dia.lot { background: #dc2626; color: #fff; font-weight: 600; }
+    .dia.meu { background: #7c3aed; color: #fff; font-weight: 600; }
+    .dia.hoje-c { outline: 1.5px solid #2563eb; } .dia.eleicao { box-shadow: inset 0 0 0 1.5px #7c3aed; }
+    .dia.clic { cursor: pointer; } .modo-aloc .dia.clic:hover { background: #dcfce7; }
+
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; } .noprint { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 0; } .print-only { display: block; text-align: center; margin-bottom: 8px; }
+      @page { size: A4 landscape; margin: 10mm; }
+    }
+
+    /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
+    @media screen and (max-width: 768px) {
+      input, select, textarea { font-size: 16px; min-height: 44px; }
+      input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; min-height: 0; }
+      button { min-height: 44px; font-size: 14px; }
+      td button, .btn-sm { min-height: 36px; }
+      .chip button { min-width: 32px; min-height: 32px; }
+    }
+
+    /* Celular: formulário em uma coluna, tabela com rolagem própria e dias do calendário tocáveis */
+    .tabela-rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media screen and (max-width: 640px) {
+      .card { padding: 14px 12px; }
+      .grid { grid-template-columns: 1fr; }
+      .grid > div[style*="span 2"] { grid-column: 1 / -1 !important; } /* o span 2 está inline e criaria uma 2ª coluna */
+      .tabela-rolagem table { min-width: 760px; }
+      .dias { font-size: 13px; gap: 3px; }
+      .dia { padding: 7px 0; }
+    }
+    @media print { .tabela-rolagem { overflow: visible; } }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+</svg>
+<div class="wrap">
+  <div class="print-only"><strong>COLÉGIO ESTADUAL DELFINO OCLÉCIO MACHADO — CEDOM</strong><br>Controle de Dispensa por Serviço Eleitoral Obrigatório (TRE) — <span id="prtData"></span></div>
+  <h1 class="noprint"><svg class="icon" style="width:18px;height:18px;color:var(--accent)"><use href="#i-calendar"/></svg> Controle de Dispensa — Serviço Eleitoral (TRE)</h1>
+  <div class="sub noprint">1) Cadastre o servidor e o total de dias de dispensa previstos. 2) A qualquer momento, aloque as datas (seguidas ou soltas) conforme a demanda e o acordo com a gestão. O aviso dispara 1 dia antes do vencimento do prazo enquanto houver saldo a alocar.</div>
+
+  <div id="alertas" class="noprint"></div>
+  <div class="kpis noprint" id="kpis"></div>
+
+  <!-- PAINEL DE ALOCAÇÃO -->
+  <div class="card noprint" id="painelAloc">
+    <h2><svg class="icon"><use href="#i-calendar"/></svg> Alocar dias de dispensa</h2>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      <div><b id="aNome"></b><div class="hint" id="aInfo"></div></div>
+      <div class="saldo" id="aSaldo"></div>
+    </div>
+    <div class="grid">
+      <div><label>Dia avulso</label><input type="date" id="aDia"></div>
+      <div style="display:flex; align-items:flex-end;"><button type="button" class="btn-pur" id="aAddDia"><svg class="icon"><use href="#i-plus"/></svg> Adicionar dia</button></div>
+      <div><label>Período seguido — de</label><input type="date" id="aDe"></div>
+      <div><label>até</label><input type="date" id="aAte"></div>
+      <div style="display:flex; align-items:flex-end;"><button type="button" class="btn-pur" id="aAddPer"><svg class="icon"><use href="#i-plus"/></svg> Adicionar período</button></div>
+    </div>
+    <div class="hint">Você também pode clicar direto num dia do calendário abaixo. Fins de semana só entram se você escolher. Datas já passadas contam como dias usufruídos.</div>
+    <div style="margin-top:10px;"><label>Dias alocados</label><div id="aChips"></div></div>
+    <div class="actions"><button type="button" class="btn-sec" id="aFechar">Fechar painel</button></div>
+  </div>
+
+  <div class="card noprint">
+    <h2 id="tituloForm"><svg class="icon"><use href="#i-plus"/></svg> Novo cadastro de dispensa prevista</h2>
+    <form id="frm" autocomplete="off">
+      <input type="hidden" id="fId">
+      <div class="grid">
+        <div style="grid-column: span 2;">
+          <label>Servidor (busca no BD CEDOM)</label>
+          <input id="fNome" list="listaServ" required placeholder="Digite o nome do servidor">
+          <datalist id="listaServ"></datalist>
+        </div>
+        <div><label>Cargo / Função</label><input id="fCargo" placeholder="Preenchido automaticamente"></div>
+        <div><label>Função na eleição</label>
+          <select id="fFuncao"><option>Mesário</option><option>Presidente de Mesa</option><option>Secretário</option><option>Auxiliar / Apoio</option><option>Convocado (Treinamento)</option><option>Outra</option></select>
+        </div>
+        <div><label>Data da eleição / convocação</label><input type="date" id="fEleicao" required></div>
+        <div><label>Dias de convocação</label><input type="number" id="fDiasConv" min="1" value="1" required></div>
+        <div><label>Total de dias de dispensa (2× convocação)</label><input type="number" id="fDiasDisp" min="1" value="2" required></div>
+        <div><label><svg class="icon" style="width:12px;height:12px"><use href="#i-clock"/></svg> Prazo final para usufruir (vencimento)</label><input type="date" id="fPrazo" required></div>
+        <div><label>Situação do cadastro</label><select id="fStatus"><option value="Ativo">Ativo</option><option value="Cancelado">Cancelado</option></select></div>
+        <div style="grid-column: span 2;"><label>Observações (nº da declaração do TRE, zona/seção…)</label><input id="fObs"></div>
+      </div>
+      <div class="hint">Base legal: Lei 9.504/97, art. 98 — dispensa sem prejuízo de salário pelo <b>dobro</b> dos dias de convocação, mediante declaração da Justiça Eleitoral. As datas são alocadas depois, na lista abaixo.</div>
+      <div class="actions">
+        <button type="submit" class="btn-ok" id="btnSalvar"><svg class="icon"><use href="#i-save"/></svg> Salvar cadastro</button>
+        <button type="button" class="btn-sec" id="btnLimpar">Limpar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card noprint">
+    <h2><svg class="icon"><use href="#i-settings"/></svg> Configurações</h2>
+    <div class="grid">
+      <div><label>Prazo padrão (dias após a eleição)</label><input type="number" id="cPrazoPadrao" min="1"></div>
+      <div><label>Máx. servidores dispensados no mesmo dia</label><input type="number" id="cMaxDia" min="1"></div>
+      <div><label>Aviso antecipado (dias antes do vencimento)</label><input type="number" id="cAviso" min="1"></div>
+      <div><label>Ano do calendário</label><input type="number" id="cAno" min="2020" max="2100"></div>
+    </div>
+    <div class="actions"><button class="btn-blue" id="btnNotif" type="button"><svg class="icon"><use href="#i-bell"/></svg> Ativar notificações do navegador</button></div>
+  </div>
+
+  <div class="card noprint" id="boxCal">
+    <h2><svg class="icon"><use href="#i-calendar"/></svg> Calendário do ano</h2>
+    <div class="cal" id="cal"></div>
+    <div class="hint"><span class="dot-leg" style="background:var(--accent)"></span> dia com dispensa alocada • <span class="dot-leg" style="background:#dc2626"></span> dia acima do limite • <span class="dot-leg" style="background:#7c3aed"></span> dia do servidor em alocação • contorno roxo = data de eleição • contorno azul = hoje. Passe o mouse para ver os nomes.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="noprint"><svg class="icon"><use href="#i-list"/></svg> Servidores com dispensa</h2>
+    <div class="filtros noprint">
+      <div><label>Buscar servidor</label><input id="bBusca" placeholder="Nome…"></div>
+      <div><label>Situação</label><select id="bStatus"><option value="">Todas</option><option>A alocar</option><option>Parcial</option><option>Agendado</option><option>Concluído</option><option>Cancelado</option></select></div>
+      <div><label>Prazo</label><select id="bPrazo"><option value="">Todos</option><option value="alerta">Vence amanhã / hoje</option><option value="vencido">Vencidos</option><option value="prazo">No prazo</option></select></div>
+      <div><label>Dia alocado</label><input type="date" id="bDia"></div>
+    </div>
+    <div class="tabela-rolagem">
+    <table>
+      <thead><tr>
+        <th>Servidor</th><th>Cargo</th><th>Função</th><th>Eleição</th><th>Saldo</th><th>Datas alocadas</th>
+        <th>Prazo final</th><th>Situação</th><th>AVISO</th><th class="noprint">Ações</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    </div>
+    <div id="vazio" class="hint" style="padding:12px;">Nenhum cadastro encontrado.</div>
+    <div class="actions noprint">
+      <button class="btn-blue" id="btnPrint"><svg class="icon"><use href="#i-print"/></svg> Imprimir</button>
+      <button class="btn-sec" id="btnCsv"><svg class="icon"><use href="#i-download"/></svg> Exportar CSV (Excel)</button>
+      <button class="btn-sec" id="btnJson"><svg class="icon"><use href="#i-save"/></svg> Backup (JSON)</button>
+      <button class="btn-sec" id="btnImp"><svg class="icon"><use href="#i-folder"/></svg> Restaurar backup</button>
+      <input type="file" id="fileImp" accept=".json" style="display:none">
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY = "cedom_dispensa_tre_v2";
+  const KEY_V1 = "cedom_dispensa_tre_v1";
+  const CFG_KEY = "cedom_dispensa_tre_cfg_v1";
+  const $ = (id) => document.getElementById(id);
+
+  // O BD de servidores tem textos com codificação duplicada (ex.: "NÃ­vel" em vez de "Nível").
+  // Corrige apenas na leitura, sem alterar o arquivo de dados compartilhado.
+  function corrigeAcento(s) {
+    if (typeof s !== "string" || !/[\u00C2\u00C3]/.test(s)) return s;
+    try {
+      const bytes = Uint8Array.from(s, (c) => c.charCodeAt(0));
+      if (Array.prototype.some.call(bytes, (b, i) => s.charCodeAt(i) > 255)) return s;
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (e) { return s; }
+  }
+  const SERVIDORES = (window.BD_SERVIDORES_CEDOM_2026 || (window.BD_CEDOM && window.BD_CEDOM.servidores_modulacao) || [])
+    .map((s) => Object.assign({}, s, { nome: corrigeAcento(s.nome), cargo: corrigeAcento(s.cargo), funcao: corrigeAcento(s.funcao) }));
+
+  let dados = [];
+  let cfg = { prazoPadrao: 30, maxDia: 3, aviso: 1, ano: new Date().getFullYear() };
+  try { dados = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY)) || {}); } catch (e) {}
+  let alocId = null; // cadastro em alocação
+
+  // ---------- datas (fuso local) ----------
+  function parse(s) { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+  function iso(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+  function hojeDt() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function addDias(dt, n) { const r = new Date(dt); r.setDate(r.getDate() + n); return r; }
+  function diffDias(a, b) { return Math.round((a - b) / 86400000); }
+  function br(s) { const d = parse(s); return d ? d.toLocaleDateString("pt-BR") : "—"; }
+  function brCurto(s) { const d = parse(s); return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : ""; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function find(id) { return dados.find((x) => x.id === id); }
+
+  // ---------- migração do modelo v1 (um bloco contínuo) para o v2 (dias soltos) ----------
+  if (!dados.length) {
+    try {
+      const v1 = JSON.parse(localStorage.getItem(KEY_V1)) || [];
+      dados = v1.map((r) => {
+        const dias = [];
+        if (r.agendada) for (let i = 0; i < r.diasDisp; i++) dias.push(iso(addDias(parse(r.agendada), i)));
+        return { id: r.id, nome: r.nome, cargo: r.cargo, funcao: r.funcao, eleicao: r.eleicao, diasConv: r.diasConv, diasDisp: r.diasDisp,
+                 prazo: r.prazo, status: r.status === "Cancelado" ? "Cancelado" : "Ativo", obs: r.obs || "", dias };
+      });
+      if (dados.length) localStorage.setItem(KEY, JSON.stringify(dados));
+    } catch (e) {}
+  }
+
+  // ---------- lógica ----------
+  function pendentes(r) { return Math.max(0, r.diasDisp - r.dias.length); }
+  function statusDe(r) {
+    if (r.status === "Cancelado") return { t: "Cancelado", c: "" };
+    const p = pendentes(r), hoje = iso(hojeDt());
+    if (r.dias.length === 0) return { t: "A alocar", c: "aloc" };
+    if (p > 0) return { t: "Parcial", c: "parc" };
+    return r.dias.every((d) => d <= hoje) ? { t: "Concluído", c: "conc" } : { t: "Agendado", c: "agend" };
+  }
+  // Aviso de prazo: só enquanto houver saldo a alocar
+  function situacao(r) {
+    if (r.status === "Cancelado") return { cls: "cancelado", tag: "cancel", txt: "Cancelado", alerta: false };
+    const p = pendentes(r);
+    if (p === 0) return { cls: statusDe(r).t === "Concluído" ? "concluido" : "", tag: "ok", txt: "Todos os dias alocados", alerta: false };
+    const dias = diffDias(parse(r.prazo), hojeDt());
+    const sufixo = " (faltam " + p + " d)";
+    if (dias < 0) return { cls: "vencido", tag: "vencido", txt: "VENCIDO há " + (-dias) + " d" + sufixo, alerta: true, nivel: "vencido" };
+    if (dias === 0) return { cls: "hoje", tag: "hoje", txt: "VENCE HOJE!" + sufixo, alerta: true, nivel: "hoje" };
+    if (dias <= cfg.aviso) return { cls: "amanha", tag: "amanha", txt: "VENCE " + (dias === 1 ? "AMANHÃ" : "EM " + dias + " DIAS") + "!" + sufixo, alerta: true, nivel: "amanha" };
+    return { cls: "", tag: "prazo", txt: "No prazo — " + dias + " d" + sufixo, alerta: false };
+  }
+  function ocupacao() {
+    const mapa = {};
+    dados.filter((r) => r.status !== "Cancelado").forEach((r) => r.dias.forEach((d) => { (mapa[d] = mapa[d] || []).push(r); }));
+    return mapa;
+  }
+  function salvar(excluidoId) {
+    localStorage.setItem(KEY, JSON.stringify(dados));
+    if (window.CedomSync) {
+      window.CedomSync.salvarNoServidor({ tre_registros: dados, tre_excluido_id: excluidoId || null });
+    }
+  }
+  function salvarCfg() {
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    if (window.CedomSync) {
+      window.CedomSync.salvarNoServidor({ tre_cfg: cfg });
+    }
+  }
+
+  // ---------- cadastro ----------
+  function limparForm() {
+    $("frm").reset(); $("fId").value = ""; $("fPrazo").dataset.manual = ""; $("fDiasDisp").value = 2;
+    $("tituloForm").innerHTML = '<svg class="icon"><use href="#i-plus"/></svg> Novo cadastro de dispensa prevista';
+    $("btnSalvar").innerHTML = '<svg class="icon"><use href="#i-save"/></svg> Salvar cadastro';
+  }
+  $("fNome").addEventListener("input", () => {
+    const s = SERVIDORES.find((x) => (x.nome || "").toUpperCase() === $("fNome").value.trim().toUpperCase());
+    if (s) $("fCargo").value = s.cargo || s.funcao || "";
+  });
+  $("fEleicao").addEventListener("change", () => {
+    const e = parse($("fEleicao").value);
+    if (e && !$("fPrazo").dataset.manual) $("fPrazo").value = iso(addDias(e, cfg.prazoPadrao));
+  });
+  $("fPrazo").addEventListener("input", () => { $("fPrazo").dataset.manual = "1"; });
+  $("fDiasConv").addEventListener("input", () => { $("fDiasDisp").value = (parseInt($("fDiasConv").value, 10) || 0) * 2; });
+  $("btnLimpar").addEventListener("click", limparForm);
+
+  $("frm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const id = $("fId").value || String(Date.now());
+    const antigo = find(id);
+    const reg = {
+      id, nome: $("fNome").value.trim().toUpperCase(), cargo: $("fCargo").value.trim(), funcao: $("fFuncao").value,
+      eleicao: $("fEleicao").value, diasConv: parseInt($("fDiasConv").value, 10), diasDisp: parseInt($("fDiasDisp").value, 10),
+      prazo: $("fPrazo").value, status: $("fStatus").value, obs: $("fObs").value.trim(), dias: antigo ? antigo.dias.slice() : []
+    };
+    if (reg.dias.length > reg.diasDisp) {
+      if (!confirm("O servidor já tem " + reg.dias.length + " dias alocados, mais que o novo total (" + reg.diasDisp + "). Remover os últimos " + (reg.dias.length - reg.diasDisp) + " dia(s)?")) return;
+      reg.dias = reg.dias.slice().sort().slice(0, reg.diasDisp);
+    }
+    if (dados.some((r) => r.id !== id && r.nome === reg.nome && r.eleicao === reg.eleicao && r.status !== "Cancelado") &&
+        !confirm("Já existe cadastro ativo deste servidor para esta eleição. Salvar mesmo assim?")) return;
+    const idx = dados.findIndex((r) => r.id === id);
+    if (idx >= 0) dados[idx] = reg; else dados.push(reg);
+    salvar(); limparForm(); render();
+    if (!antigo && confirm("Cadastro salvo. Deseja alocar as datas agora?")) window.__tre.alocar(id);
+  });
+
+  // ---------- alocação de datas ----------
+  function addDiaAoReg(r, d, silencioso) {
+    if (r.dias.indexOf(d) >= 0) return "dup";
+    if (pendentes(r) <= 0) return "saldo";
+    if (parse(d) < parse(r.eleicao) && !silencioso && !confirm(br(d) + " é ANTERIOR à data da eleição. Alocar mesmo assim?")) return "cancel";
+    if (parse(d) > parse(r.prazo) && !silencioso && !confirm(br(d) + " está DEPOIS do prazo final (" + br(r.prazo) + "). Alocar mesmo assim?")) return "cancel";
+    const n = (ocupacao()[d] || []).filter((x) => x.id !== r.id).length;
+    if (n >= cfg.maxDia && !silencioso && !confirm("O dia " + br(d) + " já tem " + n + " servidor(es) dispensado(s) (limite " + cfg.maxDia + "). Alocar mesmo assim?")) return "cancel";
+    r.dias.push(d); r.dias.sort();
+    return "ok";
+  }
+  function adicionarDia(d) {
+    const r = find(alocId); if (!r || !d) return;
+    const res = addDiaAoReg(r, d);
+    if (res === "dup") alert("Este dia já está alocado.");
+    if (res === "saldo") alert("O saldo de dias deste servidor já foi totalmente alocado.");
+    if (res === "ok") { salvar(); render(); }
+  }
+  $("aAddDia").addEventListener("click", () => { adicionarDia($("aDia").value); $("aDia").value = ""; });
+  $("aAddPer").addEventListener("click", () => {
+    const r = find(alocId); const de = parse($("aDe").value), ate = parse($("aAte").value);
+    if (!r || !de || !ate) return alert("Informe as datas de início e fim.");
+    if (ate < de) return alert("A data final é anterior à inicial.");
+    const lista = []; for (let d = de; d <= ate; d = addDias(d, 1)) lista.push(iso(d));
+    if (lista.length > pendentes(r) && !confirm("O período tem " + lista.length + " dias, mas só restam " + pendentes(r) + ". Alocar apenas os primeiros " + pendentes(r) + "?")) return;
+    let add = 0;
+    for (const d of lista) { if (pendentes(r) <= 0) break; if (addDiaAoReg(r, d, add > 0) === "ok") add++; }
+    salvar(); render(); $("aDe").value = ""; $("aAte").value = "";
+  });
+  $("aFechar").addEventListener("click", () => { alocId = null; render(); });
+
+  function renderPainel() {
+    const box = $("painelAloc"), r = find(alocId);
+    if (!r) { box.style.display = "none"; document.body.classList.remove("modo-aloc"); return; }
+    box.style.display = "block"; document.body.classList.add("modo-aloc");
+    $("aNome").textContent = r.nome;
+    $("aInfo").textContent = r.cargo + " • " + r.funcao + " • Eleição " + br(r.eleicao) + " • Prazo final " + br(r.prazo);
+    $("aSaldo").textContent = r.dias.length + " de " + r.diasDisp + " dias alocados • faltam " + pendentes(r);
+    const hoje = iso(hojeDt());
+    $("aChips").innerHTML = r.dias.length ? r.dias.map((d) =>
+      '<span class="chip ' + (d <= hoje ? "passou" : "") + '">' + br(d) + '<button title="Remover este dia" onclick="__tre.remover(\'' + r.id + "','" + d + '\')">✕</button></span>').join("")
+      : '<span class="hint">Nenhum dia alocado ainda.</span>';
+  }
+
+  window.__tre = {
+    editar(id) {
+      const r = find(id); if (!r) return;
+      $("fId").value = r.id; $("fNome").value = r.nome; $("fCargo").value = r.cargo; $("fFuncao").value = r.funcao;
+      $("fEleicao").value = r.eleicao; $("fDiasConv").value = r.diasConv; $("fDiasDisp").value = r.diasDisp;
+      $("fPrazo").value = r.prazo; $("fPrazo").dataset.manual = "1"; $("fStatus").value = r.status; $("fObs").value = r.obs || "";
+      $("tituloForm").innerHTML = '<svg class="icon"><use href="#i-edit"/></svg> Editando cadastro';
+      $("btnSalvar").innerHTML = '<svg class="icon"><use href="#i-save"/></svg> Atualizar';
+      $("frm").scrollIntoView({ behavior: "smooth", block: "center" });
+    },
+    alocar(id) { alocId = id; render(); $("painelAloc").scrollIntoView({ behavior: "smooth", block: "start" }); },
+    remover(id, d) { const r = find(id); if (r) { r.dias = r.dias.filter((x) => x !== d); salvar(); render(); } },
+    excluir(id) { if (confirm("Excluir este cadastro e todas as datas alocadas?")) { dados = dados.filter((x) => x.id !== id); if (alocId === id) alocId = null; salvar(id); render(); } },
+    dia(k) { if (alocId) adicionarDia(k); else { $("bDia").value = k; renderTabela(); } }
+  };
+
+  // ---------- renderização ----------
+  function renderAlertas() {
+    const alertas = dados.map((r) => ({ r, s: situacao(r) })).filter((x) => x.s.alerta);
+    const box = $("alertas");
+    if (!alertas.length) { box.innerHTML = '<div class="al ok"><span style="display:inline-flex;align-items:center;gap:6px"><svg class="icon"><use href="#i-check"/></svg> Nenhum prazo vencendo. Tudo em dia.</span></div>'; return; }
+    const ordem = { hoje: 0, amanha: 1, vencido: 2 };
+    alertas.sort((a, b) => ordem[a.s.nivel] - ordem[b.s.nivel]);
+    box.innerHTML = alertas.map((x) =>
+      '<div class="al ' + x.s.nivel + '"><span>' + esc(x.s.txt) + " — <b>" + esc(x.r.nome) + "</b> (prazo " + br(x.r.prazo) +
+      ')</span><button class="btn-pur btn-sm" onclick="__tre.alocar(\'' + x.r.id + '\')"><svg class="icon"><use href="#i-calendar"/></svg> Alocar dias</button></div>').join("");
+  }
+  function renderKpis() {
+    const ativos = dados.filter((r) => r.status !== "Cancelado");
+    const al = ativos.map(situacao);
+    const k = [
+      ["", ativos.length, "Cadastros ativos"],
+      ["y", ativos.filter((r) => r.dias.length === 0).length, "A alocar"],
+      ["p", ativos.reduce((a, r) => a + pendentes(r), 0), "Dias pendentes"],
+      ["b", ativos.reduce((a, r) => a + r.dias.length, 0), "Dias alocados"],
+      ["y", al.filter((s) => s.nivel === "amanha").length, "Vencem em breve"],
+      ["r", al.filter((s) => s.nivel === "hoje").length, "Vencem hoje"],
+      ["r", al.filter((s) => s.nivel === "vencido").length, "Vencidos"]
+    ];
+    $("kpis").innerHTML = k.map((x) => '<div class="kpi ' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></div>").join("");
+  }
+  function filtrar() {
+    const q = $("bBusca").value.trim().toUpperCase(), st = $("bStatus").value, pz = $("bPrazo").value, dia = $("bDia").value;
+    const occ = ocupacao();
+    return dados.filter((r) => {
+      if (q && r.nome.indexOf(q) < 0) return false;
+      if (st && statusDe(r).t !== st) return false;
+      const s = situacao(r);
+      if (pz === "alerta" && !(s.nivel === "hoje" || s.nivel === "amanha")) return false;
+      if (pz === "vencido" && s.nivel !== "vencido") return false;
+      if (pz === "prazo" && s.tag !== "prazo") return false;
+      if (dia && !(occ[dia] || []).some((x) => x.id === r.id)) return false;
+      return true;
+    }).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  }
+  function renderTabela() {
+    const lista = filtrar(), hoje = iso(hojeDt());
+    $("vazio").style.display = lista.length ? "none" : "block";
+    $("tbody").innerHTML = lista.map((r) => {
+      const s = situacao(r), st = statusDe(r);
+      const datas = r.dias.length ? r.dias.map((d) => '<span class="chip ' + (d <= hoje ? "passou" : "") + '" style="padding:2px 8px">' + brCurto(d) + "</span>").join("") : '<span class="hint">—</span>';
+      return '<tr class="' + s.cls + (r.id === alocId ? " sel" : "") + '"><td><b>' + esc(r.nome) + "</b>" + (r.obs ? '<div class="hint">' + esc(r.obs) + "</div>" : "") + "</td><td>" + esc(r.cargo) +
+        "</td><td>" + esc(r.funcao) + "</td><td>" + br(r.eleicao) + "</td><td><b>" + r.dias.length + "/" + r.diasDisp + "</b></td><td>" + datas +
+        "</td><td><b>" + br(r.prazo) + '</b></td><td><span class="st ' + st.c + '">' + st.t + '</span></td><td><span class="tag ' + s.tag + '">' + esc(s.txt) +
+        '</span></td><td class="noprint" style="white-space:nowrap">' +
+        (r.status !== "Cancelado" ? '<button class="btn-pur btn-sm" title="Alocar / ajustar datas" onclick="__tre.alocar(\'' + r.id + '\')"><svg class="icon"><use href="#i-calendar"/></svg></button> ' : "") +
+        '<button class="btn-sec btn-sm" title="Editar cadastro" onclick="__tre.editar(\'' + r.id + '\')"><svg class="icon"><use href="#i-edit"/></svg></button> ' +
+        '<button class="btn-red btn-sm" title="Excluir" onclick="__tre.excluir(\'' + r.id + '\')"><svg class="icon"><use href="#i-trash"/></svg></button></td></tr>';
+    }).join("");
+  }
+  function renderCal() {
+    const occ = ocupacao(), hoje = iso(hojeDt()), eleicoes = {}, meu = {};
+    dados.forEach((r) => { if (r.eleicao) eleicoes[r.eleicao] = 1; });
+    const ra = find(alocId); if (ra) ra.dias.forEach((d) => { meu[d] = 1; });
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    let h = "";
+    for (let m = 0; m < 12; m++) {
+      h += '<div class="mes"><h3>' + meses[m] + '</h3><div class="dias">' + ["D", "S", "T", "Q", "Q", "S", "S"].map((d) => '<div class="dw">' + d + "</div>").join("");
+      const first = new Date(cfg.ano, m, 1).getDay(), total = new Date(cfg.ano, m + 1, 0).getDate();
+      for (let i = 0; i < first; i++) h += "<div></div>";
+      for (let d = 1; d <= total; d++) {
+        const k = iso(new Date(cfg.ano, m, d)), n = (occ[k] || []).length;
+        let c = "dia";
+        if (eleicoes[k]) c += " eleicao";
+        if (meu[k]) c += " meu"; else if (n > cfg.maxDia) c += " lot"; else if (n > 0) c += " sel";
+        if (k === hoje) c += " hoje-c";
+        if (n || ra) c += " clic";
+        h += '<div class="' + c + '" title="' + esc((occ[k] || []).map((x) => x.nome).join(", ")) + '"' + ((n || ra) ? " onclick=\"__tre.dia('" + k + "')\"" : "") + ">" + d + "</div>";
+      }
+      h += "</div></div>";
+    }
+    $("cal").innerHTML = h;
+  }
+  function render() { renderPainel(); renderAlertas(); renderKpis(); renderCal(); renderTabela(); }
+
+  // ---------- filtros / config ----------
+  ["bBusca", "bStatus", "bPrazo", "bDia"].forEach((id) => $(id).addEventListener("input", renderTabela));
+  function cfgToUi() { $("cPrazoPadrao").value = cfg.prazoPadrao; $("cMaxDia").value = cfg.maxDia; $("cAviso").value = cfg.aviso; $("cAno").value = cfg.ano; }
+  [["cPrazoPadrao", "prazoPadrao"], ["cMaxDia", "maxDia"], ["cAviso", "aviso"], ["cAno", "ano"]].forEach(([id, k]) => {
+    $(id).addEventListener("change", () => { cfg[k] = Math.max(1, parseInt($(id).value, 10) || cfg[k]); salvarCfg(); cfgToUi(); render(); });
+  });
+
+  // ---------- notificações ----------
+  function notificar() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const hojeKey = "cedom_dispensa_tre_notif_" + iso(hojeDt());
+    if (localStorage.getItem(hojeKey)) return;
+    const al = dados.map((r) => ({ r, s: situacao(r) })).filter((x) => x.s.alerta && x.s.nivel !== "vencido");
+    if (!al.length) return;
+    new Notification("CEDOM — Dispensa TRE: prazo vencendo", { body: al.map((x) => x.r.nome + " — " + x.s.txt).join("\n") });
+    localStorage.setItem(hojeKey, "1");
+  }
+  $("btnNotif").addEventListener("click", () => {
+    if (!("Notification" in window)) return alert("Este navegador não suporta notificações.");
+    Notification.requestPermission().then((p) => { alert(p === "granted" ? "Notificações ativadas. O aviso aparece ao abrir esta página." : "Permissão negada."); notificar(); });
+  });
+
+  // ---------- exportar / importar / imprimir ----------
+  function baixar(nome, conteudo, tipo) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome; a.click();
+  }
+  $("btnCsv").addEventListener("click", () => {
+    const cab = ["Servidor", "Cargo", "Função", "Eleição", "Dias convocação", "Total dispensa", "Dias alocados", "Saldo", "Datas alocadas", "Prazo final", "Situação", "Aviso", "Observações"];
+    const linhas = dados.map((r) => [r.nome, r.cargo, r.funcao, br(r.eleicao), r.diasConv, r.diasDisp, r.dias.length, pendentes(r), r.dias.map(br).join(" | "), br(r.prazo), statusDe(r).t, situacao(r).txt, r.obs || ""]);
+    const csv = [cab].concat(linhas).map((l) => l.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+    baixar("Dispensa_TRE_CEDOM_" + iso(hojeDt()) + ".csv", "\ufeff" + csv, "text/csv;charset=utf-8");
+  });
+  $("btnJson").addEventListener("click", () => baixar("Backup_Dispensa_TRE_" + iso(hojeDt()) + ".json", JSON.stringify({ versao: 2, cfg, dados }, null, 2), "application/json"));
+  $("btnImp").addEventListener("click", () => $("fileImp").click());
+  $("fileImp").addEventListener("change", (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const o = JSON.parse(rd.result);
+        if (!Array.isArray(o.dados) || o.versao !== 2) throw new Error();
+        if (!confirm("Substituir os " + dados.length + " cadastros atuais por " + o.dados.length + " do backup?")) return;
+        dados = o.dados; Object.assign(cfg, o.cfg || {}); alocId = null; salvar(); salvarCfg(); cfgToUi(); render();
+      } catch (e) { alert("Arquivo de backup inválido ou de versão antiga."); }
+    };
+    rd.readAsText(f); ev.target.value = "";
+  });
+  $("btnPrint").addEventListener("click", () => { $("prtData").textContent = "emitido em " + hojeDt().toLocaleDateString("pt-BR"); window.print(); });
+
+  $("listaServ").innerHTML = SERVIDORES.map((s) => '<option value="' + esc(s.nome) + '"></option>').join("");
+  cfgToUi(); render(); notificar();
+  window.addEventListener("cedom-sync-ready", (ev) => {
+    const est = ev && ev.detail;
+    if (est && Array.isArray(est.tre_registros)) {
+      dados = est.tre_registros;
+    } else {
+      try { dados = JSON.parse(localStorage.getItem(KEY)) || dados; } catch (e) {}
+    }
+    if (est && est.tre_cfg && typeof est.tre_cfg === "object") {
+      Object.assign(cfg, est.tre_cfg);
+    }
+    cfgToUi(); render();
+  });
+  setInterval(render, 30 * 60 * 1000); // reavalia avisos ao virar o dia
+})();
+</script>
+</body>
+</html>
