@@ -231,11 +231,12 @@
   // ==========================================================================
   // 1. HTTPS E AUTENTICAÇÃO
   // A senha NÃO fica no navegador: quando publicado, o servidor confere a sessão
-  // (login pessoal + papel: leitura, secretaria ou direção) antes de entregar
+  // (login pessoal + papel: leitura, coordenação, secretaria ou direção) antes de entregar
   // qualquer arquivo, e a API confere o papel em cada alteração.
   // ==========================================================================
   const NO_SERVIDOR = window.location.protocol === "http:" || window.location.protocol === "https:";
-  const NOMES_PAPEL = { leitura: "Leitura", secretaria: "Secretaria", direcao: "Direção" };
+  const NOMES_PAPEL = { leitura: "Leitura", coordenacao: "Coordenação", secretaria: "Secretaria", direcao: "Direção" };
+  window.CEDOM_NOMES_PAPEL = NOMES_PAPEL;
 
   function irParaLogin() {
     const volta = window.top.location.pathname + window.top.location.search;
@@ -264,6 +265,15 @@
   window.cedomPode = function (permissao) {
     const eu = window.CEDOM_SESSAO;
     return !!(eu && Array.isArray(eu.permissoes) && eu.permissoes.indexOf(permissao) !== -1);
+  };
+
+  // Páginas que o papel abre (a lista vem do servidor, que confere de novo a cada pedido).
+  // Caminho relativo à raiz do site; regra terminando em "/" vale a pasta inteira; null = tudo.
+  window.cedomPodeAbrir = function (caminho) {
+    const eu = window.CEDOM_SESSAO;
+    if (!eu || !Array.isArray(eu.paginas)) return true;
+    const rel = String(caminho || "").split("#")[0].split("?")[0].replace(/^\/+/, "");
+    return eu.paginas.some((r) => rel === r || (r.endsWith("/") && rel.startsWith(r)));
   };
 
   // Se estiver publicado em domínio web via HTTP, força redirecionamento para HTTPS
@@ -312,6 +322,20 @@
       direita.insertBefore(aviso, alvo.nextSibling);
     }
     const prefixo = obterPrefixoRaiz();
+    // Some com os atalhos de páginas que este papel não abre
+    const nav = document.getElementById("cedom-global-nav");
+    if (nav) {
+      nav.querySelectorAll("[data-cgn-path]").forEach((el) => {
+        if (!window.cedomPodeAbrir(el.dataset.cgnPath)) el.remove();
+      });
+      nav.querySelectorAll("optgroup").forEach((g) => { if (!g.children.length) g.remove(); });
+      nav.querySelectorAll(".cgn-sep").forEach((sep) => {
+        const ant = sep.previousElementSibling;
+        if (!ant || ant.classList.contains("cgn-sep") || !sep.nextElementSibling) sep.remove();
+      });
+      const backup = document.getElementById("cgn-backup");
+      if (backup && !window.cedomPode("editar")) backup.remove();
+    }
     const minhaSenha = document.createElement("a");
     minhaSenha.className = "cgn-pill cgn-pill-link";
     minhaSenha.href = "/login.html?minha_senha=1";
@@ -496,7 +520,7 @@
       ultimoGrupo = s.grupo;
       const isAtivo = atual && atual.id === s.id;
       const href = prefixo + s.path;
-      linksHtml += `<a href="${href}" class="cgn-link ${isAtivo ? "active" : ""}" title="${s.titulo}">${svgIcone(s.icone, 14)} ${s.curto}</a>`;
+      linksHtml += `<a href="${href}" data-cgn-path="${s.path}" class="cgn-link ${isAtivo ? "active" : ""}" title="${s.titulo}">${svgIcone(s.icone, 14)} ${s.curto}</a>`;
     });
 
     // Agrupa opções no seletor rápido
@@ -512,10 +536,10 @@
       grupos[g].forEach((s) => {
         const ehAtual = atual && atual.id === s.id;
         const subAtual = ehAtual && s.sub ? subAtiva(s) : null;
-        optionsHtml += `<option value="${prefixo + s.path}" ${ehAtual && !subAtual ? "selected" : ""}>${s.titulo}</option>`;
+        optionsHtml += `<option data-cgn-path="${s.path}" value="${prefixo + s.path}" ${ehAtual && !subAtual ? "selected" : ""}>${s.titulo}</option>`;
         (s.sub || []).forEach((v) => {
           const sel = subAtual && subAtual.id === v.id ? "selected" : "";
-          optionsHtml += `<option value="${prefixo + s.path}#${v.id}" ${sel}>\u00a0\u00a0\u21b3 ${v.curto}</option>`;
+          optionsHtml += `<option data-cgn-path="${s.path}" value="${prefixo + s.path}#${v.id}" ${sel}>\u00a0\u00a0\u21b3 ${v.curto}</option>`;
         });
       });
       optionsHtml += `</optgroup>`;
@@ -534,7 +558,7 @@
         <select class="cgn-select" title="Ir rapidamente para qualquer página do sistema" onchange="if(this.value) window.location.href=this.value">
           ${optionsHtml}
         </select>
-        <button class="cgn-btn cgn-btn-verde" onclick="window.CedomSync && window.CedomSync.baixarBackup()" title="Baixar backup completo dos dados lançados (JSON)">${svgIcone("download", 13)} Backup</button>
+        <button id="cgn-backup" class="cgn-btn cgn-btn-verde" onclick="window.CedomSync && window.CedomSync.baixarBackup()" title="Baixar backup completo dos dados lançados (JSON)">${svgIcone("download", 13)} Backup</button>
         <button class="cgn-btn" onclick="window.bloquearSessaoCedom()" title="Encerrar sessão e bloquear tela">${svgIcone("logout", 13)} Sair</button>
       </div>
     `;

@@ -30,7 +30,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 # Rodando como script, o módulo se chama __main__; avaliacoes.py importa "servidor" e precisa do MESMO módulo
 sys.modules.setdefault("servidor", sys.modules[__name__])
@@ -459,15 +459,48 @@ def laco_backup(caminho_bd, pasta_backup, destinatario):
 
 # ---------------------------------------------------------------------------
 # Usuários, papéis e sessões (RBAC)
-#   leitura    -> só consulta
-#   secretaria -> consulta e edita (fichas, TRE, ponto, chromebooks, cardápio)
-#   direcao    -> tudo da secretaria + usuários + histórico de alterações
+#   leitura     -> só consulta
+#   coordenacao -> vê notas por aluno e cuida da pauta do conselho; só abre as páginas pedagógicas
+#   secretaria  -> consulta e edita (fichas, TRE, ponto, chromebooks, cardápio) + o que a coordenação faz
+#   direcao     -> tudo da secretaria + usuários + histórico de alterações
+# Permissões: editar = cadastros da secretaria; pedagogico = pauta e anotações do dashboard;
+#             ver_notas = notas por aluno; administrar = usuários e auditoria
 # ---------------------------------------------------------------------------
 PERMISSOES = {
     "leitura": set(),
-    "secretaria": {"editar", "ver_notas"},
-    "direcao": {"editar", "ver_notas", "administrar"},
+    "coordenacao": {"ver_notas", "pedagogico"},
+    "secretaria": {"editar", "ver_notas", "pedagogico"},
+    "direcao": {"editar", "ver_notas", "pedagogico", "administrar"},
 }
+
+# Páginas e arquivos do site que cada papel pode abrir (conferido no forward_auth do Caddy).
+# Papel fora daqui abre tudo. Caminhos relativos à raiz do site; terminando em "/" vale a pasta inteira.
+_PASTA_BD = "02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/"
+PAGINAS_POR_PAPEL = {
+    "coordenacao": (
+        "", "index.html", "nav_cedom.js", "favicon.ico", "info-rede.json", "dados_congregados_cedom.js",
+        "vendor/", "06_LOGO CEDOM/",
+        "03_Pedagogico_e_Planejamento/",
+        "01_AEE_Educacao_Especial/",
+        "04_Modelos_e_Templates_HTML/1_Templates_HTML/",
+        _PASTA_BD + "Sistema_BD_CEDOM_2026.html",
+        _PASTA_BD + "Gerador_Diario_Escolar_CEDOM_2026.html",
+        _PASTA_BD + "Gerador_Folha_Assinatura_Provas_CEDOM_2026.html",
+        _PASTA_BD + "dados_bd_cedom.js",
+    ),
+}
+
+
+def pagina_permitida(papel, uri):
+    regras = PAGINAS_POR_PAPEL.get(papel)
+    if regras is None:
+        return True
+    rel = unquote(urlsplit(uri or "/").path)
+    partes = rel.split("/")
+    if not rel.startswith("/") or "\\" in rel or any(p in (".", "..") for p in partes):
+        return False
+    rel = rel[1:]
+    return any(rel == r or (r.endswith("/") and rel.startswith(r)) for r in regras)
 COOKIE = "cedom_sessao"
 SESSAO_MAX = 12 * 3600          # duração máxima de uma sessão
 SESSAO_OCIOSA = 15 * 60         # sai sozinho depois de 15 min sem uso (a barra avisa 2 min antes)
@@ -477,19 +510,49 @@ SENHA_MIN = 10
 ALFABETO_SENHA = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
-def criar_tabelas_auth(con):
-    con.executescript("""
-        CREATE TABLE IF NOT EXISTS usuarios (
+def _sql_usuarios(tabela):
+    papeis = ", ".join(f"'{p}'" for p in PERMISSOES)
+    return f"""
+        CREATE TABLE IF NOT EXISTS {tabela} (
             login TEXT PRIMARY KEY,
             nome TEXT NOT NULL,
-            papel TEXT NOT NULL CHECK (papel IN ('leitura', 'secretaria', 'direcao')),
+            papel TEXT NOT NULL CHECK (papel IN ({papeis})),
             senha_hash TEXT NOT NULL,
             trocar_senha INTEGER NOT NULL DEFAULT 1,
             ativo INTEGER NOT NULL DEFAULT 1,
             falhas INTEGER NOT NULL DEFAULT 0,
             bloqueado_ate REAL NOT NULL DEFAULT 0,
             criado_em TEXT NOT NULL
-        );
+        );"""
+
+
+def _migrar_papeis(con):
+    """Banco criado antes de um papel novo: o CHECK do SQLite não muda com ALTER, então refaz a tabela."""
+    sql = con.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'usuarios'").fetchone()[0]
+    if all(f"'{p}'" in sql for p in PERMISSOES):
+        return
+    con.execute("PRAGMA foreign_keys = OFF")  # senão apagar a tabela antiga levaria as sessões junto
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("DROP TABLE IF EXISTS usuarios_novo")
+        con.execute(_sql_usuarios("usuarios_novo"))
+        con.execute("INSERT INTO usuarios_novo (login, nome, papel, senha_hash, trocar_senha, ativo, falhas, "
+                    "bloqueado_ate, criado_em) SELECT login, nome, papel, senha_hash, trocar_senha, ativo, falhas, "
+                    "bloqueado_ate, criado_em FROM usuarios")
+        con.execute("DROP TABLE usuarios")
+        con.execute("ALTER TABLE usuarios_novo RENAME TO usuarios")
+        if con.execute("PRAGMA foreign_key_check").fetchall():
+            raise RuntimeError("migração de papéis deixou sessões órfãs")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    finally:
+        con.execute("PRAGMA foreign_keys = ON")
+
+
+def criar_tabelas_auth(con):
+    con.executescript(_sql_usuarios("usuarios") + """
         CREATE TABLE IF NOT EXISTS sessoes (
             token_hash TEXT PRIMARY KEY,
             login TEXT NOT NULL REFERENCES usuarios(login) ON DELETE CASCADE,
@@ -497,6 +560,7 @@ def criar_tabelas_auth(con):
             ultimo_uso REAL NOT NULL
         );
     """)
+    _migrar_papeis(con)
 
 
 def hash_senha(senha, sal=None):
@@ -545,7 +609,7 @@ def criar_usuario(con, login, nome, papel, autor=None, ip=None):
     if not nome or len(nome) > 80 or "<" in nome or ">" in nome:
         raise ErroCliente(400, "Nome inválido")
     if papel not in PERMISSOES:
-        raise ErroCliente(400, "Papel deve ser leitura, secretaria ou direcao")
+        raise ErroCliente(400, "Papel deve ser " + ", ".join(PERMISSOES))
     senha = senha_temporaria()
     try:
         con.execute(
@@ -659,7 +723,7 @@ def alterar_usuario(con, autor, login, corpo, ip=None):
     mudancas = {}
     if "papel" in corpo:
         if corpo["papel"] not in PERMISSOES:
-            raise ErroCliente(400, "Papel deve ser leitura, secretaria ou direcao")
+            raise ErroCliente(400, "Papel deve ser " + ", ".join(PERMISSOES))
         if proprio and corpo["papel"] != u[0]:
             raise ErroCliente(400, "Você não pode mudar o seu próprio papel")
         mudancas["papel"] = corpo["papel"]
@@ -699,6 +763,19 @@ def ler_auditoria(con, limite=300):
 # ---------------------------------------------------------------------------
 # HTTP
 # ---------------------------------------------------------------------------
+PAGINA_SEM_ACESSO = """<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sem acesso — CEDOM</title>
+<style>body{font-family:system-ui,sans-serif;background:#fafaf9;color:#1c1917;display:flex;align-items:center;
+justify-content:center;min-height:100vh;margin:0;padding:16px}main{background:#fff;border:1px solid #e7e5e4;
+border-radius:12px;padding:26px;max-width:420px}h1{font-size:17px;margin:0 0 8px}p{font-size:13.5px;color:#57534e;
+line-height:1.5;margin:0 0 16px}a{color:#15803d;font-weight:600}</style></head>
+<body><main><h1>Seu perfil não tem acesso a esta página</h1>
+<p>Ela é usada pela secretaria ou pela direção. Se você precisa dela, peça à direção para ajustar o seu perfil.</p>
+<a href="/index.html" target="_top">Voltar ao portal</a></main></body></html>
+"""
+
+
 def criar_handler(caminho_bd, segredo):
     class Handler(BaseHTTPRequestHandler):
         server_version = "cedom"
@@ -765,6 +842,8 @@ def criar_handler(caminho_bd, segredo):
             """Usado pelo forward_auth do Caddy antes de entregar qualquer página ou arquivo."""
             u = sessao(con, self._token())
             if u and not u["trocar_senha"]:
+                if not pagina_permitida(u["papel"], self.headers.get("X-Forwarded-Uri") or "/"):
+                    return self._sem_acesso()
                 self.send_response(204)
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
@@ -782,6 +861,11 @@ def criar_handler(caminho_bd, segredo):
                 self.end_headers()
                 return
             self._json(401, {"erro": "Faça login"})
+
+        def _sem_acesso(self):
+            if "text/html" in (self.headers.get("Accept") or ""):
+                return self._responder(403, PAGINA_SEM_ACESSO, "text/html; charset=utf-8")
+            return self._json(403, {"erro": "Seu perfil não tem acesso a esta página"})
 
         def _exigir(self, u, permissao=None):
             if not u:
@@ -845,7 +929,8 @@ def criar_handler(caminho_bd, segredo):
                     if not u:
                         raise ErroCliente(401, "Sem sessão")
                     return self._json(200, {k: v for k, v in u.items() if not k.startswith("_")}
-                                      | {"permissoes": sorted(PERMISSOES[u["papel"]])})
+                                      | {"permissoes": sorted(PERMISSOES[u["papel"]]),
+                                         "paginas": list(PAGINAS_POR_PAPEL.get(u["papel"]) or []) or None})
                 if metodo == "POST" and caminho == "/api/auth/senha":
                     if not u:
                         raise ErroCliente(401, "Sessão expirada. Faça login de novo.")
@@ -857,9 +942,13 @@ def criar_handler(caminho_bd, segredo):
 
                 if metodo == "GET" and caminho == CAMINHO_BD_JS:
                     self._exigir(u)
+                    if not pagina_permitida(u["papel"], caminho):
+                        return self._sem_acesso()
                     return self._responder(200, gerar_bd_js(con), "text/javascript; charset=utf-8")
                 if metodo == "GET" and caminho == CAMINHO_CONGREGADO_JS:
                     self._exigir(u)
+                    if not pagina_permitida(u["papel"], caminho):
+                        return self._sem_acesso()
                     return self._responder(200, gerar_congregado_js(con), "text/javascript; charset=utf-8")
                 if metodo == "GET" and caminho == "/api/saude":
                     # só para quem está logado: sem sessão não revela nem que a API existe nem quantos alunos há
@@ -923,7 +1012,8 @@ def criar_handler(caminho_bd, segredo):
                 if caminho == "/api/dashboard/divergencias":
                     return self._json(200, avaliacoes.listar_divergencias(con, ano) if ano else {"divergencias": [], "resumo": {}})
                 raise ErroCliente(404, "não encontrado")
-            self._exigir(u, "editar")
+            m = re.fullmatch(r"/api/dashboard/vinculos/(\d{1,12})", caminho)
+            self._exigir(u, "editar" if m else "pedagogico")
             if metodo == "DELETE":
                 m = re.fullmatch(r"/api/dashboard/pauta/(\d{1,12})", caminho)
                 if not m:
@@ -941,7 +1031,6 @@ def criar_handler(caminho_bd, segredo):
                 return self._json(200, avaliacoes.migrar_pauta(con, corpo.get("pauta"), u["login"], ip))
             if metodo == "PUT" and caminho == "/api/dashboard/anotacoes":
                 return self._json(200, {"versao": avaliacoes.salvar_anotacao(con, corpo, u["login"], ip)})
-            m = re.fullmatch(r"/api/dashboard/vinculos/(\d{1,12})", caminho)
             if metodo == "PUT" and m:
                 aluno_id = corpo.get("aluno_id")
                 if aluno_id is not None and not re.fullmatch(r"[\w-]{1,40}", str(aluno_id)):

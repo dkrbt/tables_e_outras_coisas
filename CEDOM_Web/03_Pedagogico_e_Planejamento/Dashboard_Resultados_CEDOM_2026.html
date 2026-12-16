@@ -1224,12 +1224,19 @@
             return !!(dashboardMeta && dashboardMeta.nominal !== false);
         }
 
+        // Pauta do conselho e anotações: coordenação, secretaria e direção
         function podeEditar() {
             if (!isNominal()) return false;
             if (typeof window.cedomPode === 'function') {
-                return window.cedomPode('editar');
+                return window.cedomPode('pedagogico');
             }
             return true;
+        }
+
+        // Conferência SIGE × CEDOM mexe no vínculo com o cadastro: só secretaria e direção
+        function podeVincular() {
+            if (!isNominal()) return false;
+            return typeof window.cedomPode === 'function' ? window.cedomPode('editar') : true;
         }
 
         async function lerErroApi(res, fallback) {
@@ -1409,7 +1416,7 @@
             if (navNotes) navNotes.style.display = nominal ? '' : 'none';
             if (floatNotes) floatNotes.style.display = nominal ? 'flex' : 'none';
             if (!nominal && navPauta) navPauta.style.display = 'none';
-            if (btnDiv) btnDiv.style.display = (nominal && editar) ? '' : 'none';
+            if (btnDiv) btnDiv.style.display = podeVincular() ? '' : 'none';
 
             if (!nominal) {
                 document.getElementById('tableRiscoContainer').style.display = 'none';
@@ -3373,7 +3380,7 @@
         let divergenciasCache = null;
 
         function abrirDivergencias() {
-            if (!isNominal() || !podeEditar()) return;
+            if (!podeVincular()) return;
             document.getElementById('divergenciasModal').style.display = 'flex';
             carregarDivergencias();
         }

@@ -88,7 +88,7 @@
 
     /* Início */
     .home { position: absolute; inset: 0; overflow-y: auto; padding: 32px; }
-    .home[hidden], iframe[hidden] { display: none; }
+    [hidden] { display: none !important; }
     .home-inner { max-width: 760px; }
     .home h3 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
     .home > .home-inner > p { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
@@ -198,7 +198,7 @@
             <div class="box-line"><svg class="icon sm"><use href="#i-wifi"/></svg> IP seguro (LAN) <code id="lblUrlIp">https://10.0.0.194:8443</code></div>
           </div>
 
-          <div class="box" style="margin-top: 14px;">
+          <div class="box" id="boxSync" style="margin-top: 14px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <strong style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text);">
                 <svg class="icon sm" style="color:var(--accent)"><use href="#i-database"/></svg>
@@ -376,10 +376,21 @@
     // Quem está logado (o portal tem menu próprio, sem a barra global)
     if (window.CedomSessao) window.CedomSessao.then(eu => {
       if (!eu) return;
-      const papeis = { leitura: 'Leitura', secretaria: 'Secretaria', direcao: 'Direção' };
+      const papeis = window.CEDOM_NOMES_PAPEL || {};
       document.getElementById('lblSessao').textContent = eu.nome + ' · ' + (papeis[eu.papel] || eu.papel);
       document.getElementById('linksSessao').hidden = false;
       document.getElementById('lnkAdmin').hidden = !window.cedomPode('administrar');
+      // Menu só com as páginas que o perfil abre; o capturador de rede é ferramenta da secretaria
+      nav.querySelectorAll('a[data-p]').forEach(a => {
+        if (a.dataset.p && !window.cedomPodeAbrir(a.dataset.p)) a.remove();
+      });
+      nav.querySelectorAll('.nav-group').forEach(g => {
+        const prox = g.nextElementSibling;
+        if (!prox || prox.classList.contains('nav-group')) g.remove();
+      });
+      document.getElementById('boxSync').hidden = !window.cedomPode('editar');
+      const inicial = decodeURI(location.hash.slice(1));
+      if (inicial && !window.cedomPodeAbrir(inicial)) abrir('');
     });
     if (window.CedomSync && window.CedomSync.ultimoEstado) {
       atualizarPainelSync(window.CedomSync.ultimoEstado);

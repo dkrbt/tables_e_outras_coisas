@@ -345,8 +345,128 @@ class TestSecretaria(Base):
     def test_eu(self):
         st, t = self.pedir("GET", "/api/auth/eu")
         eu = json.loads(t)
-        self.assertEqual((eu["papel"], eu["permissoes"]), ("secretaria", ["editar", "ver_notas"]))
+        self.assertEqual((eu["papel"], eu["permissoes"]), ("secretaria", ["editar", "pedagogico", "ver_notas"]))
+        self.assertIsNone(eu["paginas"])
         self.assertNotIn("_token_hash", eu)
+
+    def test_abre_qualquer_pagina(self):
+        for uri in ("/7_Dados_Equipamentos/1_ChromeBooks/Painel_Chromebooks_CEDOM.html", "/08_Administracao/x.html"):
+            st, _ = self.pedir("GET", "/api/auth/verificar", cabecalhos={"X-Forwarded-Uri": uri, "Accept": "text/html"})
+            self.assertEqual(st, 204, uri)
+
+
+class TestCoordenacao(Base):
+    """Coordenação pedagógica: vê notas e cuida da pauta do conselho, mas não mexe nos cadastros da secretaria."""
+    papel = "coordenacao"
+    BD = "/02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/"
+
+    def verificar(self, uri, accept="text/html"):
+        return self.pedir("GET", "/api/auth/verificar", cabecalhos={"X-Forwarded-Uri": uri, "Accept": accept})
+
+    def test_eu(self):
+        eu = json.loads(self.pedir("GET", "/api/auth/eu")[1])
+        self.assertEqual((eu["papel"], eu["permissoes"]), ("coordenacao", ["pedagogico", "ver_notas"]))
+        self.assertIn("03_Pedagogico_e_Planejamento/", eu["paginas"])
+
+    def test_paginas_pedagogicas_abrem(self):
+        for uri in ("/", "/index.html", "/index.html?x=1#y", "/nav_cedom.js", "/info-rede.json", "/vendor/chart.umd.min.js",
+                    "/06_LOGO%20CEDOM/sem%20fundo.png", "/dados_congregados_cedom.js",
+                    "/03_Pedagogico_e_Planejamento/Dashboard_Resultados_CEDOM_2026.html",
+                    "/03_Pedagogico_e_Planejamento/Painel_Eletivas_CEDOM_2026.html",
+                    "/03_Pedagogico_e_Planejamento/02_Conselho_de_Classe_e_Atas/Relatorio_Aprovados_Reprovados_2027_CEDOM.html",
+                    "/01_AEE_Educacao_Especial/02_Horarios_e_Modulacao/Relatorio_Proposta_Horario_AEE_2026.html",
+                    "/04_Modelos_e_Templates_HTML/1_Templates_HTML/Template_Timbrado_CEDOM.html",
+                    self.BD + "Sistema_BD_CEDOM_2026.html", self.BD + "Gerador_Diario_Escolar_CEDOM_2026.html",
+                    self.BD + "Gerador_Folha_Assinatura_Provas_CEDOM_2026.html", self.BD + "dados_bd_cedom.js"):
+            self.assertEqual(self.verificar(uri)[0], 204, uri)
+
+    def test_paginas_da_secretaria_bloqueadas(self):
+        for uri in ("/7_Dados_Equipamentos/1_ChromeBooks/Painel_Chromebooks_CEDOM.html",
+                    "/7_Dados_Equipamentos/2_Invent%C3%A1rio/FICHA_DE_APURACAO_DE_INVENTARIO_2026.html",
+                    self.BD + "Gerador_Folha_Ponto_CEDOM_2026.html", self.BD + "Controle_Dispensa_TRE_CEDOM_2026.html",
+                    "/02_Secretaria_e_Matriculas/01_Renovacao_Matricula/Renovacao_Turmas_2026.html",
+                    "/04_Modelos_e_Templates_HTML/3_Modelo_Card%C3%A1pio/Placar_Cardapio_CEDOM.html",
+                    "/08_Administracao/Usuarios_e_Historico_CEDOM.html",
+                    "/03_Pedagogico_e_Planejamento/../08_Administracao/Usuarios_e_Historico_CEDOM.html",
+                    "/03_Pedagogico_e_Planejamento/%2e%2e/08_Administracao/Usuarios_e_Historico_CEDOM.html",
+                    "/index.html.bak", "/03_Pedagogico_e_Planejamento"):
+            st, t = self.verificar(uri)
+            self.assertEqual(st, 403, uri)
+            self.assertIn("text/html", self.ultima.getheader("Content-Type"))
+            self.assertIn("não tem acesso", t)
+            st, t = self.verificar(uri, accept="*/*")
+            self.assertEqual((st, json.loads(t)["erro"]), (403, "Seu perfil não tem acesso a esta página"), uri)
+
+    def test_bd_js_liberado(self):
+        self.assertEqual(self.pedir("GET", srv.CAMINHO_BD_JS)[0], 200)
+
+    def test_nao_edita_cadastros_nem_administra(self):
+        self.assertEqual(self.pedir("PUT", "/api/alunos/1", {"campos": {"nome": "X"}})[0], 403)
+        self.assertEqual(self.pedir("POST", "/api/dados-congregados", {"modo": "save", "tre_registros": []})[0], 403)
+        est = self.sync({"modo": "merge", "tre_registros": [{"id": "77", "nome": "X", "dias": []}]})
+        self.assertNotIn("77", [r["id"] for r in est["tre_registros"]])
+        for metodo, caminho in (("GET", "/api/usuarios"), ("GET", "/api/auditoria")):
+            self.assertEqual(self.pedir(metodo, caminho)[0], 403)
+
+
+class TestCoordenacaoNoDashboard(Base):
+    papel = "coordenacao"
+
+    def setUp(self):
+        super().setUp()
+        import test_avaliacoes as ta
+        con = srv.conectar(self.bd)
+        srv.avaliacoes.importar_dados(con, ta.dados_dashboard(), 2026, "teste.html")
+        con.close()
+
+    def test_ve_notas_e_cuida_da_pauta(self):
+        st, t = self.pedir("GET", "/api/dashboard/dados")
+        self.assertEqual(st, 200, t)
+        self.assertTrue(json.loads(t)["meta"]["nominal"])
+        reg = {"data": "2026-12-01", "periodo": "4º Bimestre", "situacoes": [], "encaminhamento": "", "obs": "ok"}
+        st, t = self.pedir("POST", "/api/dashboard/pauta", {"turma": "6A", "nome": "Ana Souza", "registro": reg})
+        self.assertEqual(st, 201, t)
+        rid = json.loads(t)["registro"]["id"]
+        self.assertEqual(self.pedir("DELETE", f"/api/dashboard/pauta/{rid}")[0], 200)
+        st, _ = self.pedir("PUT", "/api/dashboard/anotacoes", {"chave": "B3:6A", "texto": "plano", "versao": None})
+        self.assertEqual(st, 200)
+        self.assertEqual(self.pedir("GET", "/api/dashboard/divergencias")[0], 200)
+
+    def test_vinculo_de_cadastro_e_da_secretaria(self):
+        self.assertEqual(self.pedir("PUT", "/api/dashboard/vinculos/1", {"aluno_id": "2"})[0], 403)
+
+
+class TestMigracaoPapeis(unittest.TestCase):
+    def test_banco_antigo_aceita_coordenacao_sem_perder_usuarios_nem_sessoes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bd = os.path.join(tmp, "cedom.db")
+            con = srv.conectar(bd)
+            con.executescript("""
+                CREATE TABLE usuarios (
+                    login TEXT PRIMARY KEY, nome TEXT NOT NULL,
+                    papel TEXT NOT NULL CHECK (papel IN ('leitura', 'secretaria', 'direcao')),
+                    senha_hash TEXT NOT NULL, trocar_senha INTEGER NOT NULL DEFAULT 1,
+                    ativo INTEGER NOT NULL DEFAULT 1, falhas INTEGER NOT NULL DEFAULT 0,
+                    bloqueado_ate REAL NOT NULL DEFAULT 0, criado_em TEXT NOT NULL);
+                CREATE TABLE sessoes (
+                    token_hash TEXT PRIMARY KEY,
+                    login TEXT NOT NULL REFERENCES usuarios(login) ON DELETE CASCADE,
+                    criada_em REAL NOT NULL, ultimo_uso REAL NOT NULL);
+                INSERT INTO usuarios VALUES ('ana', 'Ana', 'leitura', 'h', 0, 1, 0, 0, '2026-12-01');
+                INSERT INTO sessoes VALUES ('t1', 'ana', 1, 1);
+            """)
+            srv.criar_tabelas_auth(con)
+            srv.criar_tabelas_auth(con)  # rodar de novo não refaz nada
+            con.execute("UPDATE usuarios SET papel = 'coordenacao' WHERE login = 'ana'")
+            self.assertEqual(con.execute("SELECT login, nome, papel, senha_hash FROM usuarios").fetchall(),
+                             [("ana", "Ana", "coordenacao", "h")])
+            self.assertEqual(con.execute("SELECT token_hash FROM sessoes").fetchall(), [("t1",)])
+            self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+            con.execute("DELETE FROM usuarios WHERE login = 'ana'")
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM sessoes").fetchone()[0], 0)
+            with self.assertRaises(Exception):
+                con.execute("INSERT INTO usuarios (login, nome, papel, senha_hash, criado_em) VALUES ('b', 'B', 'outro', 'h', 'x')")
+            con.close()
 
 
 class TestDirecao(Base):
@@ -376,6 +496,12 @@ class TestDirecao(Base):
         self.assertEqual(st, 400)
         st, _ = self.pedir("PUT", "/api/usuarios/usuario", {"papel": "leitura"})
         self.assertEqual(st, 400)
+
+    def test_cria_coordenacao(self):
+        st, t = self.pedir("POST", "/api/usuarios", {"login": "coord", "nome": "Coord", "papel": "coordenacao"})
+        self.assertEqual(st, 201, t)
+        st, t = self.pedir("PUT", "/api/usuarios/coord", {"papel": "leitura"})
+        self.assertEqual(st, 200, t)
 
     def test_papel_invalido(self):
         st, _ = self.pedir("POST", "/api/usuarios", {"login": "y", "nome": "Y", "papel": "admin"})

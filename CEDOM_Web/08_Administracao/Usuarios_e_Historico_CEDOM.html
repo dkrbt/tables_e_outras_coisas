@@ -84,6 +84,7 @@
         <label>Papel
           <select id="novoPapel">
             <option value="leitura">Leitura</option>
+            <option value="coordenacao">Coordenação</option>
             <option value="secretaria">Secretaria</option>
             <option value="direcao">Direção</option>
           </select>
@@ -107,7 +108,7 @@
 
   <script>
     // Todo texto vindo do banco entra por textContent (nunca innerHTML).
-    const PAPEIS = { leitura: "Leitura", secretaria: "Secretaria", direcao: "Direção" };
+    const PAPEIS = { leitura: "Leitura", coordenacao: "Coordenação", secretaria: "Secretaria", direcao: "Direção" };
     const ACOES = {
       login: "Entrou", login_falhou: "Errou a senha", trocar_senha: "Trocou a senha",
       criar_usuario: "Criou usuário", alterar_usuario: "Alterou usuário",
