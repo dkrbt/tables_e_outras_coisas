@@ -5,6 +5,7 @@
 !/CEDOM_API/
 !/CEDOM_Web/
 !/.github/
+!/README.md
 
 __pycache__/
 
