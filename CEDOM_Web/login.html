@@ -82,6 +82,15 @@
     .msg.erro { display: block; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
     .msg.ok { display: block; color: var(--accent); background: var(--accent-soft); border: 1px solid #bbf7d0; }
     .dica { font-size: 11.5px; color: var(--muted); }
+    /* Regras da nova senha, conferidas enquanto a pessoa digita */
+    .regras { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .regras li { font-size: 11.5px; color: var(--muted); padding-left: 18px; position: relative; }
+    .regras li::before { content: "○"; position: absolute; left: 2px; }
+    .regras li.ok { color: var(--accent); }
+    .regras li.ok::before { content: "✓"; font-weight: 700; }
+    .regras li.falha { color: #b91c1c; }
+    .regras li.falha::before { content: "✕"; font-weight: 700; }
+    input.invalido, input.invalido:focus { border-color: #dc2626; }
     [hidden] { display: none !important; }
 
     /* Celular: campos com 16px (sem zoom no iOS) e alvos de toque de 44px */
@@ -123,15 +132,22 @@
         </div>
         <div>
           <label for="nova">Nova senha</label>
-          <input id="nova" type="password" autocomplete="new-password" minlength="10" required>
-          <div class="dica">Pelo menos 10 caracteres, sem o seu login.</div>
+          <input id="nova" type="password" autocomplete="new-password" minlength="10" maxlength="200" required aria-describedby="regrasNova">
+          <ul class="regras" id="regrasNova" aria-live="polite">
+            <li id="regraTamanho">Pelo menos 10 caracteres</li>
+            <li id="regraLogin">Sem o seu login</li>
+            <li id="regraDiferente">Diferente da senha atual</li>
+          </ul>
         </div>
         <div>
           <label for="confirma">Repita a nova senha</label>
-          <input id="confirma" type="password" autocomplete="new-password" minlength="10" required>
+          <input id="confirma" type="password" autocomplete="new-password" minlength="10" maxlength="200" required aria-describedby="regrasConfirma">
+          <ul class="regras" id="regrasConfirma" aria-live="polite">
+            <li id="regraIguais">As duas senhas são iguais</li>
+          </ul>
         </div>
         <div id="msgSenha" class="msg" role="alert"></div>
-        <button type="submit">Salvar senha e entrar</button>
+        <button type="submit" id="btnSenha" disabled>Salvar senha e entrar</button>
       </form>
     </section>
   </main>
@@ -190,6 +206,7 @@
         if (r.dados.trocar_senha) {
           abrirTrocaDeSenha(r.dados.login);
           document.getElementById("atual").value = document.getElementById("senha").value;
+          conferirSenhaNova();
           document.getElementById("nova").focus();
           return;
         }
@@ -201,11 +218,47 @@
       }
     });
 
+    // Mesmas regras do servidor (validar_nova_senha em servidor.py), mostradas enquanto digita
+    const SENHA_MIN = 10;
+
+    function marcar(id, estado) {
+      // estado: true = cumprida, false = quebrada, null = ainda não dá para dizer
+      document.getElementById(id).className = estado === null ? "" : (estado ? "ok" : "falha");
+    }
+
+    function conferirSenhaNova() {
+      const nova = document.getElementById("nova").value;
+      const confirma = document.getElementById("confirma").value;
+      const atual = document.getElementById("atual").value;
+      const login = document.getElementById("loginOculto").value.trim().toLowerCase();
+      const vazia = nova === "";
+
+      const tamanho = nova.length >= SENHA_MIN;
+      const semLogin = !login || !nova.toLowerCase().includes(login);
+      const diferente = nova !== atual;
+      const iguais = confirma !== "" && nova === confirma;
+
+      marcar("regraTamanho", vazia ? null : tamanho);
+      marcar("regraLogin", vazia ? null : semLogin);
+      marcar("regraDiferente", vazia || !atual ? null : diferente);
+      marcar("regraIguais", confirma === "" ? null : iguais);
+
+      document.getElementById("nova").classList.toggle("invalido", !vazia && !(tamanho && semLogin && diferente));
+      document.getElementById("confirma").classList.toggle("invalido", confirma !== "" && !iguais);
+
+      const valida = tamanho && semLogin && diferente && iguais;
+      document.getElementById("btnSenha").disabled = !valida;
+      return valida;
+    }
+
+    ["nova", "confirma", "atual"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", conferirSenhaNova));
+
     document.getElementById("formSenha").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const nova = document.getElementById("nova").value;
-      if (nova !== document.getElementById("confirma").value) {
-        mostrar("msgSenha", "As duas senhas novas não são iguais.", "erro");
+      if (!conferirSenhaNova()) {
+        mostrar("msgSenha", "Confira as regras da nova senha.", "erro");
         return;
       }
       const btn = ev.submitter;
@@ -225,7 +278,7 @@
       } catch (e) {
         mostrar("msgSenha", "Sem conexão com o servidor.", "erro");
       } finally {
-        btn.disabled = false;
+        conferirSenhaNova();
       }
     });
 
