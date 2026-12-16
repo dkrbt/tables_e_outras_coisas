@@ -391,6 +391,117 @@
       margin-top: 6px;
     }
 
+    /* Notas por turma: distribuição 1–5 em barra empilhada */
+    :root {
+      --n1: #dc2626; --n2: #f97316; --n3: #a8a29e; --n4: #4ade80; --n5: #15803d;
+    }
+    .legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .legenda span { display: inline-flex; align-items: center; gap: 5px; }
+    .legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .dist-list { display: flex; flex-direction: column; gap: 6px; }
+    .dist-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 230px) 64px minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px;
+    }
+    .dist-nome { font-weight: 600; font-size: 12.5px; line-height: 1.3; }
+    .dist-nome small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+    .media-chip {
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 3px 0;
+      border-radius: 7px;
+    }
+    .media-chip.m-alta { background: var(--accent-soft); color: var(--accent); }
+    .media-chip.m-media { background: var(--blue-soft); color: var(--blue); }
+    .media-chip.m-baixa { background: var(--amber-soft); color: var(--amber); }
+    .media-chip.m-critica { background: var(--red-soft); color: var(--red); }
+    .stack {
+      display: flex;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f5f5f4;
+    }
+    .stack div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .stack .s3, .stack .s4 { color: #1c1917; }
+    .s1 { background: var(--n1); } .s2 { background: var(--n2); } .s3 { background: var(--n3); }
+    .s4 { background: var(--n4); } .s5 { background: var(--n5); }
+    .dist-pos { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.3; }
+    .dist-pos b { color: var(--text); font-size: 13px; }
+    details.turma { border-top: 1px solid var(--line); }
+    details.turma:first-child { border-top: 0; }
+    details.turma > summary { list-style: none; cursor: pointer; border-radius: 7px; }
+    details.turma > summary::-webkit-details-marker { display: none; }
+    details.turma > summary:hover { background: #fafaf9; }
+    details.turma > summary .dist-nome::before {
+      content: "▸"; display: inline-block; width: 14px; color: var(--muted); transition: transform .15s;
+    }
+    details.turma[open] > summary .dist-nome::before { transform: rotate(90deg); }
+    .aval-box {
+      margin: 4px 4px 14px 18px;
+      padding: 12px 14px;
+      background: #fafaf9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .aval-resumo { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+    .aval-resumo .badge { background: var(--surface); border: 1px solid var(--line); color: #44403c; font-weight: 500; }
+    .aval-filtros { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+    .aval-filtros button {
+      font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .aval-filtros button.ativo { background: var(--text); color: #fff; border-color: var(--text); }
+    .aval-lista { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
+    .aval {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .nota-chip {
+      width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #fff;
+    }
+    .nota-chip.s3, .nota-chip.s4 { color: #1c1917; }
+    .aval-meta { font-size: 11.5px; color: var(--muted); }
+    .aval-texto { font-size: 12.5px; }
+    .aval-texto.vazio { color: var(--muted); font-style: italic; }
+    .cruz td, .cruz th { text-align: center; }
+    .cruz td:first-child, .cruz th:first-child { text-align: left; }
+    .cruz th { cursor: default; }
+    .cel { display: inline-block; min-width: 58px; padding: 3px 6px; border-radius: 6px; font-weight: 600; }
+    .cel small { display: block; font-weight: 400; font-size: 10.5px; opacity: .8; }
+    .cel.vazia { color: var(--line-strong); font-weight: 400; }
+    @media (max-width: 700px) {
+      .dist-row { grid-template-columns: minmax(0, 1fr) 56px; }
+      .dist-row .stack { grid-column: 1 / -1; }
+      .dist-row .dist-pos { grid-column: 1 / -1; text-align: left; }
+      .aval-box { margin-left: 0; }
+    }
+    @media print {
+      details.turma .aval-box { display: none; }
+    }
+
     .panel-section { display: none; }
     .panel-section.active { display: block; }
 
@@ -433,6 +544,7 @@
     <div class="toolbar no-print">
       <div class="tabs" id="tabNav">
         <button class="tab-btn active" data-tab="geral">Visão Geral & 2027</button>
+        <button class="tab-btn" data-tab="turmas">Notas por Turma & Avaliações</button>
         <button class="tab-btn" data-tab="eletivas">Comparativo por Eletiva</button>
         <button class="tab-btn" data-tab="modelo">Modelo Qualitativo (4 Arquétipos)</button>
         <button class="tab-btn" data-tab="respostas">Respostas Individuais</button>
@@ -511,6 +623,52 @@
           </div>
         </div>
         <div class="bar-list" id="chart2027"></div>
+      </div>
+    </section>
+
+    <!-- ABA: NOTAS POR TURMA & AVALIAÇÕES -->
+    <section class="panel-section" id="sec-turmas">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Notas recebidas por série</div>
+            <div class="card-sub">Quantos estudantes deram cada nota, de 1 (Não gostei) a 5 (Gostei muito)</div>
+          </div>
+          <div class="legenda" aria-hidden="true">
+            <span><i class="s1"></i>1 Não gostei</span><span><i class="s2"></i>2</span><span><i class="s3"></i>3</span>
+            <span><i class="s4"></i>4</span><span><i class="s5"></i>5 Gostei muito</span>
+          </div>
+        </div>
+        <div class="dist-list" id="distSeries"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Notas e avaliações por turma de eletiva</div>
+            <div class="card-sub">Clique em uma turma para ler o que os estudantes escreveram sobre ela</div>
+          </div>
+          <select id="ordTurmas" aria-label="Ordenar turmas" class="no-print">
+            <option value="media">Maior média primeiro</option>
+            <option value="mediaAsc">Menor média primeiro</option>
+            <option value="n">Mais respostas primeiro</option>
+            <option value="nome">Ordem alfabética</option>
+          </select>
+        </div>
+        <div id="distEletivas"></div>
+        <div class="card-sub" style="margin-top:10px">Notas intermediárias (ex.: 4,5) entram na distribuição pela nota inteira mais próxima; as médias usam o valor exato.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Média de cada eletiva em cada série</div>
+            <div class="card-sub">Média (1–5) e número de respostas · células vazias: nenhuma resposta</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="cruz" id="tblCruz"><thead></thead><tbody></tbody></table>
+        </div>
       </div>
     </section>
 
@@ -785,8 +943,156 @@
       })).sort((a, b) => b.val - a.val);
       renderBars("chartQuali", qItems, total, "amber");
 
+      renderTurmas(rows);
       renderAuditoria(rows);
     }
+
+    // ---------- Notas por turma & avaliações ----------
+    const SERIES = ["6° ano", "7° ano", "8° ano", "9° ano"];
+    const turmasAbertas = new Set();
+    const filtroNotaTurma = {};
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function fmt(n, casas = 2) { return n.toFixed(casas).replace(".", ","); }
+    function notaInteira(n) { return Math.min(5, Math.max(1, Math.round(n))); }
+    function classeMedia(m) { return m >= 4.2 ? "m-alta" : m >= 3.8 ? "m-media" : m >= 3.3 ? "m-baixa" : "m-critica"; }
+    function temTexto(r) {
+      const t = normTxt(r.q6).trim();
+      return t.length > 1 && !/^(nada|nd|nenhuma|nao|n|sei la|nao sei)$/.test(t);
+    }
+
+    function resumoNotas(items) {
+      const cont = [0, 0, 0, 0, 0];
+      items.forEach(r => cont[notaInteira(r.n) - 1]++);
+      const n = items.length;
+      return {
+        n, cont,
+        media: n ? items.reduce((a, r) => a + r.n, 0) / n : 0,
+        pos: n ? (items.filter(r => r.n >= 4).length / n) * 100 : 0,
+        neg: n ? (items.filter(r => r.n <= 2).length / n) * 100 : 0
+      };
+    }
+
+    function barraEmpilhada(r) {
+      return `<div class="stack" role="img" aria-label="${r.cont.map((c, i) => `nota ${i + 1}: ${c}`).join(", ")}">` +
+        r.cont.map((c, i) => {
+          if (!c) return "";
+          const w = (c / r.n) * 100;
+          return `<div class="s${i + 1}" style="width:${w}%" title="Nota ${i + 1}: ${c} estudante(s) (${fmt(w, 0)}%)">${w >= 6 ? c : ""}</div>`;
+        }).join("") + `</div>`;
+    }
+
+    function linhaDist(nome, sub, r) {
+      return `<div class="dist-row">
+        <div class="dist-nome">${nome}<small>${sub}</small></div>
+        <div class="media-chip ${classeMedia(r.media)}" title="Média de 1 a 5">${r.n ? fmt(r.media) : "—"}</div>
+        ${barraEmpilhada(r)}
+        <div class="dist-pos" title="Notas 4–5 / notas 1–2"><b>${fmt(r.pos, 0)}%</b> notas 4–5<br>${fmt(r.neg, 0)}% notas 1–2</div>
+      </div>`;
+    }
+
+    function cartaoAvaliacao(r) {
+      const nt = notaInteira(r.n);
+      const texto = temTexto(r) ? `<div class="aval-texto">${esc(r.q6)}</div>`
+        : `<div class="aval-texto vazio">${r.q6 ? `“${esc(r.q6)}”` : "Sem sugestão escrita"}</div>`;
+      return `<div class="aval">
+        <div class="nota-chip s${nt}" title="Nota dada">${String(r.n).replace(".", ",")}</div>
+        <div>
+          <div class="aval-meta">${esc(r.s)} · participou: ${esc(r.p)}${r.er ? ` · escreveu a eletiva como “${esc(r.er)}”` : ""}</div>
+          ${texto}
+        </div>
+      </div>`;
+    }
+
+    function caixaAvaliacoes(nome, items) {
+      const f = filtroNotaTurma[nome] || "todas";
+      const motivKeys = ["As atividades práticas", "Aprender sobre diferentes temas", "A forma como professor conduziu", "Trabalhar em grupo"];
+      const motiv = motivKeys.map(k => [k, items.filter(r => r.m.includes(k)).length])
+        .filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])
+        .map(([k, c]) => `<span class="badge">${esc(k)}: ${c}</span>`).join("");
+      const part = (items.filter(r => r.pf).length / items.length) * 100;
+      const escolhidos = items.filter(r =>
+        f === "todas" ? true : f === "baixas" ? r.n <= 2 : f === "medias" ? r.n > 2 && r.n < 4 : r.n >= 4)
+        .slice().sort((a, b) => (temTexto(b) - temTexto(a)) || (a.n - b.n));
+      const comTexto = items.filter(temTexto).length;
+      const btn = (v, rot) => `<button type="button" data-turma="${esc(nome)}" data-filtro="${v}" class="${f === v ? "ativo" : ""}">${rot}</button>`;
+      return `<div class="aval-box">
+        <div class="aval-resumo"><span class="badge">Participação frequente: ${fmt(part, 0)}%</span>${motiv}</div>
+        <div class="aval-filtros">Mostrar:
+          ${btn("todas", `Todas (${items.length})`)}
+          ${btn("baixas", `Notas 1–2 (${items.filter(r => r.n <= 2).length})`)}
+          ${btn("medias", `Nota 3 (${items.filter(r => r.n > 2 && r.n < 4).length})`)}
+          ${btn("altas", `Notas 4–5 (${items.filter(r => r.n >= 4).length})`)}
+          <span>· ${comTexto} com sugestão escrita</span>
+        </div>
+        <div class="aval-lista">${escolhidos.map(cartaoAvaliacao).join("") || `<div class="aval-texto vazio">Nenhuma avaliação com essa nota.</div>`}</div>
+      </div>`;
+    }
+
+    function renderTurmas(rows) {
+      // Por série
+      document.getElementById("distSeries").innerHTML = SERIES.map(s => {
+        const r = resumoNotas(rows.filter(x => x.s.includes(s)));
+        return linhaDist(s, `${r.n} respostas`, r);
+      }).join("");
+
+      // Por turma de eletiva
+      const grupos = {};
+      rows.forEach(r => (grupos[r.e] = grupos[r.e] || []).push(r));
+      const ord = document.getElementById("ordTurmas").value;
+      const lista = Object.entries(grupos).map(([nome, items]) => ({ nome, items, r: resumoNotas(items) }));
+      lista.sort((a, b) =>
+        ord === "nome" ? a.nome.localeCompare(b.nome) :
+        ord === "n" ? b.r.n - a.r.n :
+        ord === "mediaAsc" ? a.r.media - b.r.media : b.r.media - a.r.media);
+      document.getElementById("distEletivas").innerHTML = lista.map(({ nome, items, r }) => {
+        const series = SERIES.filter(s => items.some(x => x.s.includes(s))).map(s => s.replace(" ano", "")).join(", ");
+        const aberta = turmasAbertas.has(nome);
+        return `<details class="turma" data-turma="${esc(nome)}"${aberta ? " open" : ""}>
+          <summary>${linhaDist(esc(nome), `${r.n} respostas · ${series || "—"}`, r)}</summary>
+          ${aberta ? caixaAvaliacoes(nome, items) : ""}
+        </details>`;
+      }).join("") || `<div class="card-sub">Nenhuma resposta com os filtros atuais.</div>`;
+
+      // Eletiva × série
+      document.querySelector("#tblCruz thead").innerHTML =
+        `<tr><th>Eletiva</th>${SERIES.map(s => `<th>${s}</th>`).join("")}<th>Geral</th></tr>`;
+      document.querySelector("#tblCruz tbody").innerHTML = lista.map(({ nome, items, r }) => {
+        const cel = (sub) => {
+          const x = resumoNotas(sub);
+          return x.n ? `<span class="cel media-chip ${classeMedia(x.media)}">${fmt(x.media)}<small>${x.n} resp.</small></span>`
+            : `<span class="cel vazia">—</span>`;
+        };
+        return `<tr><td><strong>${esc(nome)}</strong></td>${SERIES.map(s => `<td>${cel(items.filter(x => x.s.includes(s)))}</td>`).join("")}<td>${cel(items)}</td></tr>`;
+      }).join("");
+    }
+
+    document.getElementById("distEletivas").addEventListener("toggle", (ev) => {
+      const d = ev.target;
+      if (!d.matches || !d.matches("details.turma")) return;
+      const nome = d.dataset.turma;
+      if (d.open) {
+        turmasAbertas.add(nome);
+        if (!d.querySelector(".aval-box")) {
+          d.insertAdjacentHTML("beforeend", caixaAvaliacoes(nome, getFiltered().filter(r => r.e === nome)));
+        }
+      } else {
+        turmasAbertas.delete(nome);
+      }
+    }, true);
+
+    document.getElementById("distEletivas").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".aval-filtros button");
+      if (!b) return;
+      const nome = b.dataset.turma;
+      filtroNotaTurma[nome] = b.dataset.filtro;
+      const d = b.closest("details.turma");
+      d.querySelector(".aval-box").outerHTML = caixaAvaliacoes(nome, getFiltered().filter(r => r.e === nome));
+    });
+
+    document.getElementById("ordTurmas").addEventListener("change", () => renderTurmas(getFiltered()));
 
     function renderAuditoria(rows) {
       const q = normTxt(document.getElementById("inpBusca").value.trim());
@@ -796,12 +1102,12 @@
 
       document.getElementById("lblCountResp").textContent = `Exibindo ${filtered.length} de ${rows.length} registros`;
       document.getElementById("tbodyRespostas").innerHTML = filtered.slice(0, 200).map(r => `<tr>
-        <td style="white-space:nowrap">${r.s}</td>
-        <td>${r.er}</td>
-        <td><span class="badge ${ARQ_INFO[r.a].cls}">${r.e}</span></td>
+        <td style="white-space:nowrap">${esc(r.s)}</td>
+        <td>${esc(r.er)}</td>
+        <td><span class="badge ${ARQ_INFO[r.a].cls}">${esc(r.e)}</span></td>
         <td><strong>${r.n}</strong></td>
-        <td style="white-space:nowrap">${r.p}</td>
-        <td>${r.q6 || "—"}</td>
+        <td style="white-space:nowrap">${esc(r.p)}</td>
+        <td>${esc(r.q6) || "—"}</td>
       </tr>`).join("") + (filtered.length > 200 ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Mostrando os primeiros 200 resultados. Use a busca acima para refinar.</td></tr>` : "");
     }
 
