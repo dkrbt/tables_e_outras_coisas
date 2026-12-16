@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Testes da API
+        working-directory: CEDOM_API
+        run: python -m unittest discover -v -p 'test_*.py'
+
+  dados-pessoais:
+    # O repositório é público: barra CPFs reais e arquivos de dados.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nenhum CPF real
+        run: |
+          if git grep -nE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' -- ':!*.png' ':!*.jpg' ':!*.jpeg' | grep -v '000\.000\.000-00'; then
+            echo "::error::CPF encontrado no repositório"; exit 1
+          fi
+      - name: Nenhum arquivo de dados ou segredo
+        run: |
+          if git ls-files | grep -E '\.json$|(^|/)\.env$|(^|/)segredo$|\.caddy$|\.db$'; then
+            echo "::error::Arquivo de dados/segredo versionado"; exit 1
+          fi

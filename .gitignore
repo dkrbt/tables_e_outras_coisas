@@ -4,6 +4,7 @@
 !/.gitignore
 !/CEDOM_API/
 !/CEDOM_Web/
+!/.github/
 
 __pycache__/
 
