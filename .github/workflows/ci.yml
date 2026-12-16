@@ -12,8 +12,8 @@ jobs:
       matrix:
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Testes da API
@@ -24,7 +24,7 @@ jobs:
     # O repositório é público: barra CPFs reais e arquivos de dados.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Nenhum CPF real
         run: |
           if git grep -nE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' -- ':!*.png' ':!*.jpg' ':!*.jpeg' | grep -v '000\.000\.000-00'; then
