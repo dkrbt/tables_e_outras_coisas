@@ -129,6 +129,14 @@ def criar_tabelas(con):
             atualizado_em TEXT NOT NULL,
             PRIMARY KEY (ano, chave)
         );
+        -- Situação final (reprovado/transferido) por matrícula, cifrada com a chave do sistema
+        CREATE TABLE IF NOT EXISTS resultado_final (
+            ano INTEGER PRIMARY KEY,
+            dados TEXT NOT NULL,
+            versao INTEGER NOT NULL,
+            atualizado_por TEXT NOT NULL,
+            atualizado_em TEXT NOT NULL
+        );
     """)
 
 
@@ -628,3 +636,107 @@ def salvar_anotacao(con, corpo, usuario, ip, ano=None):
         con.execute("ROLLBACK")
         raise
     return nova
+
+
+
+# ---------------------------------------------------------------------------
+# Resultado final do ano seguinte (relatório do conselho de classe).
+# Guarda a situação das matrículas que NÃO estão aprovadas (reprovado ou
+# transferido), cifrada com a chave do sistema; quem não está no mapa consta
+# como aprovado. A auditoria registra só as contagens, para não deixar
+# matrícula em claro no banco.
+# ---------------------------------------------------------------------------
+SITUACOES_FINAIS = ("aprovado", "reprovado", "transferido")
+RESULTADO_MAX = 3000
+
+
+def _ano_resultado(ano):
+    if not isinstance(ano, int) or not 2000 <= ano <= 2100:
+        raise srv.ErroCliente(400, "ano inválido")
+    return ano
+
+
+def _matricula(valor):
+    if not isinstance(valor, str) or not re.fullmatch(r"[\w-]{1,40}", valor):
+        raise srv.ErroCliente(400, "matrícula inválida")
+    return valor
+
+
+def _situacao(valor):
+    if valor not in SITUACOES_FINAIS:
+        raise srv.ErroCliente(400, "situação deve ser aprovado, reprovado ou transferido")
+    return valor
+
+
+def _contagem(situacoes):
+    return {s: sum(1 for v in situacoes.values() if v == s) for s in ("reprovado", "transferido")}
+
+
+def _ler_resultado(con, ano, segredo):
+    linha = con.execute("SELECT dados, versao FROM resultado_final WHERE ano = ?", (ano,)).fetchone()
+    if not linha:
+        return {}, None
+    return json.loads(srv.decifrar(segredo, f"resultado_final:{ano}", linha[0])), linha[1]
+
+
+def _gravar_resultado(con, ano, situacoes, versao_atual, segredo, usuario):
+    nova = (versao_atual or 0) + 1
+    dados = srv.cifrar(segredo, f"resultado_final:{ano}", json.dumps(dict(sorted(situacoes.items())), ensure_ascii=False))
+    con.execute(
+        "INSERT INTO resultado_final (ano, dados, versao, atualizado_por, atualizado_em) VALUES (?,?,?,?,?)"
+        " ON CONFLICT (ano) DO UPDATE SET dados = excluded.dados, versao = excluded.versao,"
+        " atualizado_por = excluded.atualizado_por, atualizado_em = excluded.atualizado_em",
+        (ano, dados, nova, usuario, srv.agora()))
+    return nova
+
+
+def ler_resultado(con, ano, segredo):
+    situacoes, versao = _ler_resultado(con, _ano_resultado(ano), segredo)
+    return {"situacoes": situacoes, "versao": versao}
+
+
+def salvar_resultado(con, ano, corpo, segredo, usuario, ip):
+    """Substitui o mapa inteiro (restaurar, importar arquivo, primeira migração do navegador)."""
+    ano = _ano_resultado(ano)
+    mapa = corpo.get("situacoes")
+    if not isinstance(mapa, dict) or len(mapa) > RESULTADO_MAX:
+        raise srv.ErroCliente(400, "situações inválidas")
+    novo = {_matricula(m): _situacao(s) for m, s in mapa.items()}
+    novo = {m: s for m, s in novo.items() if s != "aprovado"}
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        antigo, atual = _ler_resultado(con, ano, segredo)
+        if atual != corpo.get("versao"):
+            raise srv.ErroCliente(409, "O resultado final foi alterado por outra pessoa. Recarregue antes de salvar.")
+        nova = _gravar_resultado(con, ano, novo, atual, segredo, usuario)
+        srv.auditar(con, usuario, ip, "resultado_substituir", str(ano), _contagem(antigo), _contagem(novo))
+        con.execute("COMMIT")
+    except BaseException:
+        con.execute("ROLLBACK")
+        raise
+    return {"situacoes": dict(sorted(novo.items())), "versao": nova}
+
+
+def marcar_situacao(con, ano, matricula, corpo, segredo, usuario, ip):
+    """Muda a situação de um aluno sem exigir versão: duas pessoas clicando em alunos diferentes não conflitam."""
+    ano = _ano_resultado(ano)
+    matricula = _matricula(matricula)
+    situacao = _situacao(corpo.get("situacao"))
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        antigo, atual = _ler_resultado(con, ano, segredo)
+        novo = dict(antigo)
+        if situacao == "aprovado":
+            novo.pop(matricula, None)
+        else:
+            novo[matricula] = situacao
+        if novo != antigo:
+            if len(novo) > RESULTADO_MAX:
+                raise srv.ErroCliente(400, "situações demais")
+            atual = _gravar_resultado(con, ano, novo, atual, segredo, usuario)
+            srv.auditar(con, usuario, ip, "resultado_marcar_" + situacao, str(ano), _contagem(antigo), _contagem(novo))
+        con.execute("COMMIT")
+    except BaseException:
+        con.execute("ROLLBACK")
+        raise
+    return {"situacoes": dict(sorted(novo.items())), "versao": atual}

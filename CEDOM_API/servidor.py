@@ -16,6 +16,7 @@ Uso:
   python3 servidor.py --dados DIR --recruzar [--ano 2026]
 """
 import argparse
+import base64
 import copy
 import datetime
 import hashlib
@@ -455,6 +456,57 @@ def laco_backup(caminho_bd, pasta_backup, destinatario):
         except Exception as e:  # o servidor continua mesmo se o backup falhar
             print(f"backup falhou: {e}", file=sys.stderr, flush=True)
         time.sleep(3600)
+
+
+# ---------------------------------------------------------------------------
+# Cifra de dados sensíveis guardados no banco, com a chave geral do sistema
+# (o mesmo segredo do Caddy). Só biblioteca padrão: HMAC-SHA256 em modo
+# contador gera o fluxo da cifra e outro HMAC autentica o resultado
+# (cifra-depois-autentica). O contexto entra nas duas chaves, então um valor
+# copiado para outro lugar do banco não decifra. Trocar o segredo torna
+# ilegível o que foi cifrado com o anterior.
+# ---------------------------------------------------------------------------
+VERSAO_CIFRA = "c1"
+
+
+def _chaves_cifra(segredo, contexto):
+    if not segredo:
+        raise ValueError("sem chave do sistema")
+    base = segredo.encode("utf-8")
+    return (hmac.new(base, f"cedom/cifra/{contexto}".encode(), hashlib.sha256).digest(),
+            hmac.new(base, f"cedom/autentica/{contexto}".encode(), hashlib.sha256).digest())
+
+
+def _fluxo(chave, nonce, tamanho):
+    blocos = (hmac.new(chave, nonce + i.to_bytes(8, "big"), hashlib.sha256).digest() for i in range((tamanho + 31) // 32))
+    return b"".join(blocos)[:tamanho]
+
+
+def cifrar(segredo, contexto, texto):
+    k_cifra, k_auth = _chaves_cifra(segredo, contexto)
+    nonce = secrets.token_bytes(16)
+    claro = texto.encode("utf-8")
+    cifrado = bytes(a ^ b for a, b in zip(claro, _fluxo(k_cifra, nonce, len(claro))))
+    etiqueta = hmac.new(k_auth, VERSAO_CIFRA.encode() + nonce + cifrado, hashlib.sha256).digest()
+    return VERSAO_CIFRA + ":" + base64.urlsafe_b64encode(nonce + cifrado + etiqueta).decode()
+
+
+def decifrar(segredo, contexto, guardado):
+    versao, _, corpo = (guardado or "").partition(":")
+    if versao != VERSAO_CIFRA:
+        raise ValueError("formato de cifra desconhecido")
+    try:
+        bruto = base64.urlsafe_b64decode(corpo.encode())
+    except ValueError:
+        raise ValueError("cifra corrompida")
+    if len(bruto) < 48:
+        raise ValueError("cifra corrompida")
+    nonce, cifrado, etiqueta = bruto[:16], bruto[16:-32], bruto[-32:]
+    k_cifra, k_auth = _chaves_cifra(segredo, contexto)
+    esperada = hmac.new(k_auth, VERSAO_CIFRA.encode() + nonce + cifrado, hashlib.sha256).digest()
+    if not hmac.compare_digest(etiqueta, esperada):
+        raise ValueError("cifra adulterada ou chave do sistema diferente")
+    return bytes(a ^ b for a, b in zip(cifrado, _fluxo(k_cifra, nonce, len(cifrado)))).decode("utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -967,6 +1019,22 @@ def criar_handler(caminho_bd, segredo):
                 # ----- resultados escolares (dashboard): notas por aluno só para quem tem ver_notas -----
                 if caminho.startswith("/api/dashboard/"):
                     return self._dashboard(con, metodo, caminho, u, ip)
+
+                # ----- resultado final: aprovado / reprovado / transferido (cifrado com o segredo do sistema) -----
+                m = re.fullmatch(r"/api/resultado-final/(\d{4})(?:/([\w-]{1,40}))?", caminho)
+                if m:
+                    ano, matricula = int(m.group(1)), m.group(2)
+                    if metodo == "GET" and not matricula:
+                        self._exigir(u, "ver_notas")
+                        return self._json(200, avaliacoes.ler_resultado(con, ano, segredo))
+                    if metodo == "PUT":
+                        self._exigir(u, "pedagogico")
+                        corpo = self._ler_json(LIMITE_SYNC if not matricula else LIMITE_EDICAO)
+                        if not isinstance(corpo, dict):
+                            raise ErroCliente(400, "Corpo inválido")
+                        if matricula:
+                            return self._json(200, avaliacoes.marcar_situacao(con, ano, matricula, corpo, segredo, u["login"], ip))
+                        return self._json(200, avaliacoes.salvar_resultado(con, ano, corpo, segredo, u["login"], ip))
 
                 # ----- direção -----
                 if metodo == "GET" and caminho == "/api/usuarios":

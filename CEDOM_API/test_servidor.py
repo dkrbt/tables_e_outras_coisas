@@ -706,3 +706,136 @@ class TestSaude(Base):
         self.assertNotIn("alunos", t)
         st, t = self.pedir("GET", "/api/saude")
         self.assertEqual((st, json.loads(t)["alunos"]), (200, 2))
+
+
+class TestCifra(unittest.TestCase):
+    def test_ida_e_volta(self):
+        guardado = srv.cifrar(SEGREDO, "resultado_final:2027", '["2312456504-7"]')
+        self.assertTrue(guardado.startswith("c1:"))
+        self.assertNotIn("2312456504", guardado)
+        self.assertEqual(srv.decifrar(SEGREDO, "resultado_final:2027", guardado), '["2312456504-7"]')
+        # mesma entrada, cifras diferentes (nonce aleatório)
+        self.assertNotEqual(guardado, srv.cifrar(SEGREDO, "resultado_final:2027", '["2312456504-7"]'))
+
+    def test_chave_contexto_ou_conteudo_errado_nao_abre(self):
+        guardado = srv.cifrar(SEGREDO, "resultado_final:2027", "texto longo " * 10)
+        with self.assertRaises(ValueError):
+            srv.decifrar("x" * 40, "resultado_final:2027", guardado)
+        with self.assertRaises(ValueError):
+            srv.decifrar(SEGREDO, "resultado_final:2028", guardado)
+        bruto = bytearray(srv.base64.urlsafe_b64decode(guardado[3:]))
+        bruto[20] ^= 1
+        with self.assertRaises(ValueError):
+            srv.decifrar(SEGREDO, "resultado_final:2027", "c1:" + srv.base64.urlsafe_b64encode(bytes(bruto)).decode())
+        for ruim in ("", "c1:", "c1:@@@", "c2:" + guardado[3:]):
+            with self.assertRaises(ValueError):
+                srv.decifrar(SEGREDO, "resultado_final:2027", ruim)
+        with self.assertRaises(ValueError):
+            srv.cifrar("", "resultado_final:2027", "x")
+
+
+
+URL_RES = "/api/resultado-final/2027"
+
+
+class TestResultadoFinal(Base):
+    papel = "coordenacao"
+
+    def resultado(self):
+        st, t = self.pedir("GET", URL_RES)
+        self.assertEqual(st, 200, t)
+        return json.loads(t)
+
+    def marcar(self, mat, situacao):
+        st, t = self.pedir("PUT", f"{URL_RES}/{mat}", {"situacao": situacao})
+        self.assertEqual(st, 200, t)
+        return json.loads(t)
+
+    def test_vazio_antes_do_primeiro_lancamento(self):
+        self.assertEqual(self.resultado(), {"situacoes": {}, "versao": None})
+
+    def test_substituir_e_conflito(self):
+        corpo = {"situacoes": {"2312456504-7": "reprovado", "1811397826-2": "transferido", "999-1": "aprovado"}, "versao": None}
+        st, t = self.pedir("PUT", URL_RES, corpo)
+        self.assertEqual(st, 200, t)
+        esperado = {"situacoes": {"1811397826-2": "transferido", "2312456504-7": "reprovado"}, "versao": 1}
+        self.assertEqual(json.loads(t), esperado)
+        self.assertEqual(self.resultado(), esperado)
+        # outra pessoa salvou antes (versão velha) -> 409 e nada muda
+        st, _ = self.pedir("PUT", URL_RES, {"situacoes": {}, "versao": None})
+        self.assertEqual(st, 409)
+        self.assertEqual(self.resultado()["versao"], 1)
+
+    def test_ciclo_aprovado_reprovado_transferido(self):
+        self.assertEqual(self.marcar("2312456504-7", "reprovado"), {"situacoes": {"2312456504-7": "reprovado"}, "versao": 1})
+        self.assertEqual(self.marcar("2312456504-7", "transferido"), {"situacoes": {"2312456504-7": "transferido"}, "versao": 2})
+        self.marcar("1811397826-2", "reprovado")
+        # repetir a mesma situação não cria versão nova
+        self.assertEqual(self.marcar("1811397826-2", "reprovado")["versao"], 3)
+        self.assertEqual(self.marcar("2312456504-7", "aprovado"), {"situacoes": {"1811397826-2": "reprovado"}, "versao": 4})
+        # aprovar quem já está aprovado não muda nada
+        self.assertEqual(self.marcar("555-5", "aprovado")["versao"], 4)
+        # cada ano é um resultado próprio
+        self.assertEqual(self.pedir("GET", "/api/resultado-final/2028")[1], json.dumps({"situacoes": {}, "versao": None}))
+
+    def test_banco_e_auditoria_sem_matricula_em_claro(self):
+        self.marcar("2312456504-7", "reprovado")
+        self.marcar("1811397826-2", "transferido")
+        self.pedir("PUT", URL_RES, {"situacoes": {"1811397826-2": "transferido"}, "versao": 2})
+        con = srv.conectar(self.bd)
+        dados = con.execute("SELECT dados, atualizado_por FROM resultado_final WHERE ano = 2027").fetchone()
+        eventos = con.execute("SELECT acao, alvo, antes, depois FROM auditoria WHERE acao LIKE 'resultado%' ORDER BY id").fetchall()
+        con.close()
+        self.assertTrue(dados[0].startswith("c1:"))
+        for texto in ("2312456504", "1811397826", "transferido", "reprovado"):
+            self.assertNotIn(texto, dados[0])
+        self.assertEqual(dados[1], "usuario")
+        self.assertEqual([e[0] for e in eventos], ["resultado_marcar_reprovado", "resultado_marcar_transferido", "resultado_substituir"])
+        self.assertEqual(json.loads(eventos[2][2]), {"reprovado": 1, "transferido": 1})
+        self.assertEqual(json.loads(eventos[2][3]), {"reprovado": 0, "transferido": 1})
+        self.assertNotIn("2312456504", json.dumps(eventos))
+
+    def test_outra_chave_do_sistema_nao_le(self):
+        self.marcar("2312456504-7", "reprovado")
+        outro = ThreadingHTTPServer(("127.0.0.1", 0), srv.criar_handler(self.bd, "o" * 40))
+        threading.Thread(target=outro.serve_forever, daemon=True).start()
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", outro.server_address[1], timeout=10)
+            c.request("GET", URL_RES, headers={"Host": HOST, "X-Cedom-Proxy": "o" * 40, "Cookie": f"{srv.COOKIE}={self.token}"})
+            r = c.getresponse()
+            texto = r.read().decode()
+            c.close()
+        finally:
+            outro.shutdown()
+            outro.server_close()
+        self.assertEqual(r.status, 500)
+        self.assertNotIn("2312456504", texto)
+
+    def test_validacoes_e_csrf(self):
+        casos = [
+            (URL_RES, {"situacoes": ["2312456504-7"], "versao": None}),
+            (URL_RES, {"situacoes": {"<script>": "reprovado"}, "versao": None}),
+            (URL_RES, {"situacoes": {"123": "remanejado"}, "versao": None}),
+            (URL_RES, {"situacoes": {str(i): "reprovado" for i in range(3001)}, "versao": None}),
+            ("/api/resultado-final/1999", {"situacoes": {}, "versao": None}),
+            (f"{URL_RES}/2312456504-7", {"situacao": "REPROVADO"}),
+            (f"{URL_RES}/2312456504-7", {"reprovado": True}),
+        ]
+        for caminho, corpo in casos:
+            st, t = self.pedir("PUT", caminho, corpo)
+            self.assertIn(st, (400, 413), (caminho, t))
+        self.assertEqual(self.pedir("PUT", f"{URL_RES}/a.b", {"situacao": "reprovado"})[0], 404)
+        self.assertEqual(self.pedir("PUT", f"{URL_RES}/123", {"situacao": "reprovado"}, origem="https://outro.test")[0], 403)
+        self.assertEqual(self.pedir("DELETE", URL_RES)[0], 404)
+        self.assertEqual(self.resultado()["versao"], None)
+
+    def test_sem_sessao(self):
+        self.assertEqual(self.pedir("GET", URL_RES, token=None)[0], 401)
+
+
+class TestResultadoFinalLeitura(Base):
+    papel = "leitura"
+
+    def test_nem_le_nem_grava(self):
+        self.assertEqual(self.pedir("GET", URL_RES)[0], 403)
+        self.assertEqual(self.pedir("PUT", f"{URL_RES}/123", {"situacao": "reprovado"})[0], 403)
