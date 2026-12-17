@@ -279,6 +279,8 @@ def cruzar(con, ano, usuario="sistema", ip=None):
             vinculados.add(novo_id)
             sige = (ultima.get(sid) or (None, None))[1]
             cedom = escolhido.get("situacao") or "Ativo"
+            if turma == normalizar_turma(escolhido.get("remanejado_de")) != normalizar_turma(escolhido.get("turma")):
+                cedom = "Remanejado"  # na turma de origem o SIGE mostra quem saiu como remanejado
             if sige and situacao_comparavel(sige) != situacao_comparavel(cedom):
                 divergir("SITUACAO_DIVERGENTE", "alta" if "Transferido" in (sige, cedom) else "media",
                          ident, escolhido, sige=sige, cedom=cedom)

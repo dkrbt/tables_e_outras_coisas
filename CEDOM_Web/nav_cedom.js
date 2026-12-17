@@ -812,6 +812,17 @@
     return mesclado;
   }
 
+  // Lista de uma turma como o SIGE mostra: quem está nela e, no fim, quem foi remanejado
+  // dela para outra turma (linha REMANEJADO). O cadastro tem um registro por aluno, na turma
+  // atual, com a turma de origem em remanejado_de; diários e relatórios só herdam isso.
+  window.cedomAlunosDaTurma = function (alunos, turma) {
+    const todos = Array.isArray(alunos) ? alunos : [];
+    const saiu = todos
+      .filter(a => a.remanejado_de === turma && a.turma !== turma)
+      .map(a => Object.assign({}, a, { turma, situacao: "Remanejado", remanejado_para: a.turma }));
+    return todos.filter(a => a.turma === turma).concat(saiu);
+  };
+
   window.CedomSync = {
     ultimoEstado: null,
     sincronizarAgora: async function () {

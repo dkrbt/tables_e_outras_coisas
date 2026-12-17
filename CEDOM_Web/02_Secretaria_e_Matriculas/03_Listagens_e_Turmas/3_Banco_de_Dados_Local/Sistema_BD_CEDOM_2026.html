@@ -1035,10 +1035,16 @@
       return `<a class="tel-link" href="https://wa.me/${numBr}" target="_blank" title="Abrir no WhatsApp"><svg class="icon" style="width:13px;height:13px"><use href="#i-phone"/></svg> ${tel}</a>`;
     }
 
+    // Remanejado = saiu de uma turma para outra; o registro fica na turma nova, com a origem em
+    // remanejado_de ("Remanejado" na situação é o formato antigo, de antes da importação do SIGE)
+    function remanejado(a) {
+      return a.situacao === "Remanejado" || (a.situacao !== "Transferido" && !!a.remanejado_de);
+    }
+
     function inicializarPainel() {
       const ativos = dados.filter(a => a.situacao === "Ativo");
       const transf = dados.filter(a => a.situacao === "Transferido");
-      const reman = dados.filter(a => a.situacao === "Remanejado");
+      const reman = dados.filter(remanejado);
       const aee = dados.filter(a => a.atendimento_aee);
       const matAtivos = ativos.filter(a => a.turno === "Matutino").length;
       const vespAtivos = ativos.filter(a => a.turno === "Vespertino").length;
@@ -1113,7 +1119,7 @@
         if (turno && a.turno !== turno) return false;
         if (serie && a.serie !== serie) return false;
         if (turma && a.turma !== turma) return false;
-        if (situacao && a.situacao !== situacao) return false;
+        if (situacao === "Remanejado" ? !remanejado(a) : situacao && a.situacao !== situacao) return false;
 
         if (aeeFiltro === "SIM" && !a.atendimento_aee) return false;
         if (aeeFiltro && aeeFiltro !== "SIM" && a.turma_aee !== aeeFiltro) return false;
@@ -1143,6 +1149,9 @@
             : a.situacao === "Transferido"
             ? `<span class="badge badge-transf">Transferido</span>`
             : `<span class="badge badge-reman">${a.situacao}</span>`;
+        const badgeOrigem = a.remanejado_de && a.remanejado_de !== a.turma
+          ? ` <span class="badge badge-reman" title="Remanejado da turma ${a.remanejado_de}">rem. de ${a.remanejado_de}</span>`
+          : "";
 
         const badgeTurno =
           a.turno === "Matutino"
@@ -1160,7 +1169,7 @@
             <td>${badgeTurno}</td>
             <td style="font-family: monospace; font-weight: 600;">${a.matricula || "—"}</td>
             <td><a class="link-ficha" onclick="abrirFicha(${a.id})">${a.nome}</a></td>
-            <td>${badgeSit}</td>
+            <td>${badgeSit}${badgeOrigem}</td>
             <td>${badgeAee}</td>
             <td style="white-space: nowrap;">${a.cpf || "—"}</td>
             <td>${a.data_nascimento || "—"}</td>
@@ -1181,7 +1190,7 @@
       let html = "";
 
       turmasUnicas.forEach(t => {
-        const lista = dados.filter(a => a.turma === t);
+        const lista = cedomAlunosDaTurma(dados, t);
         const primeiro = lista[0] || {};
         const ativos = lista.filter(a => a.situacao === "Ativo").length;
         const transf = lista.filter(a => a.situacao === "Transferido").length;
@@ -1618,6 +1627,7 @@
       { k: "serie", rotulo: "Série", lista: true },
       { k: "turma", rotulo: "Turma", lista: true },
       { k: "turno", rotulo: "Turno", lista: true },
+      { k: "remanejado_de", rotulo: "Remanejado de (turma de origem)", lista: "turma" },
       { k: "data_renovacao", rotulo: "Data de renovação / TA" },
       { k: "cpf", rotulo: "CPF (000.000.000-00)" },
       { k: "data_nascimento", rotulo: "Data de nascimento" },
@@ -1688,7 +1698,7 @@
           if (c.lista) {
             const dl = document.createElement("datalist");
             dl.id = "lista_" + c.k;
-            valoresExistentes(c.k).forEach(v => dl.appendChild(new Option(String(v))));
+            valoresExistentes(c.lista === true ? c.k : c.lista).forEach(v => dl.appendChild(new Option(String(v))));
             item.appendChild(dl);
             campo.setAttribute("list", dl.id);
           }

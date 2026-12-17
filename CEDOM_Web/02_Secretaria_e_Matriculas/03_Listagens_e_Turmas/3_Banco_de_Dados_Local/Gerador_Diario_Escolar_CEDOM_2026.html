@@ -782,7 +782,7 @@
 
       if (escopo.startsWith("REG:")) {
         const t = escopo.replace("REG:", "");
-        const lista = todosAlunos.filter(a => a.turma === t);
+        const lista = cedomAlunosDaTurma(todosAlunos, t);
         const turno = (lista[0] && lista[0].turno) || "";
         htmlFinal += criarPaginaDiario(t, turno, lista, config);
       } else if (escopo.startsWith("AEE:")) {
@@ -797,7 +797,7 @@
           return primeiro && primeiro.turno.toUpperCase() === escopo;
         });
         turmasAlvo.forEach(t => {
-          const lista = todosAlunos.filter(a => a.turma === t);
+          const lista = cedomAlunosDaTurma(todosAlunos, t);
           const turno = (lista[0] && lista[0].turno) || "";
           htmlFinal += criarPaginaDiario(t, turno, lista, config);
         });

@@ -14,6 +14,7 @@ Uso:
   python3 servidor.py --dados DIR --resetar-senha LOGIN
   python3 servidor.py --dados DIR --importar-dashboard dashboard.html [--ano 2026] [--forcar]
   python3 servidor.py --dados DIR --recruzar [--ano 2026]
+  python3 servidor.py --dados DIR --importar-contatos PDF_OU_PASTA_OU_JSON [--aplicar]
 """
 import argparse
 import base64
@@ -36,6 +37,7 @@ from urllib.parse import quote, unquote, urlsplit
 # Rodando como script, o módulo se chama __main__; avaliacoes.py importa "servidor" e precisa do MESMO módulo
 sys.modules.setdefault("servidor", sys.modules[__name__])
 import avaliacoes  # noqa: E402
+import contatos  # noqa: E402
 
 CAMINHO_BD_JS = "/02_Secretaria_e_Matriculas/03_Listagens_e_Turmas/3_Banco_de_Dados_Local/dados_bd_cedom.js"
 CAMINHO_CONGREGADO_JS = "/dados_congregados_cedom.js"
@@ -55,6 +57,7 @@ CAMPOS_ALUNO = {
     "tel_responsavel": str, "tel_celular": str, "tel_residencial": str,
     "email": str, "data_renovacao": str, "ponto_id": str,
     "atendimento_aee": bool, "turma_aee": str, "turno_aee": str,
+    "remanejado_de": str,  # turma de origem de quem foi remanejado (a turma atual fica em "turma")
 }
 
 ESTADO_PADRAO = {
@@ -416,11 +419,16 @@ def criptografar(origem, destino, destinatario):
                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=300)
 
 
-def fazer_backup(caminho_bd, pasta_backup, destinatario):
+def fazer_backup(caminho_bd, pasta_backup, destinatario, rotulo=None):
+    """Sem rótulo: o backup do dia (um por dia, guarda os últimos 30). Com rótulo: cópia avulsa
+    antes de uma importação, que não entra no rodízio."""
     if not re.fullmatch(r"age1[0-9a-z]{58}", destinatario or ""):
         raise ValueError("chave pública do backup inválida")
     os.makedirs(pasta_backup, mode=0o700, exist_ok=True)
-    destino = os.path.join(pasta_backup, f"cedom-{datetime.date.today().isoformat()}.db.age")
+    nome = datetime.date.today().isoformat()
+    if rotulo:
+        nome += "-" + rotulo + datetime.datetime.now().strftime("-%H%M%S")
+    destino = os.path.join(pasta_backup, f"cedom-{nome}.db.age")
     if os.path.exists(destino):
         return None
     temp_claro = destino + ".claro.tmp"
@@ -1134,6 +1142,9 @@ def main(argv=None):
     ap.add_argument("--importar-dashboard", metavar="DASHBOARD_HTML",
                     help="importa notas/faltas do dashboard do SIGE e cruza com o cadastro")
     ap.add_argument("--recruzar", action="store_true", help="refaz o cruzamento SIGE × CEDOM sem reimportar")
+    ap.add_argument("--importar-contatos", nargs="+", metavar="PDF_OU_PASTA_OU_JSON",
+                    help="relatórios do SIGE (contato dos alunos / alunos da turma): mostra a prévia (grava só com --aplicar)")
+    ap.add_argument("--aplicar", action="store_true", help="com --importar-contatos: grava as alterações")
     ap.add_argument("--ano", type=int, default=2026)
     a = ap.parse_args(argv)
 
@@ -1166,6 +1177,26 @@ def main(argv=None):
             fazer_backup(caminho_bd, pasta_backup, destinatario)
         importar(con, a.importar, a.forcar)
         con.close()
+        return
+    if a.importar_contatos:
+        try:
+            linhas = contatos.ler_entrada(a.importar_contatos)
+            if not a.aplicar:
+                contatos.imprimir_previa(contatos.comparar(con, linhas))
+                print("\nNada foi gravado. Confira e rode de novo com --aplicar.")
+                return
+            if not destinatario:
+                sys.exit(f"Sem {caminho_pub}: a importação só é aplicada depois de um backup.")
+            print(f"backup: {fazer_backup(caminho_bd, pasta_backup, destinatario, 'antes-contatos')}")
+            previa = contatos.aplicar(con, linhas, "sistema", None, " ".join(os.path.basename(c) for c in a.importar_contatos))
+            contatos.imprimir_previa(previa)
+            ano = avaliacoes.ultimo_ano(con)
+            if ano and (previa["novos"] or previa["alterados"]):
+                print(f"cruzamento SIGE × CEDOM {ano}:", json.dumps(avaliacoes.recruzar(con, ano), ensure_ascii=False))
+        except (ErroCliente, ValueError, OSError, subprocess.CalledProcessError) as e:
+            sys.exit(f"Importação não feita: {getattr(e, 'msg', e)}")
+        finally:
+            con.close()
         return
     if a.importar_dashboard or a.recruzar:
         try:

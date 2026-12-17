@@ -148,6 +148,19 @@ class TestCruzamento(BaseAv):
         self.assertEqual(resumo["vinculos"]["sem_par"], 1)
         self.assertEqual(resumo["divergencias"]["SEM_PAR"], 1)
 
+    def test_remanejado_fica_na_turma_nova_sem_divergencia(self):
+        # cadastro: um registro só, na turma de destino, com a turma de origem em remanejado_de
+        rita = {"id": 11, "nome": "RITA MOVIDA", "turma": "6º B", "situacao": "Ativo", "remanejado_de": "6º A"}
+        self.con.execute("INSERT INTO registros (tabela, id, ordem, dados, versao) VALUES ('alunos', '11', 99, ?, 1)",
+                         (json.dumps(rita),))
+        dados = dados_dashboard()
+        for t in dados["anualData"]:
+            t["allStudents"].append(aluno("Rita Movida", "Remanejado (6B)" if t["name"] == "6A" else "Ativo"))
+        self.importar(dados)
+        self.assertEqual(self.vinculo("Rita Movida", "6A"), ("11", "remanejado"))
+        self.assertEqual(self.vinculo("Rita Movida", "6B"), ("11", "exato"))
+        self.assertNotIn("Rita Movida", [d["nome"] for d in self.divergencias("SITUACAO_DIVERGENTE")])
+
     def test_sem_par_sugere_nome_parecido_da_turma(self):
         dados = dados_dashboard()
         dados["anualData"][0]["allStudents"].append(aluno("Ana Sousa"))
