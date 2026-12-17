@@ -196,7 +196,7 @@ def para_cadastro(info, r):
 # ---------------------------------------------------------------------------
 # "Relatório de Alunos em Turma" (uma linha por aluno; texto corrido basta)
 # ---------------------------------------------------------------------------
-RE_LINHA_TURMA = re.compile(r"\s*\d+\s+(\d{10}-\d)\s+(.*?)\s+(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s*$")
+RE_LINHA_TURMA = re.compile(r"\s*\d+\s+(\d{10}-\d)\s+(.*?)\s+(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}(?:\s+.*)?$")
 
 
 def _texto(caminho, ate_pagina=None):
@@ -256,16 +256,22 @@ def consolidar_turmas(lidos):
             raise ValueError(f"matrícula {mat} aparece em {len(fica)} turmas sem marca de remanejamento")
         if fica:
             turma, turno, r, marca = fica[0]
-        else:  # só a linha da origem veio na remessa
-            turma, turno, r, marca = rem[-1][3][1], "", rem[-1][2], None
+        else:  # só a linha da origem veio na remessa: segue a ponta da cadeia de remanejamentos
+            origens = {o[0] for o in rem}
+            pontas = [o for o in rem if o[3][1] not in origens]
+            fim = max(pontas or rem, key=lambda o: (o[3][1], o[0]))
+            turma, turno, r, marca = fim[3][1], "", fim[2], None
         linha = {"fonte": "matricula", "matricula": mat, "nome": r["nome"], "data_nascimento": r["data_nascimento"],
                  "turma": turma, "serie": turma.split()[0]}
         if turno:
             linha["turno"] = turno
         if marca in ("ativo", "transferido"):  # "deixou de frequentar" não muda a situação
             linha["situacao"] = marca.capitalize()
-        origem = [o[0] for o in rem if o[3][1] == turma] or [o[0] for o in rem]
-        linha["remanejado_de"] = origem[-1] if origem else ""
+        origem = sorted({o[0] for o in rem if o[3][1] == turma and o[0] != turma})
+        if not origem:
+            origem = sorted({o[0] for o in rem if o[0] != turma})
+        if origem:
+            linha["remanejado_de"] = origem[-1]
         saida.append(linha)
     return saida
 

@@ -1027,6 +1027,10 @@
       return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     }
 
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
     function formatarLinkWhatsApp(tel) {
       if (!tel) return "";
       const digitos = String(tel).replace(/\D/g, "");
@@ -1038,7 +1042,7 @@
     // Remanejado = saiu de uma turma para outra; o registro fica na turma nova, com a origem em
     // remanejado_de ("Remanejado" na situação é o formato antigo, de antes da importação do SIGE)
     function remanejado(a) {
-      return a.situacao === "Remanejado" || (a.situacao !== "Transferido" && !!a.remanejado_de);
+      return a.situacao === "Remanejado" || (a.situacao !== "Transferido" && !!a.remanejado_de && a.remanejado_de !== a.turma);
     }
 
     function inicializarPainel() {
@@ -1149,14 +1153,16 @@
             : a.situacao === "Transferido"
             ? `<span class="badge badge-transf">Transferido</span>`
             : `<span class="badge badge-reman">${a.situacao}</span>`;
+        const origem = esc(a.remanejado_de);
         const badgeOrigem = a.remanejado_de && a.remanejado_de !== a.turma
-          ? ` <span class="badge badge-reman" title="Remanejado da turma ${a.remanejado_de}">rem. de ${a.remanejado_de}</span>`
+          ? ` <span class="badge badge-reman" title="Remanejado da turma ${origem}">rem. de ${origem}</span>`
           : "";
 
+        const turmaEsc = esc(a.turma);
         const badgeTurno =
           a.turno === "Matutino"
-            ? `<span class="badge badge-mat">${a.turma}</span>`
-            : `<span class="badge badge-vesp">${a.turma}</span>`;
+            ? `<span class="badge badge-mat">${turmaEsc}</span>`
+            : `<span class="badge badge-vesp">${turmaEsc}</span>`;
 
         const badgeAee = a.atendimento_aee
           ? `<span class="badge badge-aee">${a.turma_aee} (${a.turno_aee.substring(0, 3)})</span>`

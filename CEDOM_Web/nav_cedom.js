@@ -819,7 +819,7 @@
     const todos = Array.isArray(alunos) ? alunos : [];
     const saiu = todos
       .filter(a => a.remanejado_de === turma && a.turma !== turma)
-      .map(a => Object.assign({}, a, { turma, situacao: "Remanejado", remanejado_para: a.turma }));
+      .map(a => Object.assign({}, a, { turma, situacao: "Remanejado", remanejado_para: a.turma, atendimento_aee: false }));
     return todos.filter(a => a.turma === turma).concat(saiu);
   };
 

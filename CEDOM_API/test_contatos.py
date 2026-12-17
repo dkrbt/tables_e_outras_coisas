@@ -154,7 +154,7 @@ class TestRelatorioDeTurma(TestImportacao):
                          ("6º B", "Matutino", "Ativo", "6º A"))
         self.assertEqual(por_mat["0000000002-2"]["situacao"], "Transferido")
         self.assertNotIn("situacao", por_mat["0000000005-5"])  # deixou de frequentar é ignorado
-        self.assertEqual(por_mat["0000000001-1"]["remanejado_de"], "")
+        self.assertNotIn("remanejado_de", por_mat["0000000001-1"])
 
     def test_so_a_linha_de_origem(self):
         lidos = contatos.consolidar_turmas([contatos.ler_pdf_turma("6a.pdf", TEXTO_TURMA_6A)])
@@ -223,6 +223,84 @@ class TestRelatorioDeTurma(TestImportacao):
         with self.assertRaisesRegex(ValueError, "desconhecida"):
             contatos.consolidar_turmas([contatos.ler_pdf_turma("6a.pdf", TEXTO_TURMA_6A.replace("transferido", "falecido"))])
 
+    def test_remessa_parcial_nao_apaga_remanejado_de(self):
+        contatos.aplicar(self.con, self.lidos(), "secretaria1", None)
+        parcial = contatos.consolidar_turmas([contatos.ler_pdf_turma("6b.pdf", TEXTO_TURMA_6B)])
+        dora_lida = {r["matricula"]: r for r in parcial}["0000000004-4"]
+        self.assertNotIn("remanejado_de", dora_lida)
+        self.assertEqual(contatos.comparar(self.con, parcial)["alterados"], [])
+        contatos.aplicar(self.con, parcial, "secretaria1", None)
+        dora = next(json.loads(d) for (d,) in self.con.execute("SELECT dados FROM registros WHERE tabela='alunos'")
+                    if json.loads(d)["matricula"] == "0000000004-4")
+        self.assertEqual(dora["remanejado_de"], "6º A")
+
+    def test_observacao_depois_da_data_de_matricula_e_ignorada(self):
+        texto = """
+                                                                       Relatório de Alunos em Turma
+                  001 - Ensino Fundamental de 6º ao 9º Ano                     Série : 6º Ano                   Turno :      Vespertino          Turma : 6A
+Nº Matrícula               Nome                                                                 Data de Nascimento        Data Matrícula   Observação
+1 0000000001-1             ANA TESTE                                                            01/01/2014                01/01/2026       Matrícula confirmada
+2 0000000002-2             BRUNO TESTE ((transferido))                                          02/02/2014                01/01/2026       Guia emitida em 10/03/2026
+3 0000000004-4             DORA TESTE ((rem. p/ 6B))                                            04/04/2014                01/01/2026       Pedido da família (protocolo 12)
+"""
+        info, linhas = contatos.ler_pdf_turma("6a.pdf", texto)
+        self.assertEqual(info, {"turma": "6A", "turno": "Vespertino"})
+        self.assertEqual([(r["matricula"], r["nome"], r["data_nascimento"], r["marca"]) for r in linhas],
+                         [("0000000001-1", "ANA TESTE", "01/01/2014", ""),
+                          ("0000000002-2", "BRUNO TESTE", "02/02/2014", "transferido"),
+                          ("0000000004-4", "DORA TESTE", "04/04/2014", "rem. p/ 6b")])
+
+    def test_cadeia_de_remanejamento_sem_fica_independe_da_ordem(self):
+        turma_6a = """
+                  Série : 6º Ano                   Turno :      Vespertino          Turma : 6A
+1 0000000006-6             FLAVIO TESTE ((rem. p/ 6B))                                          06/06/2014                01/01/2026
+"""
+        turma_6b = """
+                  Série : 6º Ano                   Turno :      Matutino            Turma : 6B
+1 0000000006-6             FLAVIO TESTE ((rem. p/ 6C))                                          06/06/2014                01/02/2026
+"""
+        a, b = contatos.ler_pdf_turma("6a.pdf", turma_6a), contatos.ler_pdf_turma("6b.pdf", turma_6b)
+        for ordem in ([a, b], [b, a]):
+            flavio = {r["matricula"]: r for r in contatos.consolidar_turmas(ordem)}["0000000006-6"]
+            self.assertEqual((flavio["turma"], flavio["serie"], flavio["remanejado_de"]), ("6º C", "6º", "6º B"))
+            self.assertNotIn("situacao", flavio)
+
+        # cadeia decrescente (6C -> 6B -> 6A): a ponta é 6A, não a maior letra
+        turma_6c_volta = """
+                  Série : 6º Ano                   Turno :      Vespertino          Turma : 6C
+1 0000000007-7             GABI TESTE ((rem. p/ 6B))                                            07/07/2014                01/01/2026
+"""
+        turma_6b_volta = """
+                  Série : 6º Ano                   Turno :      Matutino            Turma : 6B
+1 0000000007-7             GABI TESTE ((rem. p/ 6A))                                            07/07/2014                01/02/2026
+"""
+        c, bv = contatos.ler_pdf_turma("6c.pdf", turma_6c_volta), contatos.ler_pdf_turma("6b.pdf", turma_6b_volta)
+        for ordem in ([c, bv], [bv, c]):
+            gabi = {r["matricula"]: r for r in contatos.consolidar_turmas(ordem)}["0000000007-7"]
+            self.assertEqual((gabi["turma"], gabi["remanejado_de"]), ("6º A", "6º B"))
+
+    def test_remanejado_de_nunca_igual_a_turma_final(self):
+        # aluno marcado como rem. p/ 6B na 6A e também ativo na própria 6A
+        turma_6a_dupla = """
+                  Série : 6º Ano                   Turno :      Vespertino          Turma : 6A
+1 0000000008-8             HUGO TESTE ((rem. p/ 6B))                                            08/08/2014                01/01/2026
+2 0000000008-8             HUGO TESTE                                                           08/08/2014                01/03/2026
+"""
+        lidos = contatos.consolidar_turmas([contatos.ler_pdf_turma("6a.pdf", turma_6a_dupla)])
+        hugo = {r["matricula"]: r for r in lidos}["0000000008-8"]
+        self.assertEqual(hugo["turma"], "6º A")
+        self.assertNotIn("remanejado_de", hugo)
+
+        # marca apontando para a própria turma sem linha "fica"
+        turma_auto = """
+                  Série : 6º Ano                   Turno :      Vespertino          Turma : 6A
+1 0000000009-9             IRIS TESTE ((rem. p/ 6A))                                            09/09/2014                01/01/2026
+"""
+        lidos_auto = contatos.consolidar_turmas([contatos.ler_pdf_turma("6a.pdf", turma_auto)])
+        iris = {r["matricula"]: r for r in lidos_auto}["0000000009-9"]
+        self.assertEqual(iris["turma"], "6º A")
+        self.assertNotIn("remanejado_de", iris)
+
 
 def _pagina_1():
     """Cabeçalho do SIGE + rótulos da tabela nas posições do relatório real e 1 aluno inteiro."""
@@ -287,6 +365,13 @@ class TestLeitorPdf(unittest.TestCase):
         with mock.patch.object(contatos, "_palavras", return_value=[p1]):
             with self.assertRaisesRegex(ValueError, "layout"):
                 contatos.ler_pdf("6a.pdf")
+
+    def test_turma_sem_matriculas_devolve_lista_vazia(self):
+        p1 = [w for w in _pagina_1() if w[1] < 210] + [(79, 235.0, "Nenhum registro")]
+        with mock.patch.object(contatos, "_palavras", return_value=[p1]):
+            info, linhas = contatos.ler_pdf("6a.pdf")
+        self.assertEqual(info["turma"], "6A")
+        self.assertEqual(linhas, [])
 
 
 if __name__ == "__main__":
