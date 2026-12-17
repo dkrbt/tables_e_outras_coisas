@@ -160,6 +160,7 @@ class TestCruzamento(BaseAv):
         self.assertEqual(self.vinculo("Rita Movida", "6A"), ("11", "remanejado"))
         self.assertEqual(self.vinculo("Rita Movida", "6B"), ("11", "exato"))
         self.assertNotIn("Rita Movida", [d["nome"] for d in self.divergencias("SITUACAO_DIVERGENTE")])
+        self.assertNotIn("Rita Movida", [d["nome"] for d in self.divergencias("TURMA_DIVERGENTE")])
 
     def test_sem_par_sugere_nome_parecido_da_turma(self):
         dados = dados_dashboard()

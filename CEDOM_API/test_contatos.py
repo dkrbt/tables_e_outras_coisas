@@ -181,6 +181,31 @@ class TestRelatorioDeTurma(TestImportacao):
         alt = {a["matricula"]: a["campos"] for a in contatos.comparar(self.con, volta)["alterados"]}
         self.assertEqual(alt["0000000004-4"]["remanejado_de"], ["6º A", ""])
 
+    def test_mesmo_aluno_nos_dois_relatorios_e_uma_alteracao(self):
+        p = contatos.comparar(self.con, [linha(turma="6º B", tel_celular="(61) 90000-0009"),
+                                         linha(fonte="matricula", turma="6º B", serie="6º", situacao="Ativo")])
+        self.assertEqual(len(p["alterados"]), 1)
+        self.assertEqual(set(p["alterados"][0]["campos"]), {"tel_celular", "turma"})
+        self.assertEqual(p["turma_diferente"], [])  # a turma vem do relatório de matrícula
+
+    def test_conflito_tira_o_aluno_novo(self):
+        p = contatos.comparar(self.con, [linha(matricula="0000000009-9", nome="NOVO TESTE", turma="6º B"),
+                                         linha(fonte="matricula", matricula="0000000009-9", nome="ANA TESTE", turma="6º A")])
+        self.assertEqual((len(p["novos"]), len(p["conflitos"])), (0, 1))
+
+    def test_matricula_repetida_no_cadastro_vira_conflito(self):
+        self.con.execute("UPDATE registros SET dados = json_set(dados, '$.matricula', '0000000001-1') WHERE id = '2'")
+        p = contatos.comparar(self.con, [linha(tel_celular="(61) 90000-0009")])
+        self.assertEqual((p["alterados"], p["conflitos"][0]["id_cadastro"]), ([], "1, 2"))
+
+    def test_turno_da_turma_antiga_nao_passa_para_o_novo(self):
+        for ordem in (1, -1):
+            linhas = [linha(matricula="0000000009-9", nome="NOVO TESTE", turma="6º A", turno="Vespertino"),
+                      {"fonte": "matricula", "matricula": "0000000009-9", "nome": "NOVO TESTE", "turma": "6º B",
+                       "serie": "6º", "remanejado_de": "6º A"}][::ordem]
+            novo = contatos.comparar(self.con, linhas)["novos"][0]
+            self.assertEqual((novo["turma"], novo["turno"], novo["tel_celular"]), ("6º B", "", "(61) 90000-0002"))
+
     def test_contatos_e_turma_juntos(self):
         linhas = self.lidos() + [linha(tel_celular="(61) 90000-0009")]
         alt = {a["matricula"]: a["campos"] for a in contatos.comparar(self.con, linhas)["alterados"]}
@@ -240,6 +265,15 @@ class TestLeitorPdf(unittest.TestCase):
         self.assertEqual([r["ponto_id"] for r in linhas], ["77", "78", "77"])
         c = contatos.para_cadastro(info, linhas[0])
         self.assertEqual((c["turma"], c["serie"], c["tel_celular"], c["email"]), ("6º A", "6º", "(61) 90000-0002", "a@exemplo.test"))
+
+    def test_quebra_de_pagina_limpa_nao_junta_alunos(self):
+        p1 = _pagina_1()  # aluno 1 inteiro; endereço termina em y=257.5
+        # página 2 começa direto com o aluno 2 inteiro, endereço já na primeira linha do topo
+        p2 = _aluno(49.5, "0000000002-", "2", "BRUNO", "TESTE", "000.000.000-", "00", "(61)", "90000-", "0003")
+        with mock.patch.object(contatos, "_palavras", return_value=[p1, p2]):
+            _, linhas = contatos.ler_pdf("6a.pdf")
+        self.assertEqual([r["endereco"] for r in linhas], ["Urbana RUA Bairro CIDADE, CEP"] * 2)
+        self.assertEqual([r["nome"] for r in linhas], ["ANA TESTE", "BRUNO TESTE"])
 
     def test_campo_ilegivel_para_a_importacao(self):
         p1 = _pagina_1()

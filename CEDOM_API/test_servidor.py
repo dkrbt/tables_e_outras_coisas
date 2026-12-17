@@ -225,6 +225,7 @@ class TestAlunos(Base):
             {"campos": {"nome": "<script>"}},
             {"campos": {"cpf": "123"}},
             {"campos": {"atendimento_aee": "sim"}},
+            {"campos": {"remanejado_de": '6º A" onmouseover="x'}},
         ]
         for corpo in casos:
             st, _ = self.pedir("PUT", "/api/alunos/1", corpo)

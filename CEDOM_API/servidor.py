@@ -330,6 +330,8 @@ def editar_aluno(con, id_aluno, corpo, usuario, ip):
         novos[campo] = valor
     if "nome" in novos and not novos["nome"]:
         raise ErroCliente(400, "O nome não pode ficar vazio")
+    if novos.get("remanejado_de") and not re.fullmatch(r"\dº [A-Z]", novos["remanejado_de"]):
+        raise ErroCliente(400, "Turma de origem deve estar no formato 6º A")
     cpf = novos.get("cpf")
     if cpf and not re.fullmatch(r"\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11}", cpf):
         raise ErroCliente(400, "CPF deve estar no formato 000.000.000-00")
@@ -1187,7 +1189,10 @@ def main(argv=None):
                 return
             if not destinatario:
                 sys.exit(f"Sem {caminho_pub}: a importação só é aplicada depois de um backup.")
-            print(f"backup: {fazer_backup(caminho_bd, pasta_backup, destinatario, 'antes-contatos')}")
+            backup = fazer_backup(caminho_bd, pasta_backup, destinatario, "antes-contatos")
+            if not backup:
+                sys.exit("Backup não foi feito (já existe um com o mesmo nome); tente de novo.")
+            print(f"backup: {backup}")
             previa = contatos.aplicar(con, linhas, "sistema", None, " ".join(os.path.basename(c) for c in a.importar_contatos))
             contatos.imprimir_previa(previa)
             ano = avaliacoes.ultimo_ano(con)

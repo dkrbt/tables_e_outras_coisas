@@ -39,6 +39,7 @@ SEM_ESPACO = ("matricula", "cpf", "cpf_responsavel", "tel_residencial", "tel_res
               "email_alternativo", "email_institucional", "email_educacional", "ponto_id")
 RE_MAT = re.compile(r"\d{10}-\d?")
 LINHA = 9.0  # entrelinha dentro de uma célula; entre linhas da tabela o espaço é 10,5
+CENTRO = 4.0  # quanto o meio de uma célula pode se afastar do meio da matrícula da mesma linha
 FORMATOS = {
     "matricula": r"\d{10}-\d",
     "cpf": r"(\d{3}\.\d{3}\.\d{3}-\d{2})?",
@@ -98,7 +99,7 @@ def ler_pdf(caminho):
 
     O Chrome corta linhas da tabela na virada de página; por isso as páginas viram uma faixa
     contínua (sem margens e sem cabeçalhos) antes de separar as células."""
-    info, cols, corpo, deslocamento = {}, None, [], 0.0
+    info, cols, corpo, deslocamento, quebras = {}, None, [], 0.0, []
     for ws in _palavras(caminho):
         i, c = _cabecalho(ws)
         info = {**i, **info}
@@ -110,6 +111,8 @@ def ler_pdf(caminho):
         resto = [w for w in ws if w[1] >= topo]
         if not resto:
             continue
+        if corpo:
+            quebras.append(deslocamento)
         for x, y, t in resto:
             campo = max((p for p in inicio if p[0] <= x + 1), default=inicio[0])[1]
             corpo.append((campo, x, y - topo + deslocamento, t))
@@ -122,11 +125,17 @@ def ler_pdf(caminho):
     blocos = {campo: [] for campo, _, _ in COLUNAS}
     for campo, x, y, t in sorted(corpo, key=lambda w: (w[2], w[1])):
         bs = blocos[campo]
-        if bs and y - bs[-1][-1][1] <= LINHA + 0.5:
+        if bs and y - bs[-1][-1][1] <= LINHA + 0.5 and not (campo == "matricula" and RE_MAT.fullmatch(t)):
             bs[-1].append((x, y, t))
         else:
             bs.append([(x, y, t)])
-    centros = [sum(w[1] for w in b) / len(b) for b in blocos["matricula"] if RE_MAT.fullmatch(b[0][2])]
+    centros = [(b[0][1] + b[-1][1]) / 2 for b in blocos["matricula"] if RE_MAT.fullmatch(b[0][2])]
+    if not centros:
+        return info, []
+    # na virada de página as páginas ficam coladas; uma célula cortada pela página continua
+    # centralizada na sua matrícula, já duas células de alunos diferentes coladas não
+    distancia = lambda y: min(abs(c - y) for c in centros)
+    blocos = {campo: [p for b in bs for p in _separar_na_quebra(b, quebras, distancia)] for campo, bs in blocos.items()}
     celulas = [{campo: [] for campo in blocos} for _ in centros]
     for campo, bs in blocos.items():
         for b in bs:
@@ -143,6 +152,18 @@ def ler_pdf(caminho):
                 raise ValueError(f"{os.path.basename(caminho)}, aluno {n}: {campo} ilegível")
         linhas.append(r)
     return info, linhas
+
+
+def _separar_na_quebra(bloco, quebras, distancia):
+    """Bloco que atravessa a virada de página: se cada parte sozinha fica centralizada numa
+    matrícula (e o bloco inteiro não), são duas células coladas; senão é uma célula cortada."""
+    meio = lambda b: (b[0][1] + b[-1][1]) / 2
+    for q in quebras:
+        if bloco[0][1] < q <= bloco[-1][1]:
+            antes, depois = [w for w in bloco if w[1] < q], [w for w in bloco if w[1] >= q]
+            if distancia(meio(bloco)) > CENTRO and max(distancia(meio(antes)), distancia(meio(depois))) <= CENTRO:
+                return _separar_na_quebra(antes, quebras, distancia) + _separar_na_quebra(depois, quebras, distancia)
+    return [bloco]
 
 
 def _telefone(valor):
@@ -335,31 +356,52 @@ def comparar(con, linhas):
     cadastro = {}
     for id_, dados in con.execute("SELECT id, dados FROM registros WHERE tabela = 'alunos'"):
         cadastro[id_] = json.loads(dados)
-    por_mat = {a.get("matricula"): (i, a) for i, a in cadastro.items()}
+    por_mat, repetidas = {}, {}
+    for i, a in cadastro.items():
+        m = a.get("matricula")
+        if m in por_mat:
+            repetidas.setdefault(m, [por_mat[m][0]]).append(i)
+        por_mat[m] = (i, a)
     por_nome_turma = {(_norm(a.get("nome")), a.get("turma")): i for i, a in cadastro.items()}
+    # quem veio no relatório de matrícula tem turma, turno e situação decididos por ele
+    com_matricula = {r["matricula"] for r in linhas if r.get("fonte") == "matricula"}
     previa = {"novos": [], "alterados": [], "conflitos": [], "turma_diferente": [], "sem_mudanca": 0}
-    novos = {}
+    novos, alterados, em_conflito = {}, {}, set()
+
+    def conflito(r, motivo, id_cadastro):
+        em_conflito.add(r["matricula"])
+        if r["matricula"] in novos:  # a outra linha do mesmo aluno já o tinha posto como novo
+            previa["novos"].remove(novos.pop(r["matricula"]))
+        previa["conflitos"].append({"matricula": r["matricula"], "nome": r["nome"], "turma": r["turma"],
+                                    "motivo": motivo, "id_cadastro": id_cadastro})
+
     for r in linhas:
-        achado = por_mat.get(r["matricula"])
+        mat, fonte = r["matricula"], r.get("fonte", "contatos")
+        if mat in em_conflito:
+            continue
+        if mat in repetidas:
+            conflito(r, "matrícula repetida no cadastro", ", ".join(repetidas[mat]))
+            continue
+        achado = por_mat.get(mat)
         if not achado:
             outro = por_nome_turma.get((_norm(r["nome"]), r["turma"]))
             if outro:
-                previa["conflitos"].append({"matricula": r["matricula"], "nome": r["nome"], "turma": r["turma"],
-                                            "motivo": "mesmo nome e turma de outro aluno com outra matrícula",
-                                            "id_cadastro": outro})
-            elif r["matricula"] in novos:  # o mesmo aluno novo nos dois relatórios: junta as linhas
-                novo = novos[r["matricula"]]
-                novo.update({k: r[k] for k in CAMPOS_LINHA if r.get(k) and not novo.get(k)})
-                if r.get("fonte") == "matricula":  # turma, turno e situação valem pelo relatório de matrícula
+                conflito(r, "mesmo nome e turma de outro aluno com outra matrícula", outro)
+            elif mat in novos:  # o mesmo aluno novo nos dois relatórios: junta as linhas
+                novo = novos[mat]
+                donos = ATUALIZA["matricula"] if fonte == "contatos" and mat in com_matricula else ()
+                novo.update({k: r[k] for k in CAMPOS_LINHA if r.get(k) and not novo.get(k) and k not in donos})
+                if fonte == "matricula":
+                    if "turno" not in r and r["turma"] != novo["turma"]:
+                        novo["turno"] = ""  # o turno do relatório de contatos é o da turma antiga
                     novo.update({k: r[k] for k in ATUALIZA["matricula"] if k in r})
             else:
-                novos[r["matricula"]] = {k: r.get(k, "") for k in CAMPOS_LINHA}
-                previa["novos"].append(novos[r["matricula"]])
+                novos[mat] = {k: r.get(k, "") for k in CAMPOS_LINHA}
+                previa["novos"].append(novos[mat])
             continue
         id_, a = achado
-        fonte = r.get("fonte", "contatos")
-        if fonte == "contatos" and a.get("turma") != r["turma"]:
-            previa["turma_diferente"].append({"id": id_, "matricula": r["matricula"], "nome": a.get("nome"),
+        if fonte == "contatos" and mat not in com_matricula and a.get("turma") != r["turma"]:
+            previa["turma_diferente"].append({"id": id_, "matricula": mat, "nome": a.get("nome"),
                                               "cadastro": a.get("turma"), "sige": r["turma"],
                                               "situacao": a.get("situacao")})
         campos = {}
@@ -370,11 +412,13 @@ def comparar(con, linhas):
             # vazio no PDF nunca apaga o cadastro; a exceção é a turma de origem de quem não é mais remanejado
             if (novo or campo == "remanejado_de") and not _igual(campo, a.get(campo), novo):
                 campos[campo] = [a.get(campo, ""), novo]
-        if campos:
-            previa["alterados"].append({"id": id_, "matricula": r["matricula"], "nome": a.get("nome"),
-                                        "turma": a.get("turma"), "campos": campos})
-        else:
+        if not campos:
             previa["sem_mudanca"] += 1
+        elif id_ in alterados:  # o mesmo aluno mudou nos dois relatórios: uma alteração só
+            alterados[id_]["campos"].update(campos)
+        else:
+            alterados[id_] = {"id": id_, "matricula": mat, "nome": a.get("nome"), "turma": a.get("turma"), "campos": campos}
+            previa["alterados"].append(alterados[id_])
     previa["resumo"] = {"lidos": len(linhas), "novos": len(previa["novos"]), "alterados": len(previa["alterados"]),
                         "sem_mudanca": previa["sem_mudanca"], "conflitos": len(previa["conflitos"]),
                         "turma_diferente": len(previa["turma_diferente"])}

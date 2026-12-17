@@ -263,7 +263,8 @@ def cruzar(con, ano, usuario="sistema", ip=None):
                 divergir("NOME_VIA_ORIGINAL", "info", ident, escolhido)
             elif len(fora) == 1:
                 escolhido, novo = fora[0], "remanejado"
-                divergir("TURMA_DIVERGENTE", "media", ident, escolhido)
+                if normalizar_turma(escolhido.get("remanejado_de")) != turma:  # saiu desta turma: não é divergência
+                    divergir("TURMA_DIVERGENTE", "media", ident, escolhido)
             elif len(fora) > 1:
                 novo = "ambiguo"
                 divergir("AMBIGUO", "alta", ident, candidatos=[str(a["id"]) for a in fora])
