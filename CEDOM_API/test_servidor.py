@@ -567,6 +567,31 @@ class TestBackup(Base):
         with self.assertRaises(ValueError):
             srv.fazer_backup(self.bd, os.path.join(self.tmp.name, "b"), "AGE-SECRET-KEY-1XYZ")
 
+    def test_importar_dashboard_faz_backup_avulso_mesmo_com_o_do_dia(self):
+        from test_avaliacoes import dados_dashboard, html_dashboard
+        pasta = os.path.join(self.tmp.name, "backups")
+        do_dia = srv.fazer_backup(self.bd, pasta, DESTINATARIO)
+        with open(os.path.join(self.tmp.name, "backup.pub"), "w") as f:
+            f.write(DESTINATARIO)
+        html = os.path.join(self.tmp.name, "dashboard.html")
+        with open(html, "w", encoding="utf-8") as f:
+            f.write(html_dashboard(dados_dashboard()))
+        srv.main(["--dados", self.tmp.name, "--importar-dashboard", html])
+        avulsos = [f for f in os.listdir(pasta) if "-antes-dashboard-" in f]
+        self.assertEqual(len(avulsos), 1)
+        self.assertIn(os.path.basename(do_dia), os.listdir(pasta))
+
+    def test_importar_dashboard_sem_chave_nao_importa(self):
+        from test_avaliacoes import dados_dashboard, html_dashboard
+        html = os.path.join(self.tmp.name, "dashboard.html")
+        with open(html, "w", encoding="utf-8") as f:
+            f.write(html_dashboard(dados_dashboard()))
+        with self.assertRaises(SystemExit):
+            srv.main(["--dados", self.tmp.name, "--importar-dashboard", html])
+        con = srv.conectar(self.bd)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM avaliacoes_importacoes").fetchone()[0], 0)
+        con.close()
+
 
 if __name__ == "__main__":
     unittest.main()

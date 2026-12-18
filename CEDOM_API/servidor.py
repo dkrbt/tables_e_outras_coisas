@@ -1206,11 +1206,16 @@ def main(argv=None):
     if a.importar_dashboard or a.recruzar:
         try:
             if a.importar_dashboard:
-                if destinatario:
-                    fazer_backup(caminho_bd, pasta_backup, destinatario)
                 with open(a.importar_dashboard, encoding="utf-8-sig") as f:
                     dados = avaliacoes.ler_dashboard_html(f.read())
-                r = avaliacoes.importar_dados(con, dados, a.ano, os.path.basename(a.importar_dashboard), forcar=a.forcar)
+                # backup avulso: o do dia pode já existir e não refletir o banco de agora
+                if not destinatario:
+                    sys.exit(f"Sem {caminho_pub}: a importação só é aplicada depois de um backup.")
+                backup = fazer_backup(caminho_bd, pasta_backup, destinatario, "antes-dashboard")
+                if not backup:
+                    sys.exit("Backup não foi feito (já existe um com o mesmo nome); tente de novo.")
+                print(f"backup: {backup}")
+                r =avaliacoes.importar_dados(con, dados, a.ano, os.path.basename(a.importar_dashboard), forcar=a.forcar)
             else:
                 r = avaliacoes.recruzar(con, a.ano)
         finally:
